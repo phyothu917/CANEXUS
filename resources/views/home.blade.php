@@ -43,7 +43,7 @@
 
                 <h1 class="mt-7 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
 
-                    Connecting Sugarcane Farmers and Factories and Transport Teams.
+                    Connecting Sugarcane Farmers and Factories.
 
                 </h1>
 
