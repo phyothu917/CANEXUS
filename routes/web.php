@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\AddressController;
 use App\Http\Controllers\Web\AddressLocationController;
+use App\Http\Controllers\FactoryController;
 
 Route::view('/', 'home')->name('home');
 
@@ -142,19 +143,21 @@ Route::middleware(['auth', 'share.active.role'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-foreach ([
-    'users' => 'manage users',
-    'roles' => 'manage roles',
-    'permissions' => 'manage permissions',
-] as $resource => $permission) {
+foreach (
+    [
+        'users' => 'manage users',
+        'roles' => 'manage roles',
+        'permissions' => 'manage permissions',
+    ] as $resource => $permission
+) {
     Route::any("/{$resource}/{path?}", function (Request $request, ?string $path = null) use ($resource) {
         $role = AdminDashboardAccess::activeRole($request->user());
         abort_unless($role, 403);
 
         $suffix = $path === null || $path === ''
             ? ''
-            : '/'.implode('/', array_map('rawurlencode', explode('/', trim($path, '/'))));
-        $target = '/'.AdminDashboardAccess::slugFor($role)."/{$resource}{$suffix}";
+            : '/' . implode('/', array_map('rawurlencode', explode('/', trim($path, '/'))));
+        $target = '/' . AdminDashboardAccess::slugFor($role) . "/{$resource}{$suffix}";
         $query = $request->getQueryString();
 
         return redirect()->to($query ? "{$target}?{$query}" : $target, 307);
@@ -188,18 +191,21 @@ Route::middleware('auth')->group(function () {
         ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
     Route::prefix('address-locations')->name('address-locations.')->group(function () {
-        Route::get('/countries/{country}/states', [AddressLocationController::class, 'states'])
-            ->name('states');
+        Route::get('/countries/{country}/regions', [AddressLocationController::class, 'regions'])
+            ->name('regions');
 
-        Route::get('/states/{state}/districts', [AddressLocationController::class, 'districts'])
-            ->name('districts');
-
-        Route::get('/districts/{district}/townships', [AddressLocationController::class, 'townships'])
+        Route::get('/regions/{region}/townships', [AddressLocationController::class, 'townships'])
             ->name('townships');
 
         Route::get('/townships/{township}/wards', [AddressLocationController::class, 'wards'])
             ->name('wards');
+
+        Route::get('/wards/{ward}/streets', [AddressLocationController::class, 'streets'])
+            ->name('streets');
+
+        Route::get('/townships/{township}/villages', [AddressLocationController::class, 'villages'])
+            ->name('villages');
     });
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

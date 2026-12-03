@@ -40,13 +40,26 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'email_verified_at' => null,
         ]);
     }
 
+    /**
+     * Assign exactly one role to the generated user.
+     *
+     * The method name is retained for compatibility with existing tests.
+     */
     public function withRoles(Role ...$roles): static
     {
-        return $this->afterCreating(fn (User $user) => $user->assignRole($roles));
+        if (count($roles) !== 1) {
+            throw new \InvalidArgumentException(
+                'A user must have exactly one role.'
+            );
+        }
+
+        return $this->state([
+            'role_id' => $roles[0]->getKey(),
+        ]);
     }
 }

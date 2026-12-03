@@ -6,10 +6,11 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Models\Address;
 use App\Models\Country;
-use App\Models\Ward;
-use App\Models\District;
-use App\Models\State;
+use App\Models\Region;
 use App\Models\Township;
+use App\Models\Ward;
+use App\Models\Street;
+use App\Models\Village;
 use App\Support\AdminDashboardAccess;
 use App\Traits\HasMedia;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -34,48 +35,95 @@ class ProfileController extends Controller
     {
         $this->authorize('view', $request->user());
 
-        if ($redirect = $this->legacyProfileRedirect($request)) {
-            return $redirect;
-        }
+        $this->authorize('view', $request->user());
 
         $user = $request->user();
 
-        $user->loadMissing(['roles', 'media']);
+        $user->loadMissing(['role', 'media']);
 
+        // Load all saved addresses with their geographic relationships.
         $addresses = $user->addresses()
-            ->with(['country', 'state', 'district', 'township', 'ward'])
+            ->with([
+                'township.region.country',
+                'ward.township.region.country',
+                'street.ward.township.region.country',
+                'village.township.region.country',
+            ])
             ->latest()
             ->get();
 
+        // Find the address being edited, if any.
         $editingAddressId = $request->query('edit_address');
 
         $address = $editingAddressId
             ? $user->addresses()->findOrFail($editingAddressId)
             : new Address();
 
-        $countryId = old('country_id', $address->country_id);
-        $stateId = old('state_id', $address->state_id);
-        $districtId = old('district_id', $address->district_id);
-        $townshipId = old('township_id', $address->township_id);
+        // Load the selected address's geographic relationships.
+        $address->load([
+            'township.region.country',
+            'ward.township.region.country',
+            'street.ward.township.region.country',
+            'village.township.region.country',
+        ]);
+
+        // Determine the township from the most-specific location.
+        $township = $address->street?->ward?->township
+            ?? $address->ward?->township
+            ?? $address->village?->township
+            ?? $address->township;
+
+        $ward = $address->street?->ward ?? $address->ward;
+
+        $region = $township?->region;
+        $country = $region?->country;
+
+        // Preserve submitted values when validation fails.
+        $countryId = old('country_id', $country?->id);
+        $regionId = old('region_id', $region?->id);
+        $townshipId = old('township_id', $township?->id);
+        $wardId = old('ward_id', $ward?->id);
 
         return view('profile.edit', [
             'user' => $user,
             'addresses' => $addresses,
-            'countries' => Country::query()->orderBy('name')->get(),
+
+            'countries' => Country::query()
+                ->orderBy('name')
+                ->get(),
+
             'locationOptions' => [
-                'state_id' => $countryId
-                    ? State::where('country_id', $countryId)->orderBy('name')->get()
+                'region_id' => $countryId
+                    ? Region::where('country_id', $countryId)
+                    ->orderBy('name')
+                    ->get()
                     : collect(),
-                'district_id' => $stateId
-                    ? District::where('state_id', $stateId)->orderBy('name')->get()
+
+                'township_id' => $regionId
+                    ? Township::where('region_id', $regionId)
+                    ->orderBy('name')
+                    ->get()
                     : collect(),
-                'township_id' => $districtId
-                    ? Township::where('district_id', $districtId)->orderBy('name')->get()
-                    : collect(),
+
                 'ward_id' => $townshipId
-                    ? Ward::where('township_id', $townshipId)->orderBy('name')->get()
+                    ? Ward::where('township_id', $townshipId)
+                    ->orderBy('name')
+                    ->get()
+                    : collect(),
+
+                'street_id' => $wardId
+                    ? Street::where('ward_id', $wardId)
+                    ->orderBy('name')
+                    ->get()
+                    : collect(),
+
+                'village_id' => $townshipId
+                    ? Village::where('township_id', $townshipId)
+                    ->orderBy('name')
+                    ->get()
                     : collect(),
             ],
+
             'address' => $address,
             'roleDashboard' => $request->routeIs('role.profile'),
         ]);
@@ -84,8 +132,10 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request, ?string $roleSlug = null): RedirectResponse
-    {
+    public function update(
+        ProfileUpdateRequest $request,
+        ?string $roleSlug = null
+    ): RedirectResponse {
         if ($redirect = $this->legacyProfileRedirect($request)) {
             return $redirect;
         }
@@ -100,46 +150,71 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::to($this->profileUrl($roleSlug))->with('status', 'profile-updated');
+        return Redirect::to($this->profileUrl($roleSlug))
+            ->with('status', 'profile-updated');
     }
 
-    public function updateImage(Request $request, ?string $roleSlug = null): RedirectResponse
-    {
+    /**
+     * Update the user's profile image.
+     */
+    public function updateImage(
+        Request $request,
+        ?string $roleSlug = null
+    ): RedirectResponse {
         if ($redirect = $this->legacyProfileRedirect($request)) {
             return $redirect;
         }
 
         $user = $request->user();
+
         $this->authorize('update', $user);
 
         $validated = $request->validate([
-            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => [
+                'required',
+                'file',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
         ]);
 
         $this->updateMedia($user, $validated['image']);
 
-        return Redirect::to($this->profileUrl($roleSlug))->with('status', 'profile-image-updated');
+        return Redirect::to($this->profileUrl($roleSlug))
+            ->with('status', 'profile-image-updated');
     }
 
-    public function deleteImage(Request $request, ?string $roleSlug = null): RedirectResponse
-    {
+    /**
+     * Delete the user's profile image.
+     */
+    public function deleteImage(
+        Request $request,
+        ?string $roleSlug = null
+    ): RedirectResponse {
         if ($redirect = $this->legacyProfileRedirect($request)) {
             return $redirect;
         }
 
         $user = $request->user();
+
         $this->authorize('update', $user);
 
         $this->deleteMedia($user);
 
-        return Redirect::to($this->profileUrl($roleSlug))->with('status', 'profile-image-removed');
+        return Redirect::to($this->profileUrl($roleSlug))
+            ->with('status', 'profile-image-removed');
     }
 
+    /**
+     * Display a user's profile image.
+     */
     public function image(Request $request, User $user): StreamedResponse
     {
         $this->authorize('view', $user);
 
         $media = $user->profileImage();
+
         if (! $media || ! Storage::disk('private')->exists($media->url)) {
             abort(404);
         }
@@ -154,8 +229,10 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request, ?string $roleSlug = null): RedirectResponse
-    {
+    public function destroy(
+        Request $request,
+        ?string $roleSlug = null
+    ): RedirectResponse {
         if ($redirect = $this->legacyProfileRedirect($request)) {
             return $redirect;
         }
@@ -165,6 +242,7 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
         $this->authorize('delete', $user);
 
         Auth::logout();
@@ -177,15 +255,22 @@ class ProfileController extends Controller
         return Redirect::to('/');
     }
 
+    /**
+     * Generate the correct profile URL.
+     */
     private function profileUrl(?string $roleSlug): string
     {
         return $roleSlug
             ? route('role.profile', ['roleSlug' => $roleSlug])
-            : AdminDashboardAccess::profileUrlFor(request()->user());
+            : route('profile.edit');
     }
 
-    private function legacyProfileRedirect(Request $request): ?RedirectResponse
-    {
+    /**
+     * Redirect legacy profile routes to the active role dashboard.
+     */
+    private function legacyProfileRedirect(
+        Request $request
+    ): ?RedirectResponse {
         if (! $request->routeIs('profile.*')) {
             return null;
         }
@@ -193,7 +278,12 @@ class ProfileController extends Controller
         $role = AdminDashboardAccess::activeRole($request->user());
 
         return $role
-            ? Redirect::to(route('role.profile', ['roleSlug' => AdminDashboardAccess::slugFor($role)]), 307)
+            ? Redirect::to(
+                route('role.profile', [
+                    'roleSlug' => AdminDashboardAccess::slugFor($role),
+                ]),
+                307
+            )
             : null;
     }
 }

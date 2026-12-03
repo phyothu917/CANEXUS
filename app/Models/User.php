@@ -2,41 +2,35 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Laravel\Passport\HasApiTokens;
-use Spatie\Permission\Traits\HasRoles;
+use Spatie\Permission\Contracts\Permission;
+use Spatie\Permission\Traits\HasPermissions;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasRoles, Notifiable;
+    use HasApiTokens, HasFactory, HasPermissions, Notifiable;
 
     protected string $guard_name = 'web';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
+        'role_id',
         'first_name',
         'middle_name',
         'last_name',
         'name',
         'email',
+        'phone',
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
@@ -44,11 +38,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'two_factor_recovery_codes',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -57,6 +46,51 @@ class User extends Authenticatable implements MustVerifyEmail
             'two_factor_enabled' => 'boolean',
             'two_factor_recovery_codes' => 'array',
         ];
+    }
+
+    /**
+     * A user belongs to one role.
+     */
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Check permissions inherited from the user's single role.
+     */
+    protected function hasPermissionViaRole(Permission $permission): bool
+    {
+        return $this->role?->hasPermissionTo(
+            $permission,
+            $permission->guard_name
+        ) ?? false;
+    }
+
+    /**
+     * Get permissions inherited from the user's single role.
+     */
+    public function getPermissionsViaRoles(): Collection
+    {
+        $this->loadMissing('role.permissions');
+
+        return $this->role?->permissions
+            ->sort()
+            ->values() ?? collect();
+    }
+
+    /**
+     * Get direct permissions and permissions inherited from the user's role.
+     */
+    public function getAllPermissions(): Collection
+    {
+        $this->loadMissing('permissions');
+
+        return $this->permissions
+            ->merge($this->getPermissionsViaRoles())
+            ->unique('id')
+            ->sort()
+            ->values();
     }
 
     public function getNameAttribute()
@@ -117,6 +151,17 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function addresses()
     {
-        return $this->morphMany(\App\Models\Address::class, 'addressable');
+        return $this->morphMany(
+            \App\Models\Address::class,
+            'addressable'
+        );
+    }
+
+    /**
+     * A Factory account owns one factory profile.
+     */
+    public function factory()
+    {
+        return $this->hasOne(Factory::class);
     }
 }

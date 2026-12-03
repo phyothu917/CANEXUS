@@ -22,6 +22,16 @@ class LocalRbacSeeder extends Seeder
         'manage permissions',
         'manage master data',
         'manage system permissions',
+        'view system dashboard',
+        'manage factory applications',
+        'manage factory directory',
+        'manage sugar market price',
+        'manage announcements',
+        'manage knowledge sharing',
+        'view reports analytics',
+        'manage platform settings',
+        'view activity logs',
+        'manage notifications',
     ];
 
     public function run(): void
@@ -40,10 +50,19 @@ class LocalRbacSeeder extends Seeder
         }
 
         $roleDefinitions = [
+            // System administration roles
             'super-admin' => self::STARTER_PERMISSIONS,
             'user-administrator' => ['manage users'],
             'role-administrator' => ['manage roles'],
             'permission-administrator' => ['manage permissions'],
+
+            // Canexus application roles
+            'user' => [],
+            'factory_account' => [],
+            'factory_manager' => [],
+            'warehouse' => [],
+            'transport_leader' => [],
+            'driver' => [],
         ];
         $roles = [];
         $createdRoles = [];
@@ -67,11 +86,19 @@ class LocalRbacSeeder extends Seeder
 
         // Keep the project's existing sample accounts and assignment rules.
         $accounts = [
+            // System administration accounts
             ['admin.rbac1331@gmail.com', 'Local', 'Administrator', 'super-admin'],
             ['users.rbac1331@gmail.com', 'User', 'Administrator', 'user-administrator'],
             ['roles.rbac1331@gmail.com', 'Role', 'Administrator', 'role-administrator'],
             ['permissions.rbac1331@gmail.com', 'Permission', 'Administrator', 'permission-administrator'],
-            ['member.rbac1331@gmail.com', 'Sample', 'Member', null],
+
+            // Canexus application accounts
+            ['user.rbac1331@gmail.com', 'Sample', 'User', 'user'],
+            ['factory.rbac1331@gmail.com', 'Sample', 'Factory', 'factory_account'],
+            ['manager.rbac1331@gmail.com', 'Factory', 'Manager', 'factory_manager'],
+            ['warehouse.rbac1331@gmail.com', 'Warehouse', 'Staff', 'warehouse'],
+            ['transport.rbac1331@gmail.com', 'Transport', 'Leader', 'transport_leader'],
+            ['driver.rbac1331@gmail.com', 'Sample', 'Driver', 'driver'],
         ];
 
         foreach ($accounts as [$email, $firstName, $lastName, $roleName]) {
@@ -85,8 +112,9 @@ class LocalRbacSeeder extends Seeder
                 ]
             );
 
-            if ($roleName !== null && $user->wasRecentlyCreated && $createdRoles[$roleName]) {
-                $user->assignRole($roles[$roleName]);
+            if ($roleName !== null && $user->role_id === null) {
+                $user->role()->associate($roles[$roleName]);
+                $user->save();
             }
         }
     }

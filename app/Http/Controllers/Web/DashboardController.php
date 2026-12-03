@@ -20,6 +20,18 @@ class DashboardController
             return redirect()->to(AdminDashboardAccess::dashboardUrlFor($user));
         }
 
+        if (AdminDashboardAccess::isSuperAdmin($user)) {
+            $users = User::query();
+
+            return view('super-admin.dashboard', [
+                'totalUsers' => (clone $users)->count(),
+                'verifiedUsers' => (clone $users)->whereNotNull('email_verified_at')->count(),
+                'recentUsers' => (clone $users)->latest()->limit(6)->get(['id', 'first_name', 'middle_name', 'last_name', 'email', 'created_at']),
+                'rolesCount' => Role::query()->where('guard_name', 'web')->count(),
+                'permissionsCount' => Permission::query()->where('guard_name', 'web')->count(),
+            ]);
+        }
+
         $stats = [];
 
         if ($user->can('manage users')) {

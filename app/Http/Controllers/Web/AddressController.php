@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\Web;
 
-use Illuminate\Routing\Controller;
 use App\Models\Address;
 use App\Models\Country;
-use App\Models\District;
-use App\Models\State;
+use App\Models\Region;
+use App\Models\Street;
 use App\Models\Township;
+use App\Models\Village;
 use App\Models\Ward;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Routing\Controller;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -21,7 +21,12 @@ class AddressController extends Controller
     {
         return view('addresses.index', [
             'addresses' => $request->user()->addresses()
-                ->with(['country', 'state', 'district', 'township', 'ward'])
+                ->with([
+                    'township.region.country',
+                    'ward.township.region.country',
+                    'street.ward.township.region.country',
+                    'village.township.region.country',
+                ])
                 ->latest()
                 ->paginate(10),
         ]);
@@ -32,10 +37,11 @@ class AddressController extends Controller
         return view('addresses.create', [
             'countries' => Country::query()->orderBy('name')->get(),
             'locationOptions' => [
-                'state_id' => collect(),
-                'district_id' => collect(),
+                'region_id' => collect(),
                 'township_id' => collect(),
                 'ward_id' => collect(),
+                'street_id' => collect(),
+                'village_id' => collect(),
             ],
             'address' => new Address(),
         ]);
@@ -43,33 +49,55 @@ class AddressController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validatedData($request);
+        $request->user()->addresses()->create($this->validatedData($request));
 
-        DB::transaction(function () use ($request, &$data): void {
-            if ($data['is_default'] ?? false) {
-                $request->user()->addresses()->update(['is_default' => false]);
-            }
-
-            $request->user()->addresses()->create($data);
-        });
-
-        return redirect('/profile')->with('success', 'Address saved.');
+        return redirect()->route('addresses.index')->with('success', 'Address saved.');
     }
 
     public function edit(Request $request, Address $address): View
     {
         $this->ensureOwner($request, $address);
 
-        $address->load(['country', 'state', 'district', 'township', 'ward']);
+        $address->load([
+            'township.region.country',
+            'ward.township.region.country',
+            'street.ward.township.region.country',
+            'village.township.region.country',
+        ]);
+
+        $township = $address->street?->ward?->township
+            ?? $address->ward?->township
+            ?? $address->village?->township
+            ?? $address->township;
+
+        $ward = $address->street?->ward ?? $address->ward;
+        $region = $township?->region;
+        $country = $region?->country;
+
+        $countryId = old('country_id', $country?->id);
+        $regionId = old('region_id', $region?->id);
+        $townshipId = old('township_id', $township?->id);
+        $wardId = old('ward_id', $ward?->id);
 
         return view('addresses.edit', [
             'address' => $address,
             'countries' => Country::query()->orderBy('name')->get(),
             'locationOptions' => [
-                'state_id' => $address->country?->states()->orderBy('name')->get() ?? collect(),
-                'district_id' => $address->state?->districts()->orderBy('name')->get() ?? collect(),
-                'township_id' => $address->district?->townships()->orderBy('name')->get() ?? collect(),
-                'ward_id' => $address->township?->wards()->orderBy('name')->get() ?? collect(),
+                'region_id' => $countryId
+                    ? Region::where('country_id', $countryId)->orderBy('name')->get()
+                    : collect(),
+                'township_id' => $regionId
+                    ? Township::where('region_id', $regionId)->orderBy('name')->get()
+                    : collect(),
+                'ward_id' => $townshipId
+                    ? Ward::where('township_id', $townshipId)->orderBy('name')->get()
+                    : collect(),
+                'street_id' => $wardId
+                    ? Street::where('ward_id', $wardId)->orderBy('name')->get()
+                    : collect(),
+                'village_id' => $townshipId
+                    ? Village::where('township_id', $townshipId)->orderBy('name')->get()
+                    : collect(),
             ],
         ]);
     }
@@ -77,17 +105,10 @@ class AddressController extends Controller
     public function update(Request $request, Address $address): RedirectResponse
     {
         $this->ensureOwner($request, $address);
-        $data = $this->validatedData($request);
 
-        DB::transaction(function () use ($request, $address, $data): void {
-            if ($data['is_default'] ?? false) {
-                $request->user()->addresses()->where('id', '!=', $address->getKey())->update(['is_default' => false]);
-            }
+        $address->update($this->validatedData($request));
 
-            $address->update($data);
-        });
-
-        return redirect('/profile')->with('success', 'Address updated.');
+        return redirect()->route('addresses.index')->with('success', 'Address updated.');
     }
 
     public function destroy(Request $request, Address $address): RedirectResponse
@@ -95,50 +116,89 @@ class AddressController extends Controller
         $this->ensureOwner($request, $address);
         $address->delete();
 
-        return redirect('/profile')->with('success', 'Address deleted.');
+        return redirect()->route('addresses.index')->with('success', 'Address deleted.');
     }
 
     private function validatedData(Request $request): array
     {
         $data = $request->validate([
             'country_id' => ['required', 'exists:countries,id'],
-            'state_id' => ['nullable', 'exists:states,id'],
-            'district_id' => ['nullable', 'exists:districts,id'],
-            'township_id' => ['nullable', 'exists:townships,id'],
+            'region_id' => ['required', 'exists:regions,id'],
+            'township_id' => ['required', 'exists:townships,id'],
             'ward_id' => ['nullable', 'exists:wards,id'],
-            'address_line_1' => ['required', 'string', 'max:255'],
-            'address_line_2' => ['nullable', 'string', 'max:255'],
-            'building_name' => ['nullable', 'string', 'max:255'],
-            'unit_number' => ['nullable', 'string', 'max:50'],
+            'street_id' => ['nullable', 'exists:streets,id'],
+            'village_id' => ['nullable', 'exists:villages,id'],
+            'address_line' => ['required', 'string', 'max:255'],
             'postal_code' => ['nullable', 'string', 'max:20'],
-            'landmark' => ['nullable', 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'is_default' => ['sometimes', 'boolean'],
         ]);
 
         $this->assertHierarchy($data);
-        $data['is_default'] = $request->boolean('is_default');
 
-        return $data;
+        return array_merge([
+            'township_id' => null,
+            'ward_id' => null,
+            'street_id' => null,
+            'village_id' => null,
+            'address_line' => $data['address_line'],
+            'postal_code' => $data['postal_code'] ?? null,
+            'latitude' => $data['latitude'] ?? null,
+            'longitude' => $data['longitude'] ?? null,
+        ], $this->selectedLocation($data));
+    }
+
+    /**
+     * An address stores exactly one geographic reference, so keep only the
+     * most specific location chosen in the form.
+     */
+    private function selectedLocation(array $data): array
+    {
+        if (! empty($data['street_id'])) {
+            return ['street_id' => (int) $data['street_id']];
+        }
+
+        if (! empty($data['ward_id'])) {
+            return ['ward_id' => (int) $data['ward_id']];
+        }
+
+        if (! empty($data['village_id'])) {
+            return ['village_id' => (int) $data['village_id']];
+        }
+
+        return ['township_id' => (int) $data['township_id']];
     }
 
     private function assertHierarchy(array $data): void
     {
-        if (! empty($data['state_id']) && State::whereKey($data['state_id'])->value('country_id') != $data['country_id']) {
-            throw ValidationException::withMessages(['state_id' => 'The selected state does not belong to this country.']);
+        if (Region::whereKey($data['region_id'])->value('country_id') != $data['country_id']) {
+            throw ValidationException::withMessages([
+                'region_id' => 'The selected region does not belong to this country.',
+            ]);
         }
 
-        if (! empty($data['district_id']) && District::whereKey($data['district_id'])->value('state_id') != ($data['state_id'] ?? null)) {
-            throw ValidationException::withMessages(['district_id' => 'The selected district does not belong to this state.']);
+        if (Township::whereKey($data['township_id'])->value('region_id') != $data['region_id']) {
+            throw ValidationException::withMessages([
+                'township_id' => 'The selected township does not belong to this region.',
+            ]);
         }
 
-        if (! empty($data['township_id']) && Township::whereKey($data['township_id'])->value('district_id') != ($data['district_id'] ?? null)) {
-            throw ValidationException::withMessages(['township_id' => 'The selected township does not belong to this district.']);
+        if (! empty($data['ward_id']) && Ward::whereKey($data['ward_id'])->value('township_id') != $data['township_id']) {
+            throw ValidationException::withMessages([
+                'ward_id' => 'The selected ward does not belong to this township.',
+            ]);
         }
 
-        if (! empty($data['ward_id']) && Ward::whereKey($data['ward_id'])->value('township_id') != ($data['township_id'] ?? null)) {
-            throw ValidationException::withMessages(['ward_id' => 'The selected ward does not belong to this township.']);
+        if (! empty($data['street_id']) && Street::whereKey($data['street_id'])->value('ward_id') != ($data['ward_id'] ?? null)) {
+            throw ValidationException::withMessages([
+                'street_id' => 'The selected street does not belong to this ward.',
+            ]);
+        }
+
+        if (! empty($data['village_id']) && Village::whereKey($data['village_id'])->value('township_id') != $data['township_id']) {
+            throw ValidationException::withMessages([
+                'village_id' => 'The selected village does not belong to this township.',
+            ]);
         }
     }
 

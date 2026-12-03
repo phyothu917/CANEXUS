@@ -26,15 +26,18 @@ class UserTest extends TestCase
     }
 
     /** @test */
-    public function it_can_assign_and_check_roles()
+    public function it_can_assign_and_check_a_single_role()
     {
-        $user = User::factory()->create();
-        $role = Role::create(['name' => 'content-editor', 'guard_name' => 'web']);
+        $role = Role::create([
+            'name' => 'content-editor',
+            'guard_name' => 'web',
+        ]);
 
-        $user->assignRole($role);
+        $user = User::factory()->withRoles($role)->create();
 
-        $this->assertTrue($user->hasRole($role));
-        $this->assertFalse($user->hasRole('content-reader'));
+        $this->assertTrue($user->role->is($role));
+        $this->assertSame($role->id, $user->role_id);
+        $this->assertSame($role->id, $user->fresh()->role_id);
     }
 
     /** @test */
@@ -69,27 +72,31 @@ class UserTest extends TestCase
     }
 
     /** @test */
-    public function it_can_check_permissions_through_roles()
+    public function it_can_check_permissions_through_its_role()
     {
-        $user = User::factory()->create();
-
-        $role = Role::create(['name' => 'content-editor', 'guard_name' => 'web']);
         $permission = Permission::create([
             'name' => 'content.write',
             'guard_name' => 'web',
         ]);
 
+        $role = Role::create([
+            'name' => 'content-editor',
+            'guard_name' => 'web',
+        ]);
+
         $role->givePermissionTo($permission);
-        $user->assignRole($role);
+
+        $user = User::factory()->withRoles($role)->create();
 
         $this->assertTrue($user->can('content.write'));
     }
 
     /** @test */
-    public function it_has_no_roles_when_none_are_assigned()
+    public function it_has_no_role_when_none_is_assigned()
     {
         $user = User::factory()->create();
 
-        $this->assertCount(0, $user->roles);
+        $this->assertNull($user->role);
+        $this->assertNull($user->role_id);
     }
 }

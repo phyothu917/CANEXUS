@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Repositories;
 
 use App\Contracts\UserInterface;
@@ -10,6 +11,7 @@ class UserRepository extends BaseRepository implements UserInterface
     {
         parent::__construct('User');
     }
+
     public function getByEmail(string $email): ?User
     {
         return User::where('email', $email)->first();
@@ -22,6 +24,6 @@ class UserRepository extends BaseRepository implements UserInterface
 
     public function getRoleIds(User $user): array
     {
-        return $user->roles()->pluck('id')->toArray();
+        return $user->role_id ? [(int) $user->role_id] : [];
     }
 }

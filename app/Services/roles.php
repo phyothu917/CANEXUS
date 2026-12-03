@@ -20,14 +20,17 @@ class roles extends common
         $this->roleRepository = $roleRepository;
     }
 
-    // Role-specific logic, not CRUD
+    /**
+     * Assign one role to a user through users.role_id.
+     */
     public function assignRoleToUser($userId, $roleId)
     {
         $user = User::find($userId);
         $role = Role::find($roleId);
 
         if ($user && $role) {
-            $user->assignRole($role);
+            $user->role_id = $role->id;
+            $user->save();
         }
 
         return $user;
@@ -43,23 +46,25 @@ class roles extends common
         $query = $this->roleRepository->query()
             ->where('guard_name', 'web')
             ->select(['id', 'name', 'guard_name'])
-            ->with(['permissions' => fn ($permissions) => $permissions
+            ->with(['permissions' => fn($permissions) => $permissions
                 ->select(['permissions.id', 'permissions.name'])
                 ->orderBy('permissions.name')])
-            ->withCount(['users', 'permissions']);
+            ->withCount(['assignedUsers', 'permissions']);
 
         if (! empty($filters['search'])) {
             $term = trim($filters['search']);
+
             $query->where(function ($query) use ($term): void {
                 $query->where('name', 'like', "%{$term}%")
-                    ->orWhereHas('permissions', fn ($permissions) => $permissions->where('name', 'like', "%{$term}%"));
+                    ->orWhereHas('permissions', fn($permissions) => $permissions
+                        ->where('name', 'like', "%{$term}%"));
             });
         }
 
         $sort = $filters['sort'] ?? 'name';
         $direction = $filters['direction'] ?? 'asc';
 
-        if (in_array($sort, ['name', 'users_count', 'permissions_count'], true)) {
+        if (in_array($sort, ['name', 'assigned_users_count', 'permissions_count'], true)) {
             $query->orderBy($sort, $direction);
         } else {
             $query->orderBy('name');
@@ -78,7 +83,9 @@ class roles extends common
                 'guard_name' => 'web',
             ]);
 
-            $role->syncPermissions($this->resolveWebPermissions($data['permissions'] ?? []));
+            $role->syncPermissions(
+                $this->resolveWebPermissions($data['permissions'] ?? [])
+            );
 
             return $role;
         });
@@ -88,15 +95,19 @@ class roles extends common
     {
         return DB::transaction(function () use ($role, $data) {
             $this->ensureWebGuard($role);
+
             $role->update(['name' => $data['name']]);
-            $role->syncPermissions($this->resolveWebPermissions($data['permissions'] ?? []));
+
+            $role->syncPermissions(
+                $this->resolveWebPermissions($data['permissions'] ?? [])
+            );
 
             return $role->refresh()->load('permissions');
         });
     }
 
     /**
-     * @param  array<int, int|string|Permission>  $permissionIds
+     * @param array<int, int|string|Permission> $permissionIds
      * @return array<int, Permission>
      */
     private function resolveWebPermissions(array $permissionIds): array
@@ -131,7 +142,7 @@ class roles extends common
             ->where('guard_name', 'web')
             ->whereKey($ids)
             ->get()
-            ->keyBy(fn (Permission $permission): int => (int) $permission->getKey());
+            ->keyBy(fn(Permission $permission): int => (int) $permission->getKey());
 
         if ($permissions->count() !== $ids->count()) {
             throw ValidationException::withMessages([
@@ -139,7 +150,9 @@ class roles extends common
             ]);
         }
 
-        return $ids->map(fn (int $id): Permission => $permissions->get($id))->all();
+        return $ids->map(
+            fn(int $id): Permission => $permissions->get($id)
+        )->all();
     }
 
     private function ensureWebGuard(Role $role): void

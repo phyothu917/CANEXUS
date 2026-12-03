@@ -5,17 +5,13 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\RegisterUserRequest;
-use App\Models\User;
+use App\Models\Factory;
 use App\Services\RegistrationService;
-use App\Support\AdminDashboardAccess;
 use App\Support\ReCaptcha;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\Hash;
 
 class RegisteredUserController extends Controller
 {
@@ -28,16 +24,31 @@ class RegisteredUserController extends Controller
 
     public function showRegistrationForm(): View
     {
-        return view('auth.register');
+        $factories = Factory::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        return view('auth.register', compact('factories'));
     }
 
+    /**
+     * Handle web registration.
+     */
     public function storeWeb(RegisterRequest $request): RedirectResponse
     {
         if (! ReCaptcha::verify($request->input('recaptcha_token'), 'register')) {
-            return back()->withInput($request->only('name', 'email'))
-                ->withErrors([
-                    'recaptcha_token' => 'Security verification failed. Please try again.',
-                ]);
+            return back()->withInput(
+                $request->only(
+                    'account_type',
+                    'name',
+                    'factory_id',
+                    'email',
+                    'phone'
+                )
+            )->withErrors([
+                'recaptcha_token' => 'Security verification failed. Please try again.',
+            ]);
         }
 
         $validated = $request->validated();
@@ -45,8 +56,11 @@ class RegisteredUserController extends Controller
         $email = strtolower(trim($validated['email']));
 
         $this->registrationService->storeWebPendingRegistration([
+            'account_type' => $validated['account_type'],
             'name' => $validated['name'],
+            'factory_id' => $validated['factory_id'] ?? null,
             'email' => $email,
+            'phone' => $validated['phone'],
             'password' => $validated['password'],
         ]);
 
@@ -57,7 +71,7 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * ✅ Register user (API)
+     * Register user (API).
      */
     public function register(RegisterUserRequest $request): JsonResponse
     {
@@ -70,10 +84,8 @@ class RegisteredUserController extends Controller
             ], 422);
         }
 
-        // hash password
         $validated['password'] = bcrypt($validated['password']);
 
-        // store temp user + send OTP
         $this->registrationService->storeTempUser(
             $validated,
             $request->file('image')
@@ -87,7 +99,7 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * ✅ Resend OTP (API)
+     * Resend OTP (API).
      */
     public function resendCode(Request $request): JsonResponse
     {

@@ -12,6 +12,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
+use App\Models\Role;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -46,6 +47,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->authenticate();
         $request->session()->regenerate();
+
+        $roleName = Role::where('id', $user->role_id)
+            ->value('name');
+
+        if ($roleName === 'user') {
+            return redirect()->route('home');
+        }
 
         return redirect()->to(AdminDashboardAccess::dashboardUrlFor($user));
     }

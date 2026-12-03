@@ -9,13 +9,6 @@ use Illuminate\Validation\Validator;
 
 class UserManagementRequest extends FormRequest
 {
-    protected function prepareForValidation(): void
-    {
-        if ($this->boolean('roles_present') && ! $this->exists('roles')) {
-            $this->merge(['roles' => []]);
-        }
-    }
-
     public function authorize(): bool
     {
         return $this->user()?->can('manage users') ?? false;
@@ -29,6 +22,7 @@ class UserManagementRequest extends FormRequest
             'first_name' => ['required', 'string', 'max:255'],
             'middle_name' => ['nullable', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
+
             'email' => [
                 'required',
                 'string',
@@ -37,17 +31,17 @@ class UserManagementRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user),
             ],
+
             'password' => [
                 $this->isMethod('post') ? 'required' : 'nullable',
                 'string',
                 'min:8',
                 'confirmed',
             ],
-            'roles_present' => ['sometimes', 'boolean'],
-            'roles' => ['sometimes', 'array'],
-            'roles.*' => [
+
+            'role_id' => [
+                'required',
                 'integer',
-                'distinct',
                 Rule::exists('roles', 'id')->where('guard_name', 'web'),
             ],
         ];
@@ -56,24 +50,35 @@ class UserManagementRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $roleIds = collect($this->input('roles', []))
-                ->filter()
-                ->map(fn ($id) => (int) $id)
-                ->all();
+            $roleId = $this->input('role_id');
 
-            if ($roleIds === []) {
+            if (! is_numeric($roleId)) {
                 return;
             }
 
-            $allowedPermissionIds = $this->user()->getAllPermissions()->modelKeys();
-            $hasUnmanageablePermissions = Role::query()
+            $role = Role::query()
                 ->with('permissions')
-                ->whereIn('id', $roleIds)
-                ->get()
-                ->contains(fn (Role $role) => array_diff($role->permissions->modelKeys(), $allowedPermissionIds) !== []);
+                ->where('guard_name', 'web')
+                ->find($roleId);
+
+            if (! $role) {
+                return;
+            }
+
+            $allowedPermissionIds = $this->user()
+                ->getAllPermissions()
+                ->modelKeys();
+
+            $hasUnmanageablePermissions = array_diff(
+                $role->permissions->modelKeys(),
+                $allowedPermissionIds
+            ) !== [];
 
             if ($hasUnmanageablePermissions) {
-                $validator->errors()->add('roles', 'You cannot assign a role that grants permissions you do not have.');
+                $validator->errors()->add(
+                    'role_id',
+                    'You cannot assign a role that grants permissions you do not have.'
+                );
             }
         });
     }

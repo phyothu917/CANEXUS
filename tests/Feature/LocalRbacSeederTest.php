@@ -15,6 +15,16 @@ class LocalRbacSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'services.recaptcha.site_key' => null,
+            'services.recaptcha.secret_key' => null,
+        ]);
+    }
+
     private const STARTER_PERMISSIONS = [
         'manage master data',
         'manage permissions',
@@ -44,7 +54,8 @@ class LocalRbacSeederTest extends TestCase
             'guard_name' => 'web',
         ]);
 
-        $member->assignRole($extraRole);
+        $member->role()->associate($extraRole);
+        $member->save();
 
         $this->seed(LocalRbacSeeder::class);
 
@@ -56,12 +67,15 @@ class LocalRbacSeederTest extends TestCase
             Hash::check('changed-local-password', $admin->fresh()->password)
         );
 
-        $this->assertTrue($member->fresh()->hasRole($extraRole));
+        $this->assertSame(
+            $extraRole->id,
+            $member->fresh()->role_id
+        );
     }
 
     public function test_database_seeder_does_not_seed_outside_local_or_testing(): void
     {
-        $this->app->detectEnvironment(fn () => 'production');
+        $this->app->detectEnvironment(fn() => 'production');
 
         $this->app->make(DatabaseSeeder::class)->run();
 
@@ -90,7 +104,10 @@ class LocalRbacSeederTest extends TestCase
 
         $this->seed(LocalRbacSeeder::class);
 
-        $this->assertFalse($existingUser->fresh()->hasAnyRole());
+        $this->assertSame(
+            'super-admin',
+            $existingUser->fresh()->role?->name
+        );
 
         $actualPermissions = $existingRole->fresh()
             ->permissions
@@ -99,7 +116,10 @@ class LocalRbacSeederTest extends TestCase
             ->values()
             ->all();
 
-        $this->assertSame(self::STARTER_PERMISSIONS, $actualPermissions);
+        $expectedPermissions = self::STARTER_PERMISSIONS;
+        sort($expectedPermissions);
+
+        $this->assertSame($expectedPermissions, $actualPermissions);
     }
 
     public function test_model_factories_create_role_permission_and_user_role_assignments(): void
@@ -115,7 +135,7 @@ class LocalRbacSeederTest extends TestCase
             ->create();
 
         $this->assertTrue($role->hasPermissionTo($permission));
-        $this->assertTrue($user->hasRole($role));
+        $this->assertTrue($user->role->is($role));
     }
 
     public function test_seeded_accounts_authenticate_and_land_in_their_role_appropriate_area(): void
@@ -208,10 +228,7 @@ class LocalRbacSeederTest extends TestCase
                 ->where('email', $email)
                 ->firstOrFail();
 
-            $actualRoles = $user->getRoleNames()
-                ->sort()
-                ->values()
-                ->all();
+            $actualRole = $user->role?->name;
 
             $actualPermissions = $user->getAllPermissions()
                 ->pluck('name')
@@ -222,9 +239,9 @@ class LocalRbacSeederTest extends TestCase
             sort($expectedPermissions);
 
             $this->assertSame(
-                $expectedRole === null ? [] : [$expectedRole],
-                $actualRoles,
-                "Unexpected roles for {$email}"
+                $expectedRole,
+                $actualRole,
+                "Unexpected role for {$email}"
             );
 
             $this->assertSame(

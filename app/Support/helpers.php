@@ -11,7 +11,7 @@ if (! function_exists('current_role')) {
      */
     function current_role(): ?string
     {
-        return Auth::user()?->getRoleNames()->first();
+        return Auth::user()?->role?->name;
     }
 }
 

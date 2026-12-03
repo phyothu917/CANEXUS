@@ -59,15 +59,20 @@ class MyanmarAdministrativeDivisionSeeder extends Seeder
 
             $countryId = DB::table('countries')->where('iso2', 'MM')->value('id');
 
-            $this->importLevel('states', $regions, 'country_id', $countryId);
+            $this->importLevel('regions', $regions, 'country_id', $countryId);
             $this->importLevel('districts', $districts, 'state_id');
-            $this->importLevel('townships', $townships, 'district_id');
+            $this->importLevel('townships', $townships, 'region_id', null, 'state_id');
             $this->importLevel('wards', $wards, 'township_id');
         });
     }
 
-    private function importLevel(string $table, array $records, string $parentColumn, ?int $fixedParentId = null): void
-    {
+    private function importLevel(
+        string $table,
+        array $records,
+        string $parentColumn,
+        ?int $fixedParentId = null,
+        string $parentValueColumn = 'id'
+    ): void {
         foreach (array_chunk($records, 500) as $chunk) {
             $rows = [];
 
@@ -82,13 +87,15 @@ class MyanmarAdministrativeDivisionSeeder extends Seeder
                     }
 
                     $parentTable = match ($table) {
-                        'districts' => 'states',
+                        'districts' => 'regions',
                         'townships' => 'districts',
                         'wards' => 'townships',
                         default => throw new RuntimeException("Unsupported table {$table}."),
                     };
 
-                    $parentId = DB::table($parentTable)->where('source_id', $parentSourceId)->value('id');
+                    $parentId = DB::table($parentTable)
+                        ->where('source_id', $parentSourceId)
+                        ->value($parentValueColumn);
 
                     if (! $parentId) {
                         throw new RuntimeException("Parent {$parentSourceId} not found for {$record['id']}.");

@@ -14,7 +14,10 @@ class RoleTest extends TestCase
 
     public function test_it_can_create_a_role(): void
     {
-        $role = Role::create(['name' => 'content-reader', 'guard_name' => 'web']);
+        $role = Role::create([
+            'name' => 'content-reader',
+            'guard_name' => 'web',
+        ]);
 
         $this->assertDatabaseHas('roles', [
             'id' => $role->id,
@@ -25,23 +28,35 @@ class RoleTest extends TestCase
 
     public function test_it_can_be_assigned_to_a_user(): void
     {
-        $role = Role::create(['name' => 'content-reader', 'guard_name' => 'web']);
+        $role = Role::create([
+            'name' => 'content-reader',
+            'guard_name' => 'web',
+        ]);
+
         $user = User::factory()->create();
 
-        $user->assignRole($role);
+        $user->role()->associate($role);
+        $user->save();
 
-        $this->assertTrue($user->hasRole($role));
-        $this->assertDatabaseHas('model_has_roles', [
+        $this->assertTrue($user->role->is($role));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
             'role_id' => $role->id,
-            'model_type' => User::class,
-            'model_id' => $user->id,
         ]);
     }
 
     public function test_it_can_have_permissions(): void
     {
-        $role = Role::create(['name' => 'content-editor', 'guard_name' => 'web']);
-        $permission = Permission::create(['name' => 'content.write', 'guard_name' => 'web']);
+        $role = Role::create([
+            'name' => 'content-editor',
+            'guard_name' => 'web',
+        ]);
+
+        $permission = Permission::create([
+            'name' => 'content.write',
+            'guard_name' => 'web',
+        ]);
 
         $role->givePermissionTo($permission);
 
@@ -51,12 +66,22 @@ class RoleTest extends TestCase
 
     public function test_assigned_users_inherit_role_permissions(): void
     {
-        $role = Role::create(['name' => 'content-reader', 'guard_name' => 'web']);
-        $permission = Permission::create(['name' => 'content.read', 'guard_name' => 'web']);
+        $role = Role::create([
+            'name' => 'content-reader',
+            'guard_name' => 'web',
+        ]);
+
+        $permission = Permission::create([
+            'name' => 'content.read',
+            'guard_name' => 'web',
+        ]);
+
         $user = User::factory()->create();
 
         $role->givePermissionTo($permission);
-        $user->assignRole($role);
+
+        $user->role()->associate($role);
+        $user->save();
 
         $this->assertTrue($user->can('content.read'));
     }

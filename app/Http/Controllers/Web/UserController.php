@@ -24,19 +24,38 @@ class UserController extends Controller
     public function index(Request $request): View|Response
     {
         $this->authorize('viewAny', User::class);
+
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
-            'role' => ['nullable', 'integer', Rule::exists('roles', 'id')->where('guard_name', 'web')],
+            'role' => [
+                'nullable',
+                'integer',
+                Rule::exists('roles', 'id')->where('guard_name', 'web'),
+            ],
             'verified' => ['nullable', 'in:verified,unverified'],
-            'sort' => ['nullable', Rule::in(['name', 'email', 'email_verified_at', 'created_at', 'roles_count'])],
+            'sort' => [
+                'nullable',
+                Rule::in([
+                    'name',
+                    'email',
+                    'email_verified_at',
+                    'created_at',
+                    'role_id',
+                ]),
+            ],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ]);
 
         $viewData = [
             'users' => $this->userService->paginateForAdministration($filters),
+
             'roles' => $request->ajax()
                 ? collect()
-                : Role::query()->where('guard_name', 'web')->orderBy('name')->get(['id', 'name']),
+                : Role::query()
+                ->where('guard_name', 'web')
+                ->orderBy('name')
+                ->get(['id', 'name']),
+
             'filters' => $filters,
         ];
 
@@ -57,9 +76,14 @@ class UserController extends Controller
     public function store(UserManagementRequest $request): RedirectResponse
     {
         $this->authorize('create', User::class);
-        $this->userService->createForAdministration($request->validated());
 
-        return redirect()->route('role.users.index')->with('success', 'User created.');
+        $this->userService->createForAdministration(
+            $request->validated()
+        );
+
+        return redirect()
+            ->route('role.users.index')
+            ->with('success', 'User created.');
     }
 
     public function show(string $roleSlug, User $user): View
@@ -81,29 +105,53 @@ class UserController extends Controller
         ]);
     }
 
-    public function update(UserManagementRequest $request, string $roleSlug, User $user): RedirectResponse
-    {
+    public function update(
+        UserManagementRequest $request,
+        string $roleSlug,
+        User $user
+    ): RedirectResponse {
         $this->authorize('update', $user);
-        $this->userService->updateForAdministration($user, $request->validated());
 
-        return redirect()->route('role.users.show', ['user' => $user])->with('success', 'User updated.');
+        $this->userService->updateForAdministration(
+            $user,
+            $request->validated()
+        );
+
+        return redirect()
+            ->route('role.users.show', ['user' => $user])
+            ->with('success', 'User updated.');
     }
 
     public function destroy(string $roleSlug, User $user): RedirectResponse
     {
         $this->authorize('delete', $user);
+
         $this->userService->deleteForAdministration($user);
 
-        return redirect()->route('role.users.index')->with('success', 'User deleted.');
+        return redirect()
+            ->route('role.users.index')
+            ->with('success', 'User deleted.');
     }
 
+    /**
+     * Get roles that the current administrator is allowed to assign.
+     */
     private function assignableRoles(): Collection
     {
-        $permissionIds = request()->user()->getAllPermissions()->modelKeys();
+        $permissionIds = request()
+            ->user()
+            ->getAllPermissions()
+            ->modelKeys();
 
         return Role::query()
             ->where('guard_name', 'web')
-            ->whereDoesntHave('permissions', fn ($query) => $query->whereNotIn('permissions.id', $permissionIds))
+            ->whereDoesntHave(
+                'permissions',
+                fn($query) => $query->whereNotIn(
+                    'permissions.id',
+                    $permissionIds
+                )
+            )
             ->withCount('permissions')
             ->orderBy('name')
             ->get();

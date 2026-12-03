@@ -3,19 +3,22 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use App\Contracts\UserInterface;
 use App\Events\UserRegistered;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Redis;
+use App\Models\Factory;
+use Illuminate\Support\Facades\DB;
 
 class RegistrationService extends Common
 {
     protected $userRepository;
 
-    protected int $verificationExpiry = 60; // minutes
+    protected int $verificationExpiry = 60;
 
-    protected int $resendCooldown = 45; // seconds
+    protected int $resendCooldown = 45;
 
     public function __construct(UserInterface $userRepository)
     {
@@ -23,7 +26,6 @@ class RegistrationService extends Common
 
         $this->userRepository = $userRepository;
     }
-
 
     /**
      * Store pending WEB registration in Redis.
@@ -38,7 +40,10 @@ class RegistrationService extends Common
         $pending = [
             'name' => $data['name'],
             'email' => $email,
+            'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
+            'account_type' => $data['account_type'],
+            'factory_id' => $data['factory_id'] ?? null,
             'otp_hash' => Hash::make($otp),
         ];
 
@@ -51,7 +56,7 @@ class RegistrationService extends Common
         Redis::del("register:web:attempts:{$email}");
         Redis::del("register:web:resend:{$email}");
 
-        event(new \App\Events\UserRegistered($email, $otp));
+        event(new UserRegistered($email, $otp));
     }
 
     /**
@@ -93,8 +98,7 @@ class RegistrationService extends Common
             return null;
         }
 
-        // Prevent duplicate account creation if another registration
-        // claimed the email while this OTP was pending.
+        // Prevent duplicate account creation.
         if (User::where('email', $email)->exists()) {
             Redis::del($key);
             Redis::del($attemptKey);
@@ -102,17 +106,43 @@ class RegistrationService extends Common
             return null;
         }
 
-        // Create the account only after successful OTP verification.
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $email,
-            'password' => $data['password'],
-        ]);
+        // Retrieve the selected Canexus role.
+        $role = Role::query()
+            ->where('name', $data['account_type'])
+            ->where('guard_name', 'web')
+            ->first();
 
-        // email_verified_at is deliberately set after OTP verification.
-        $user->forceFill([
-            'email_verified_at' => now(),
-        ])->save();
+        if (! $role) {
+            throw new \RuntimeException(
+                'The selected registration role does not exist.'
+            );
+        }
+
+        // Create the account and factory profile together.
+        $user = DB::transaction(function () use ($data, $email, $role) {
+
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $email,
+                'phone' => $data['phone'],
+                'password' => $data['password'],
+                'role_id' => $role->id,
+            ]);
+
+            $user->forceFill([
+                'email_verified_at' => now(),
+            ])->save();
+
+            if ($data['account_type'] === 'factory_account') {
+                Factory::create([
+                    'user_id' => $user->id,
+                    'name' => $data['name'],
+                    'is_active' => true,
+                ]);
+            }
+
+            return $user;
+        });
 
         Redis::del($key);
         Redis::del($attemptKey);
@@ -158,11 +188,10 @@ class RegistrationService extends Common
 
         Redis::setex($resendKey, $this->resendCooldown, 1);
 
-        event(new \App\Events\UserRegistered($email, $otp));
+        event(new UserRegistered($email, $otp));
 
         return true;
     }
-
 
     /** Store OTP in Redis */
     public function storeTempUser(array $data, ?UploadedFile $image = null): void
@@ -172,7 +201,12 @@ class RegistrationService extends Common
         }
 
         $data['code'] = $this->generateCode();
-        Redis::setex("register:{$data['email']}", $this->verificationExpiry * 60, json_encode($data));
+
+        Redis::setex(
+            "register:{$data['email']}",
+            $this->verificationExpiry * 60,
+            json_encode($data)
+        );
 
         event(new UserRegistered($data['email'], $data['code']));
     }
@@ -181,11 +215,13 @@ class RegistrationService extends Common
     public function resendCode(string $email): ?string
     {
         $resendKey = "resend_limit:{$email}";
+
         if (Redis::exists($resendKey)) {
             return null;
         }
 
         $stored = Redis::get("register:{$email}");
+
         if (! $stored) {
             return null;
         }
@@ -193,7 +229,12 @@ class RegistrationService extends Common
         $data = json_decode($stored, true);
         $data['code'] = $this->generateCode();
 
-        Redis::setex("register:{$email}", $this->verificationExpiry * 60, json_encode($data));
+        Redis::setex(
+            "register:{$email}",
+            $this->verificationExpiry * 60,
+            json_encode($data)
+        );
+
         Redis::setex($resendKey, $this->resendCooldown, true);
 
         event(new UserRegistered($data['email'], $data['code']));
@@ -202,15 +243,16 @@ class RegistrationService extends Common
     }
 
     /** Verify OTP */
-    /** Verify OTP */
     public function verifyCode(string $email, string $code): ?array
     {
         $stored = Redis::get("register:{$email}");
+
         if (! $stored) {
             return null;
         }
 
         $data = json_decode($stored, true);
+
         if (! $data || ! isset($data['code'])) {
             return null;
         }
@@ -219,10 +261,8 @@ class RegistrationService extends Common
             return null;
         }
 
-        // Delete temp OTP
         Redis::del("register:{$email}");
 
-        // 1️⃣ Create user
         $user = $this->userRepository->create([
             'first_name' => $data['first_name'],
             'middle_name' => $data['middle_name'] ?? null,
@@ -231,7 +271,6 @@ class RegistrationService extends Common
             'password' => $data['password'],
         ]);
 
-        // Handle image
         if (! empty($data['image'])) {
             $this->handleMedia($user, $data['image']);
         }
@@ -248,10 +287,4 @@ class RegistrationService extends Common
     {
         return str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     }
-
-    /** Send OTP email */
-    // protected function sendVerificationEmail(string $email, string $code): void
-    // {
-    //     Mail::to($email)->send(new \App\Mail\VerificationCodeMail($code));
-    // }
 }
