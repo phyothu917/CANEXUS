@@ -20,22 +20,6 @@ class roles extends common
         $this->roleRepository = $roleRepository;
     }
 
-    /**
-     * Assign one role to a user through users.role_id.
-     */
-    public function assignRoleToUser($userId, $roleId)
-    {
-        $user = User::find($userId);
-        $role = Role::find($roleId);
-
-        if ($user && $role) {
-            $user->role_id = $role->id;
-            $user->save();
-        }
-
-        return $user;
-    }
-
     public function getRoleById($id)
     {
         return $this->roleRepository->getRoleById($id);

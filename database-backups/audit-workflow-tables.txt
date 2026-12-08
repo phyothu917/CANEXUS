@@ -1,0 +1,1362 @@
+﻿array:170 [
+  0 => {#7247
+    +"TABLE_NAME": "capacity_change_history"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  1 => {#7250
+    +"TABLE_NAME": "capacity_change_history"
+    +"COLUMN_NAME": "procurement_season_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  2 => {#7251
+    +"TABLE_NAME": "capacity_change_history"
+    +"COLUMN_NAME": "previous_capacity_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  3 => {#7252
+    +"TABLE_NAME": "capacity_change_history"
+    +"COLUMN_NAME": "new_capacity_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  4 => {#7253
+    +"TABLE_NAME": "capacity_change_history"
+    +"COLUMN_NAME": "changed_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  5 => {#7254
+    +"TABLE_NAME": "capacity_change_history"
+    +"COLUMN_NAME": "reason"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  6 => {#7255
+    +"TABLE_NAME": "capacity_change_history"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "CURRENT_TIMESTAMP"
+  }
+  7 => {#7256
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  8 => {#7257
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "delivery_payable_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  9 => {#7258
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "factory_cost_setting_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  10 => {#7259
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "cost_type"
+    +"COLUMN_TYPE": "varchar(50)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  11 => {#7260
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "calculation_method"
+    +"COLUMN_TYPE": "varchar(50)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  12 => {#7261
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "calculation_basis"
+    +"COLUMN_TYPE": "decimal(14,4)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  13 => {#7262
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "calculation_unit"
+    +"COLUMN_TYPE": "varchar(30)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  14 => {#7263
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "rate"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  15 => {#7264
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "amount"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  16 => {#7265
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "currency"
+    +"COLUMN_TYPE": "char(3)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "MMK"
+  }
+  17 => {#7266
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  18 => {#7267
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  19 => {#7268
+    +"TABLE_NAME": "delivery_payable_costs"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  20 => {#7269
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  21 => {#7270
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "delivery_record_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  22 => {#7271
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "factory_cane_price_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  23 => {#7272
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "cane_price_per_ton"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  24 => {#7273
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "gross_amount"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  25 => {#7274
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "total_deductions"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "0.00"
+  }
+  26 => {#7275
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "net_payable"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  27 => {#7276
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "currency"
+    +"COLUMN_TYPE": "char(3)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "MMK"
+  }
+  28 => {#7277
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "calculated_at"
+    +"COLUMN_TYPE": "datetime"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  29 => {#7278
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "calculated_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  30 => {#7279
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  31 => {#7280
+    +"TABLE_NAME": "delivery_payables"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  32 => {#7281
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  33 => {#7282
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "trip_assignment_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  34 => {#7283
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "gross_weight_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  35 => {#7284
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "tare_weight_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  36 => {#7285
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "net_weight_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  37 => {#7286
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "weighbridge_ticket_number"
+    +"COLUMN_TYPE": "varchar(100)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  38 => {#7287
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "weighed_at"
+    +"COLUMN_TYPE": "datetime"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  39 => {#7288
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "recorded_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  40 => {#7289
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  41 => {#7290
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  42 => {#7291
+    +"TABLE_NAME": "delivery_records"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  43 => {#7292
+    +"TABLE_NAME": "factory_cane_prices"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  44 => {#7293
+    +"TABLE_NAME": "factory_cane_prices"
+    +"COLUMN_NAME": "procurement_season_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  45 => {#7294
+    +"TABLE_NAME": "factory_cane_prices"
+    +"COLUMN_NAME": "price_per_ton"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  46 => {#7295
+    +"TABLE_NAME": "factory_cane_prices"
+    +"COLUMN_NAME": "effective_from"
+    +"COLUMN_TYPE": "datetime"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  47 => {#7296
+    +"TABLE_NAME": "factory_cane_prices"
+    +"COLUMN_NAME": "effective_until"
+    +"COLUMN_TYPE": "datetime"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  48 => {#7297
+    +"TABLE_NAME": "factory_cane_prices"
+    +"COLUMN_NAME": "created_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  49 => {#7298
+    +"TABLE_NAME": "factory_cane_prices"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "CURRENT_TIMESTAMP"
+  }
+  50 => {#7299
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  51 => {#7300
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  52 => {#7301
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "created_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  53 => {#7302
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "cost_type"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  54 => {#7303
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "calculation_method"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  55 => {#7304
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "rate"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  56 => {#7305
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "currency"
+    +"COLUMN_TYPE": "varchar(3)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "MMK"
+  }
+  57 => {#7306
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "effective_from"
+    +"COLUMN_TYPE": "date"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  58 => {#7307
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "effective_until"
+    +"COLUMN_TYPE": "date"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  59 => {#7308
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "is_active"
+    +"COLUMN_TYPE": "tinyint(1)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "1"
+  }
+  60 => {#7309
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  61 => {#7310
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  62 => {#7311
+    +"TABLE_NAME": "factory_cost_settings"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  63 => {#7312
+    +"TABLE_NAME": "factory_procurement_areas"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  64 => {#7313
+    +"TABLE_NAME": "factory_procurement_areas"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  65 => {#7314
+    +"TABLE_NAME": "factory_procurement_areas"
+    +"COLUMN_NAME": "region_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  66 => {#7315
+    +"TABLE_NAME": "factory_procurement_areas"
+    +"COLUMN_NAME": "is_active"
+    +"COLUMN_TYPE": "tinyint(1)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "1"
+  }
+  67 => {#7316
+    +"TABLE_NAME": "factory_procurement_areas"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  68 => {#7317
+    +"TABLE_NAME": "factory_procurement_areas"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  69 => {#7318
+    +"TABLE_NAME": "factory_procurement_areas"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  70 => {#7319
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  71 => {#7320
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  72 => {#7321
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "township_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  73 => {#7322
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "distance_miles"
+    +"COLUMN_TYPE": "decimal(10,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  74 => {#7323
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "is_active"
+    +"COLUMN_TYPE": "tinyint(1)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "1"
+  }
+  75 => {#7324
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  76 => {#7325
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  77 => {#7326
+    +"TABLE_NAME": "factory_procurement_distances"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  78 => {#7327
+    +"TABLE_NAME": "payment_allocations"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  79 => {#7328
+    +"TABLE_NAME": "payment_allocations"
+    +"COLUMN_NAME": "payment_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  80 => {#7329
+    +"TABLE_NAME": "payment_allocations"
+    +"COLUMN_NAME": "delivery_payable_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  81 => {#7330
+    +"TABLE_NAME": "payment_allocations"
+    +"COLUMN_NAME": "allocated_amount"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  82 => {#7331
+    +"TABLE_NAME": "payment_allocations"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  83 => {#7332
+    +"TABLE_NAME": "payment_allocations"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  84 => {#7333
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  85 => {#7334
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  86 => {#7335
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "farmer_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  87 => {#7336
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "payment_method_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  88 => {#7337
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "payment_status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  89 => {#7338
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "payment_method_snapshot"
+    +"COLUMN_TYPE": "varchar(100)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  90 => {#7339
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "amount"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  91 => {#7340
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "currency"
+    +"COLUMN_TYPE": "char(3)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "MMK"
+  }
+  92 => {#7341
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "transaction_reference"
+    +"COLUMN_TYPE": "varchar(150)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  93 => {#7342
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "paid_at"
+    +"COLUMN_TYPE": "datetime"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  94 => {#7343
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "recorded_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  95 => {#7344
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "provider_name"
+    +"COLUMN_TYPE": "varchar(100)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  96 => {#7345
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "account_holder_name"
+    +"COLUMN_TYPE": "varchar(150)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  97 => {#7346
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "account_number"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  98 => {#7347
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "destination_information"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  99 => {#7348
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  100 => {#7349
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  101 => {#7350
+    +"TABLE_NAME": "payments"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  102 => {#7351
+    +"TABLE_NAME": "procurement_seasons"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  103 => {#7352
+    +"TABLE_NAME": "procurement_seasons"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  104 => {#7353
+    +"TABLE_NAME": "procurement_seasons"
+    +"COLUMN_NAME": "starting_date"
+    +"COLUMN_TYPE": "date"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  105 => {#7354
+    +"TABLE_NAME": "procurement_seasons"
+    +"COLUMN_NAME": "ending_date"
+    +"COLUMN_TYPE": "date"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  106 => {#7355
+    +"TABLE_NAME": "procurement_seasons"
+    +"COLUMN_NAME": "total_capacity_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  107 => {#7356
+    +"TABLE_NAME": "procurement_seasons"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  108 => {#7357
+    +"TABLE_NAME": "procurement_seasons"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  109 => {#7358
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  110 => {#7359
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "delivery_record_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  111 => {#7360
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  112 => {#7361
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "quantity_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  113 => {#7362
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "transaction_type_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  114 => {#7363
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "recorded_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  115 => {#7364
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "transaction_date"
+    +"COLUMN_TYPE": "datetime"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  116 => {#7365
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  117 => {#7366
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  118 => {#7367
+    +"TABLE_NAME": "stock_transactions"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  119 => {#7368
+    +"TABLE_NAME": "transport_team_areas"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  120 => {#7369
+    +"TABLE_NAME": "transport_team_areas"
+    +"COLUMN_NAME": "transport_team_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  121 => {#7370
+    +"TABLE_NAME": "transport_team_areas"
+    +"COLUMN_NAME": "township_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  122 => {#7371
+    +"TABLE_NAME": "transport_team_areas"
+    +"COLUMN_NAME": "status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  123 => {#7372
+    +"TABLE_NAME": "transport_team_areas"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  124 => {#7373
+    +"TABLE_NAME": "transport_team_areas"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  125 => {#7374
+    +"TABLE_NAME": "transport_team_areas"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  126 => {#7375
+    +"TABLE_NAME": "transport_team_members"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  127 => {#7376
+    +"TABLE_NAME": "transport_team_members"
+    +"COLUMN_NAME": "transport_team_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  128 => {#7377
+    +"TABLE_NAME": "transport_team_members"
+    +"COLUMN_NAME": "factory_membership_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  129 => {#7378
+    +"TABLE_NAME": "transport_team_members"
+    +"COLUMN_NAME": "vehicle_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  130 => {#7379
+    +"TABLE_NAME": "transport_team_members"
+    +"COLUMN_NAME": "status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  131 => {#7380
+    +"TABLE_NAME": "transport_team_members"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  132 => {#7381
+    +"TABLE_NAME": "transport_team_members"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  133 => {#7382
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  134 => {#7383
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  135 => {#7384
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "name"
+    +"COLUMN_TYPE": "varchar(150)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  136 => {#7385
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "description"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  137 => {#7386
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "leader_membership_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  138 => {#7387
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  139 => {#7388
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  140 => {#7389
+    +"TABLE_NAME": "transport_teams"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  141 => {#7390
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  142 => {#7391
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "supply_request_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  143 => {#7392
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "transport_team_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  144 => {#7393
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "driver_team_member_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  145 => {#7394
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "vehicle_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  146 => {#7395
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "trip_number"
+    +"COLUMN_TYPE": "smallint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  147 => {#7396
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "scheduled_at"
+    +"COLUMN_TYPE": "datetime"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  148 => {#7397
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "planned_tonnage"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  149 => {#7398
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  150 => {#7399
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "assigned_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  151 => {#7400
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  152 => {#7401
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  153 => {#7402
+    +"TABLE_NAME": "trip_assignments"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  154 => {#7403
+    +"TABLE_NAME": "trip_status_history"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  155 => {#7404
+    +"TABLE_NAME": "trip_status_history"
+    +"COLUMN_NAME": "trip_assignment_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  156 => {#7405
+    +"TABLE_NAME": "trip_status_history"
+    +"COLUMN_NAME": "previous_status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  157 => {#7406
+    +"TABLE_NAME": "trip_status_history"
+    +"COLUMN_NAME": "new_status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  158 => {#7407
+    +"TABLE_NAME": "trip_status_history"
+    +"COLUMN_NAME": "changed_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  159 => {#7408
+    +"TABLE_NAME": "trip_status_history"
+    +"COLUMN_NAME": "reason"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  160 => {#7409
+    +"TABLE_NAME": "trip_status_history"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "CURRENT_TIMESTAMP"
+  }
+  161 => {#7410
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  162 => {#7411
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  163 => {#7412
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "registration_number"
+    +"COLUMN_TYPE": "varchar(50)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  164 => {#7413
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "vehicle_type"
+    +"COLUMN_TYPE": "varchar(100)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  165 => {#7414
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "capacity_tons"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  166 => {#7415
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "description"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  167 => {#7416
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "status_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  168 => {#7417
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  169 => {#7418
+    +"TABLE_NAME": "vehicles"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+] // vendor/psy/psysh/src/ExecutionClosure.php(41) : eval()'d code(1) : eval()'d code:1

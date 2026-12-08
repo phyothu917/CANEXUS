@@ -1,23 +1,33 @@
 <div class="surface-card overflow-hidden">
     @if ($users->count())
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[48rem] text-left">
+            <table class="w-full min-w-[54rem] text-left">
                 <thead>
                     <tr class="table-heading border-b border-slate-100">
-                        @foreach (['name' => 'User', 'role_id' => 'Role', 'email_verified_at' => 'Email status', 'created_at' => 'Joined'] as $field => $label)
+                        @foreach ([
+        'name' => 'User',
+        'role_id' => 'Role',
+        'is_active' => 'Account status',
+        'email_verified_at' => 'Email status',
+        'created_at' => 'Joined',
+    ] as $field => $label)
                             @php($currentSort = $filters['sort'] ?? 'created_at')
                             @php($currentDirection = $filters['direction'] ?? 'desc')
 
                             <th scope="col" class="px-5 py-3.5 font-medium sm:px-6"
                                 aria-sort="{{ $currentSort === $field ? ($currentDirection === 'asc' ? 'ascending' : 'descending') : 'none' }}">
-                                <button type="button" class="inline-flex items-center gap-1.5 hover:text-slate-900"
-                                    data-sort="{{ $field }}">
+                                @if ($field === 'is_active')
                                     {{ $label }}
+                                @else
+                                    <button type="button" class="inline-flex items-center gap-1.5 hover:text-slate-900"
+                                        data-sort="{{ $field }}">
+                                        {{ $label }}
 
-                                    @if ($currentSort === $field)
-                                        <x-icon :name="$currentDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="h-3.5 w-3.5" />
-                                    @endif
-                                </button>
+                                        @if ($currentSort === $field)
+                                            <x-icon :name="$currentDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="h-3.5 w-3.5" />
+                                        @endif
+                                    </button>
+                                @endif
                             </th>
                         @endforeach
 
@@ -57,8 +67,20 @@
                                         {{ \Illuminate\Support\Str::headline($user->role->name) }}
                                     </span>
                                 @else
-                                    <span class="text-sm text-slate-400">
-                                        No role
+                                    <span class="text-sm text-slate-400">No role</span>
+                                @endif
+                            </td>
+
+                            <td class="px-5 py-3.5">
+                                @if ($user->is_active)
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-red-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                                        Deactivated
                                     </span>
                                 @endif
                             </td>
@@ -87,13 +109,6 @@
                                         aria-label="View {{ $user->name }}">
                                         <x-icon name="arrow-up-right" class="h-4 w-4" />
                                     </a>
-
-                                    @can('update', $user)
-                                        <a href="{{ route('role.users.edit', ['user' => $user]) }}" class="icon-button"
-                                            aria-label="Edit {{ $user->name }}">
-                                            <x-icon name="pencil" class="h-4 w-4" />
-                                        </a>
-                                    @endcan
                                 </div>
                             </td>
                         </tr>

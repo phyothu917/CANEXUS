@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\Role;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class users extends common
 {
@@ -16,26 +16,8 @@ class users extends common
     public function __construct(UserRepository $userRepository)
     {
         parent::__construct($userRepository);
+
         $this->userRepository = $userRepository;
-    }
-
-    /**
-     * Assign one role to a user through users.role_id.
-     */
-    public function assignRoleToUser($userId, $roleId)
-    {
-        $user = User::find($userId);
-
-        $role = Role::query()
-            ->where('guard_name', 'web')
-            ->find($roleId);
-
-        if ($user && $role) {
-            $user->role_id = $role->id;
-            $user->save();
-        }
-
-        return $user;
     }
 
     public function getByEmail($email)
@@ -54,6 +36,7 @@ class users extends common
                 'last_name',
                 'email',
                 'email_verified_at',
+                'is_active',
                 'created_at',
             ])
             ->with([
@@ -117,37 +100,88 @@ class users extends common
         return $user->load([
             'role.permissions',
             'permissions',
+            'factory',
         ]);
     }
 
-    public function createForAdministration(array $data): User
+    /**
+     * Activate a user account.
+     */
+    public function activateForAdministration(User $user): void
     {
-        return DB::transaction(function () use ($data): User {
-            unset($data['roles'], $data['roles_present']);
+        DB::transaction(function () use ($user): void {
+            $lockedUser = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->getKey());
 
-            $user = $this->userRepository->create($data);
-
-            return $user->load('role');
+            $lockedUser->forceFill([
+                'is_active' => true,
+            ])->save();
         });
     }
 
-    public function updateForAdministration(User $user, array $data): User
+    /**
+     * Deactivate a user account and revoke existing Passport credentials.
+     */
+    public function deactivateForAdministration(User $user): void
     {
-        return DB::transaction(function () use ($user, $data): User {
-            unset($data['roles'], $data['roles_present']);
+        DB::transaction(function () use ($user): void {
+            $lockedUser = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->getKey());
 
-            if (blank($data['password'] ?? null)) {
-                unset($data['password']);
+            if (! $lockedUser->is_active) {
+                return;
             }
 
-            $user->update($data);
+            // Revoke all existing Passport access tokens.
+            $lockedUser->tokens()->update([
+                'revoked' => true,
+            ]);
 
-            return $user->refresh()->load('role');
+            // Revoke outstanding Passport authorization codes.
+            DB::table('oauth_auth_codes')
+                ->where('user_id', $lockedUser->getKey())
+                ->update([
+                    'revoked' => true,
+                ]);
+
+            $lockedUser->forceFill([
+                'is_active' => false,
+            ])->save();
         });
     }
 
+    /**
+     * Delete an eligible account from Admin User Management.
+     */
     public function deleteForAdministration(User $user): void
     {
-        $user->delete();
+        DB::transaction(function () use ($user): void {
+            $lockedUser = User::query()
+                ->lockForUpdate()
+                ->findOrFail($user->getKey());
+
+            // Never delete an account that owns a factory.
+            if ($lockedUser->factory()->exists()) {
+                throw ValidationException::withMessages([
+                    'user' => 'This account owns a factory and cannot be deleted. Deactivate it instead.',
+                ]);
+            }
+
+            // Revoke Passport access tokens before deletion.
+            $lockedUser->tokens()->update([
+                'revoked' => true,
+            ]);
+
+            // Revoke outstanding authorization codes.
+            DB::table('oauth_auth_codes')
+                ->where('user_id', $lockedUser->getKey())
+                ->update([
+                    'revoked' => true,
+                ]);
+
+            $lockedUser->delete();
+        });
     }
 }

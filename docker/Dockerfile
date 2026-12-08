@@ -34,6 +34,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY resources ./resources
+COPY lang ./lang
 COPY vite.config.js tailwind.config.js postcss.config.js ./
 COPY --from=php-base /var/www/html/backend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
     ./vendor/laravel/framework/src/Illuminate/Pagination/resources/views

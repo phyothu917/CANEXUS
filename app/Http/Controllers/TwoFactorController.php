@@ -86,12 +86,12 @@ class TwoFactorController extends Controller
 
         if ($valid) {
             $plainRecoveryCodes = collect(range(1, 10))
-                ->map(fn () => Str::upper(Str::random(10)))
+                ->map(fn() => Str::upper(Str::random(10)))
                 ->all();
 
             $user->two_factor_enabled = true;
             $user->two_factor_recovery_codes = array_map(
-                fn (string $code) => Hash::make($code),
+                fn(string $code) => Hash::make($code),
                 $plainRecoveryCodes
             );
             $user->save();
@@ -122,18 +122,22 @@ class TwoFactorController extends Controller
         return $response->with('success', 'Two-factor authentication disabled.');
     }
 
+
     public function showVerifyForm(): View|RedirectResponse
     {
         $user = User::find(session('2fa:web:user:id'));
 
-        if (! $user?->two_factor_enabled) {
+        if (! $user?->two_factor_enabled || ! $user->is_active) {
             session()->forget('2fa:web:user:id');
 
-            return redirect()->route('login');
+            return redirect()->route('login')->withErrors([
+                'email' => 'Your account is inactive or your verification session has expired.',
+            ]);
         }
 
-        return view('auth.verify'); // create this Blade
+        return view('auth.verify');
     }
+
 
     public function verifyCode(Request $request)
     {
@@ -145,10 +149,20 @@ class TwoFactorController extends Controller
         $sessionKey = $webVerification ? '2fa:web:user:id' : '2fa:user:id';
         $user = User::find(session($sessionKey));
 
-        if (! $user?->two_factor_enabled) {
+        if (! $user || ! $user->two_factor_enabled) {
             session()->forget($sessionKey);
 
-            return redirect()->route('login')->withErrors(['code' => 'Session expired, please login again.']);
+            return redirect()->route('login')->withErrors([
+                'code' => 'Session expired, please login again.',
+            ]);
+        }
+
+        if (! $user->is_active) {
+            session()->forget($sessionKey);
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Your account has been deactivated. Please contact the administrator.',
+            ]);
         }
 
         $google2fa = app('pragmarx.google2fa');

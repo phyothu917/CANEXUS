@@ -4,12 +4,13 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Role;
+use App\Models\Factory;
+use App\Models\FactoryMembership;
 use Illuminate\Support\Facades\Hash;
 use App\Contracts\UserInterface;
 use App\Events\UserRegistered;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Redis;
-use App\Models\Factory;
 use Illuminate\Support\Facades\DB;
 
 class RegistrationService extends Common
@@ -19,6 +20,16 @@ class RegistrationService extends Common
     protected int $verificationExpiry = 60;
 
     protected int $resendCooldown = 45;
+
+    /**
+     * Roles that require approval from a selected factory.
+     */
+    protected array $staffRoles = [
+        'factory_manager',
+        'warehouse',
+        'transport_leader',
+        'driver',
+    ];
 
     public function __construct(UserInterface $userRepository)
     {
@@ -60,7 +71,10 @@ class RegistrationService extends Common
     }
 
     /**
-     * Verify WEB registration OTP and create the verified account.
+     * Verify WEB registration OTP and create the account.
+     *
+     * Staff accounts receive a pending factory membership.
+     * Factory accounts do not automatically receive a factory profile.
      */
     public function verifyWebCode(string $email, string $code): ?User
     {
@@ -78,7 +92,10 @@ class RegistrationService extends Common
         $attempts = Redis::incr($attemptKey);
 
         if ($attempts === 1) {
-            Redis::expire($attemptKey, $this->verificationExpiry * 60);
+            Redis::expire(
+                $attemptKey,
+                $this->verificationExpiry * 60
+            );
         }
 
         if ($attempts > 5) {
@@ -118,9 +135,35 @@ class RegistrationService extends Common
             );
         }
 
-        // Create the account and factory profile together.
-        $user = DB::transaction(function () use ($data, $email, $role) {
+        $isStaff = in_array(
+            $data['account_type'],
+            $this->staffRoles,
+            true
+        );
 
+        $factoryId = $data['factory_id'] ?? null;
+
+        // Verify that the selected factory still exists and is active.
+        if ($isStaff) {
+            $factoryIsAvailable = $factoryId
+                && Factory::query()
+                ->whereKey($factoryId)
+                ->where('is_active', true)
+                ->exists();
+
+            if (! $factoryIsAvailable) {
+                return null;
+            }
+        }
+
+        // Create the user and their related factory or membership.
+        $user = DB::transaction(function () use (
+            $data,
+            $email,
+            $role,
+            $isStaff,
+            $factoryId
+        ) {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $email,
@@ -133,11 +176,20 @@ class RegistrationService extends Common
                 'email_verified_at' => now(),
             ])->save();
 
+            // Factory accounts automatically receive their factory profile.
             if ($data['account_type'] === 'factory_account') {
                 Factory::create([
                     'user_id' => $user->id,
                     'name' => $data['name'],
-                    'is_active' => true,
+                ]);
+            }
+
+            // Staff accounts receive a pending factory membership.
+            if ($isStaff) {
+                FactoryMembership::create([
+                    'factory_id' => $factoryId,
+                    'user_id' => $user->id,
+                    'status' => FactoryMembership::STATUS_PENDING,
                 ]);
             }
 
@@ -285,6 +337,11 @@ class RegistrationService extends Common
     /** Generate 6-digit OTP */
     protected function generateCode(): string
     {
-        return str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        return str_pad(
+            random_int(0, 999999),
+            6,
+            '0',
+            STR_PAD_LEFT
+        );
     }
 }

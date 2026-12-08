@@ -48,9 +48,18 @@ class LoginRequest extends FormRequest
         ];
     }
 
+
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+
+        // Check account status before attempting authentication.
+        $provider = Auth::guard('web')->getProvider();
+        $user = $provider->retrieveByCredentials($this->only('email'));
+
+        if ($user instanceof User) {
+            $this->ensureAccountIsActive($user);
+        }
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
@@ -63,15 +72,24 @@ class LoginRequest extends FormRequest
         RateLimiter::clear($this->throttleKey());
     }
 
+
+
     public function validateCredentials(): User
     {
         $this->ensureIsNotRateLimited();
 
         $guard = Auth::guard('web');
         $provider = $guard->getProvider();
+
         $user = $provider->retrieveByCredentials($this->only('email'));
 
-        if (! $user || ! $provider->validateCredentials($user, ['password' => $this->input('password')])) {
+        if (
+            ! $user ||
+            ! $provider->validateCredentials(
+                $user,
+                ['password' => $this->input('password')]
+            )
+        ) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -80,13 +98,28 @@ class LoginRequest extends FormRequest
         }
 
         if (! $user instanceof User) {
-            throw new \LogicException('The web authentication provider must return an App\\Models\\User.');
+            throw new \LogicException(
+                'The web authentication provider must return an App\\Models\\User.'
+            );
         }
 
         RateLimiter::clear($this->throttleKey());
 
+        $this->ensureAccountIsActive($user);
+
         return $user;
     }
+
+
+    private function ensureAccountIsActive(User $user): void
+    {
+        if (! $user->is_active) {
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been deactivated. Please contact the administrator.',
+            ]);
+        }
+    }
+
 
     /**
      * Ensure the login request is not rate limited.
@@ -116,6 +149,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('email')) . '|' . $this->ip());
     }
 }

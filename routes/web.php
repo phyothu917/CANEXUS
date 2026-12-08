@@ -15,9 +15,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\AddressController;
 use App\Http\Controllers\Web\AddressLocationController;
-use App\Http\Controllers\FactoryController;
+use App\Http\Controllers\Web\PublicFactoryController;
+use App\Http\Controllers\Web\SupplyRequestController;
 
 Route::view('/', 'home')->name('home');
+
+Route::get('/factories', [PublicFactoryController::class, 'directory'])
+    ->name('factories.index');
+
+Route::get('/factories/{slug}', [PublicFactoryController::class, 'details'])
+    ->name('factories.show');
 
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'verified', 'can:access-admin-dashboard'])
@@ -53,6 +60,8 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         Route::post('/profile/image', [ProfileController::class, 'updateImage'])->name('profile.image.update');
         Route::delete('/profile/image', [ProfileController::class, 'deleteImage'])->name('profile.image.delete');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+        Route::patch('/profile/factory', [ProfileController::class, 'updateFactory'])
+            ->name('profile.factory.update');
 
         Route::prefix('two-factor')
             ->name('twofactor.')
@@ -62,29 +71,46 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::post('/disable', [TwoFactorController::class, 'disable'])->name('disable');
             });
 
+        // Roles and Access
+        Route::prefix('roles')
+            ->name('roles.')
+            ->middleware('can:manage roles')
+            ->group(function () {
+                Route::get('/', [RoleController::class, 'index'])
+                    ->name('index');
+
+                Route::get('/create', [RoleController::class, 'create'])
+                    ->name('create');
+
+                Route::post('/', [RoleController::class, 'store'])
+                    ->name('store');
+
+                Route::get('/{role}/edit', [RoleController::class, 'edit'])
+                    ->name('edit');
+
+                Route::put('/{role}', [RoleController::class, 'update'])
+                    ->name('update');
+
+                Route::delete('/{role}', [RoleController::class, 'destroy'])
+                    ->name('destroy');
+            });
+
+
         Route::prefix('users')
             ->name('users.')
             ->middleware('can:manage users')
             ->group(function () {
                 Route::get('/', [UserController::class, 'index'])->name('index');
-                Route::get('/create', [UserController::class, 'create'])->name('create');
-                Route::post('/', [UserController::class, 'store'])->name('store');
-                Route::get('/{user}', [UserController::class, 'show'])->name('show');
-                Route::get('/{user}/edit', [UserController::class, 'edit'])->name('edit');
-                Route::put('/{user}', [UserController::class, 'update'])->name('update');
-                Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
-            });
 
-        Route::prefix('roles')
-            ->name('roles.')
-            ->middleware('can:manage roles')
-            ->group(function () {
-                Route::get('/', [RoleController::class, 'index'])->name('index');
-                Route::get('/create', [RoleController::class, 'create'])->name('create');
-                Route::post('/', [RoleController::class, 'store'])->name('store');
-                Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit');
-                Route::put('/{role}', [RoleController::class, 'update'])->name('update');
-                Route::delete('/{role}', [RoleController::class, 'destroy'])->name('destroy');
+                Route::post('/{user}/activate', [UserController::class, 'activate'])
+                    ->name('activate');
+
+                Route::post('/{user}/deactivate', [UserController::class, 'deactivate'])
+                    ->name('deactivate');
+
+                Route::get('/{user}', [UserController::class, 'show'])->name('show');
+
+                Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
             });
 
         Route::prefix('permissions')
@@ -206,6 +232,44 @@ Route::middleware('auth')->group(function () {
         Route::get('/townships/{township}/villages', [AddressLocationController::class, 'villages'])
             ->name('villages');
     });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Farmer Supply Requests
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/factories/{factory}/supply-request', [
+        SupplyRequestController::class,
+        'create',
+    ])->name('supply-requests.create');
+
+    Route::post('/factories/{factory}/supply-request/estimate', [
+        SupplyRequestController::class,
+        'estimate',
+    ])->name('supply-requests.estimate');
+
+    Route::post('/factories/{factory}/supply-request', [
+        SupplyRequestController::class,
+        'submitRequest',
+    ])->name('supply-requests.submit');
+
+    Route::get('/my-supply-requests', [
+        SupplyRequestController::class,
+        'myRequest',
+    ])->name('supply-requests.my-request');
+
+    Route::get('/my-supply-requests/{supplyRequest}', [
+        SupplyRequestController::class,
+        'viewRequest',
+    ])->name('supply-requests.view-request');
+
+    Route::post('/my-supply-requests/{supplyRequest}/cancel', [
+        SupplyRequestController::class,
+        'cancelRequest',
+    ])->name('supply-requests.cancel');
 });
 
 require __DIR__ . '/auth.php';

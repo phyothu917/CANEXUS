@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Factory;
+use App\Models\FactoryMembership;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,6 +16,122 @@ use Tests\TestCase;
 class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_driver_receives_driver_operations_dashboard(): void
+    {
+        $role = Role::create(['name' => 'driver', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Driver Cane Factory',
+            'is_active' => true,
+        ]);
+        $driver = User::factory()->create(['role_id' => $role->id]);
+
+        FactoryMembership::create([
+            'factory_id' => $factory->id,
+            'user_id' => $driver->id,
+            'status' => FactoryMembership::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($driver)
+            ->get(route('role.dashboard', ['roleSlug' => 'driver']))
+            ->assertOk()
+            ->assertSee('Driver Dashboard')
+            ->assertSee('My Assignments')
+            ->assertSee('Delivery History')
+            ->assertSee('My Vehicle')
+            ->assertDontSee('Roles & Permissions')
+            ->assertDontSee('Cost Management');
+    }
+
+    public function test_transport_leader_receives_transport_operations_dashboard(): void
+    {
+        $role = Role::create(['name' => 'transport_leader', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Transport Cane Factory',
+            'is_active' => true,
+        ]);
+        $transportLeader = User::factory()->create(['role_id' => $role->id]);
+
+        FactoryMembership::create([
+            'factory_id' => $factory->id,
+            'user_id' => $transportLeader->id,
+            'status' => FactoryMembership::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($transportLeader)
+            ->get(route('role.dashboard', ['roleSlug' => 'transport-leader']))
+            ->assertOk()
+            ->assertSee('Transport Leader Dashboard')
+            ->assertSee('Vehicle Assignments')
+            ->assertSee('My Driving Assignments')
+            ->assertSee('Vehicles')
+            ->assertSee('Drivers')
+            ->assertSee('Transport Records')
+            ->assertDontSee('Roles & Permissions')
+            ->assertDontSee('Cost Management');
+    }
+
+    public function test_warehouse_manager_receives_warehouse_operations_dashboard(): void
+    {
+        $role = Role::create(['name' => 'warehouse', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Warehouse Cane Factory',
+            'is_active' => true,
+        ]);
+        $warehouseManager = User::factory()->create(['role_id' => $role->id]);
+
+        FactoryMembership::create([
+            'factory_id' => $factory->id,
+            'user_id' => $warehouseManager->id,
+            'status' => FactoryMembership::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($warehouseManager)
+            ->get(route('role.dashboard', ['roleSlug' => 'warehouse']))
+            ->assertOk()
+            ->assertSee('Warehouse Manager Dashboard')
+            ->assertSee('Incoming Deliveries')
+            ->assertSee('Weighing Operations')
+            ->assertSee('Delivery Records')
+            ->assertSee('Weighing Records')
+            ->assertSee('Stock Out')
+            ->assertDontSee('Roles & Permissions')
+            ->assertDontSee('Cost Management');
+    }
+
+    public function test_factory_manager_receives_a_restricted_operational_dashboard(): void
+    {
+        $role = Role::create(['name' => 'factory_manager', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Central Cane Factory',
+            'is_active' => true,
+        ]);
+        $manager = User::factory()->create(['role_id' => $role->id]);
+
+        FactoryMembership::create([
+            'factory_id' => $factory->id,
+            'user_id' => $manager->id,
+            'status' => FactoryMembership::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($manager)
+            ->get(route('role.dashboard', ['roleSlug' => 'factory-manager']))
+            ->assertOk()
+            ->assertSee('Factory Manager Dashboard')
+            ->assertSee('Central Cane Factory')
+            ->assertSee('Operational Workspace')
+            ->assertDontSee('Payments')
+            ->assertDontSee('Cost Management')
+            ->assertDontSee('Roles & Permissions');
+    }
 
     public function test_root_renders_the_public_homepage_for_guests_and_regular_users(): void
     {

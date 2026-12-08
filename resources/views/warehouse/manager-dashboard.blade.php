@@ -1,0 +1,127 @@
+@extends('layouts.app')
+
+@section('title', 'Warehouse Manager Dashboard')
+@section('description', 'Incoming deliveries, weighing and warehouse stock operations.')
+
+@section('content')
+    <section aria-labelledby="warehouse-dashboard-heading">
+        <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-sm text-slate-500">{{ now()->format('l, F j, Y') }}</p>
+                <h2 id="warehouse-dashboard-heading" class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+                    Welcome, {{ auth()->user()->name ?: 'Warehouse Manager' }}
+                </h2>
+                <p class="mt-2 text-sm text-slate-500">
+                    Manage deliveries, weighing activities and warehouse stock.
+                </p>
+            </div>
+
+            @if ($membership)
+                @if ($membership->status === \App\Models\FactoryMembership::STATUS_APPROVED)
+                    <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        Access Approved
+                    </span>
+                @elseif ($membership->status === \App\Models\FactoryMembership::STATUS_PENDING)
+                    <span class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-700">
+                        <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                        Approval Pending
+                    </span>
+                @else
+                    <span class="inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700">
+                        <span class="h-2 w-2 rounded-full bg-red-500"></span>
+                        Access Rejected
+                    </span>
+                @endif
+            @endif
+        </div>
+
+        @if (!$factory)
+            <div class="surface-card px-6 py-14 text-center">
+                <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+                    <x-icon name="warehouse" class="h-6 w-6" />
+                </span>
+                <h3 class="mt-4 text-base font-semibold text-slate-900">No warehouse assigned</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+                    Your factory membership will provide access to warehouse operations after approval.
+                </p>
+            </div>
+        @else
+            <div class="surface-card mb-6 p-5 sm:p-6">
+                <div class="flex items-start gap-4">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                        <x-icon name="warehouse" class="h-6 w-6" />
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Assigned Factory</p>
+                        <h3 class="mt-1 text-lg font-semibold text-slate-900">{{ $factory->name }}</h3>
+                        <p class="mt-1 text-sm text-slate-500">Factory ID: #{{ $factory->id }}</p>
+                    </div>
+                </div>
+            </div>
+
+            @if ($membership->status === \App\Models\FactoryMembership::STATUS_APPROVED)
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                    @foreach ([
+                        ['Incoming Deliveries', '0', 'truck', 'Deliveries awaiting processing'],
+                        ['Pending Weighing', '0', 'scale', 'Loads waiting to be weighed'],
+                        ['Today\'s Deliveries', '0', 'clipboard-check', 'Delivery records today'],
+                        ['Today\'s Weighing', '0', 'clipboard-list', 'Weighing records today'],
+                        ['Stock Out', '0', 'package-minus', 'Stock issued today'],
+                    ] as [$label, $value, $icon, $description])
+                        <article class="surface-card p-5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-500">{{ $label }}</p>
+                                    <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">{{ $value }}</p>
+                                    <p class="mt-1 text-xs text-slate-500">{{ $description }}</p>
+                                </div>
+                                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                                    <x-icon name="{{ $icon }}" class="h-5 w-5" />
+                                </span>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+
+                <section class="surface-card mt-6" aria-labelledby="warehouse-workspace-heading">
+                    <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+                        <h3 id="warehouse-workspace-heading" class="text-sm font-semibold text-slate-900">
+                            Warehouse Workspace
+                        </h3>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Delivery intake and weighing operations
+                        </p>
+                    </div>
+                    <div class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 sm:p-6">
+                        @foreach ([
+                            ['Incoming Deliveries', 'Review cane deliveries arriving at the factory.', 'truck'],
+                            ['Weighing Operations', 'Record and verify incoming load weights.', 'scale'],
+                            ['Delivery Records', 'View delivery history and processing status.', 'clipboard-check'],
+                            ['Weighing Records', 'Review completed weight measurements.', 'clipboard-list'],
+                            ['Stock Out', 'Record stock issued from the warehouse.', 'package-minus'],
+                        ] as [$label, $description, $icon])
+                            <article class="rounded-xl border border-slate-200 p-4">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                                    <x-icon name="{{ $icon }}" class="h-[18px] w-[18px]" />
+                                </span>
+                                <h4 class="mt-3 text-sm font-semibold text-slate-900">{{ $label }}</h4>
+                                <p class="mt-1 text-xs leading-5 text-slate-500">{{ $description }}</p>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @else
+                <div class="surface-card px-6 py-12 text-center">
+                    <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+                        <x-icon name="user-round-clock" class="h-5 w-5" />
+                    </span>
+                    <h3 class="mt-3 text-sm font-semibold text-slate-900">Warehouse access is not active</h3>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Warehouse tools will be available after your factory membership is approved.
+                    </p>
+                </div>
+            @endif
+        @endif
+    </section>
+@endsection

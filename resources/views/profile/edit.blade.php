@@ -194,6 +194,89 @@
 
             </section>
 
+            {{-- Factory Information: visible only to Factory Accounts --}}
+            @if ($user->role?->name === 'factory_account' && $factory)
+                <section class="surface-card mb-6 p-5 sm:p-6">
+                    <div class="mb-5">
+                        <h2 class="text-base font-semibold text-slate-900">
+                            Factory Information
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Manage your factory's public information and sugarcane procurement details.
+                        </p>
+                    </div>
+
+                    @if (session('status') === 'factory-profile-updated')
+                        <div role="status"
+                            class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                            Factory information updated successfully.
+                        </div>
+                    @endif
+
+                    <form method="POST"
+                        action="{{ route('role.profile.factory.update', [
+                            'roleSlug' => $roleSlugs[$activeRole->id],
+                        ]) }}">
+                        @csrf
+                        @method('PATCH')
+
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <label for="factory_name" class="field-label">
+                                    Factory Name
+                                </label>
+                                <input id="factory_name" name="name" type="text" class="input-control" maxlength="255"
+                                    value="{{ old('name', $factory->name) }}" required>
+                                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="factory_description" class="field-label">
+                                    Factory Description
+                                </label>
+                                <textarea id="factory_description" name="description" rows="4" maxlength="10000" class="input-control">{{ old('description', $factory->description) }}</textarea>
+                                <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                            </div>
+
+                            <div>
+                                <label for="factory_contact_phone" class="field-label">
+                                    Public Contact Phone
+                                </label>
+                                <input id="factory_contact_phone" name="contact_phone" type="tel"
+                                    class="input-control" maxlength="20" placeholder="+959..."
+                                    value="{{ old('contact_phone', $factory->contact_phone) }}">
+                                <x-input-error :messages="$errors->get('contact_phone')" class="mt-2" />
+                            </div>
+
+                            <div>
+                                <label for="factory_contact_email" class="field-label">
+                                    Public Contact Email
+                                </label>
+                                <input id="factory_contact_email" name="contact_email" type="email"
+                                    class="input-control" maxlength="255"
+                                    value="{{ old('contact_email', $factory->contact_email) }}">
+                                <x-input-error :messages="$errors->get('contact_email')" class="mt-2" />
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="factory_supply_requirements" class="field-label">
+                                    Sugarcane Supply Requirements
+                                </label>
+                                <textarea id="factory_supply_requirements" name="supply_requirements" rows="4" maxlength="10000"
+                                    class="input-control"
+                                    placeholder="Describe accepted sugarcane varieties, quality requirements, or other procurement conditions...">{{ old('supply_requirements', $factory->supply_requirements) }}</textarea>
+                                <x-input-error :messages="$errors->get('supply_requirements')" class="mt-2" />
+                            </div>
+                        </div>
+                        <div class="mt-6 flex justify-end">
+                            <button type="submit" class="btn-primary">
+                                Save Factory Information
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            @endif
+
             <div class="space-y-5">
                 <section class="surface-card p-5 sm:p-6">
                     @include('profile.partials.update-profile-information-form', ['user' => $user])

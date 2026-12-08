@@ -1,0 +1,810 @@
+﻿array:101 [
+  0 => {#7247
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  1 => {#7250
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "user_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  2 => {#7251
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "name"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  3 => {#7252
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "is_active"
+    +"COLUMN_TYPE": "tinyint(1)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "1"
+  }
+  4 => {#7253
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  5 => {#7254
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  6 => {#7255
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "description"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  7 => {#7256
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "supply_requirements"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  8 => {#7257
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "contact_phone"
+    +"COLUMN_TYPE": "varchar(20)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  9 => {#7258
+    +"TABLE_NAME": "factories"
+    +"COLUMN_NAME": "contact_email"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  10 => {#7259
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  11 => {#7260
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  12 => {#7261
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "user_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  13 => {#7262
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "requested_role_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  14 => {#7263
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "status"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "pending"
+  }
+  15 => {#7264
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "reviewed_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  16 => {#7265
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "reviewed_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  17 => {#7266
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "rejection_reason"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  18 => {#7267
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  19 => {#7268
+    +"TABLE_NAME": "factory_join_requests"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  20 => {#7269
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  21 => {#7270
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  22 => {#7271
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "user_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  23 => {#7272
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "status"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "active"
+  }
+  24 => {#7273
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "reviewed_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  25 => {#7274
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "reviewed_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  26 => {#7275
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "rejection_reason"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  27 => {#7276
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  28 => {#7277
+    +"TABLE_NAME": "factory_memberships"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  29 => {#7278
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  30 => {#7279
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "user_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  31 => {#7280
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "farm_name"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  32 => {#7281
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "farm_size"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  33 => {#7282
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "farm_size_unit"
+    +"COLUMN_TYPE": "varchar(20)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  34 => {#7283
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "description"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  35 => {#7284
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  36 => {#7285
+    +"TABLE_NAME": "farms"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  37 => {#7286
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  38 => {#7287
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "supply_request_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  39 => {#7288
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "method_type"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  40 => {#7289
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "provider_name"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  41 => {#7290
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "account_holder_name"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  42 => {#7291
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "account_number"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  43 => {#7292
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "additional_information"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  44 => {#7293
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  45 => {#7294
+    +"TABLE_NAME": "supply_request_payment_details"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  46 => {#7295
+    +"TABLE_NAME": "supply_request_status_history"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  47 => {#7296
+    +"TABLE_NAME": "supply_request_status_history"
+    +"COLUMN_NAME": "supply_request_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  48 => {#7297
+    +"TABLE_NAME": "supply_request_status_history"
+    +"COLUMN_NAME": "previous_status"
+    +"COLUMN_TYPE": "varchar(50)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  49 => {#7298
+    +"TABLE_NAME": "supply_request_status_history"
+    +"COLUMN_NAME": "new_status"
+    +"COLUMN_TYPE": "varchar(50)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  50 => {#7299
+    +"TABLE_NAME": "supply_request_status_history"
+    +"COLUMN_NAME": "changed_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  51 => {#7300
+    +"TABLE_NAME": "supply_request_status_history"
+    +"COLUMN_NAME": "reason"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  52 => {#7301
+    +"TABLE_NAME": "supply_request_status_history"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "CURRENT_TIMESTAMP"
+  }
+  53 => {#7302
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  54 => {#7303
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "request_number"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  55 => {#7304
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "farmer_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  56 => {#7305
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "farm_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  57 => {#7306
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "farm_name_snapshot"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  58 => {#7307
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "factory_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  59 => {#7308
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "procurement_season_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  60 => {#7309
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "township_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  61 => {#7310
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "farm_location"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  62 => {#7311
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "requested_quantity"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  63 => {#7312
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "accepted_quantity"
+    +"COLUMN_TYPE": "decimal(12,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  64 => {#7313
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "expected_harvest_date"
+    +"COLUMN_TYPE": "date"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  65 => {#7314
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "additional_notes"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  66 => {#7315
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_distance_miles"
+    +"COLUMN_TYPE": "decimal(10,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  67 => {#7316
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_cane_price_per_ton"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  68 => {#7317
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_transport_cost_method"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  69 => {#7318
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_transport_rate"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  70 => {#7319
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_transport_cost"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "0.00"
+  }
+  71 => {#7320
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_labor_cost_method"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  72 => {#7321
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_labor_rate"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  73 => {#7322
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_labor_cost"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "0.00"
+  }
+  74 => {#7323
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_other_deductions"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "0.00"
+  }
+  75 => {#7324
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_gross_amount"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  76 => {#7325
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "estimated_net_amount"
+    +"COLUMN_TYPE": "decimal(14,2)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  77 => {#7326
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "status"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "pending"
+  }
+  78 => {#7327
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "rejection_reason"
+    +"COLUMN_TYPE": "text"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  79 => {#7328
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "reviewed_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  80 => {#7329
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "reviewed_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  81 => {#7330
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "cancelled_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  82 => {#7331
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "cancelled_by"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  83 => {#7332
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  84 => {#7333
+    +"TABLE_NAME": "supply_requests"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  85 => {#7334
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "PRI"
+    +"COLUMN_DEFAULT": null
+  }
+  86 => {#7335
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "role_id"
+    +"COLUMN_TYPE": "bigint unsigned"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  87 => {#7336
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "first_name"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  88 => {#7337
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "middle_name"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  89 => {#7338
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "last_name"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  90 => {#7339
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "email"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  91 => {#7340
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "phone"
+    +"COLUMN_TYPE": "varchar(20)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "UNI"
+    +"COLUMN_DEFAULT": null
+  }
+  92 => {#7341
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "email_verified_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  93 => {#7342
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "is_active"
+    +"COLUMN_TYPE": "tinyint(1)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "1"
+  }
+  94 => {#7343
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "password"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  95 => {#7344
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "remember_token"
+    +"COLUMN_TYPE": "varchar(100)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  96 => {#7345
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "created_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": "MUL"
+    +"COLUMN_DEFAULT": null
+  }
+  97 => {#7346
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "updated_at"
+    +"COLUMN_TYPE": "timestamp"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  98 => {#7347
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "google2fa_secret"
+    +"COLUMN_TYPE": "varchar(255)"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+  99 => {#7348
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "two_factor_enabled"
+    +"COLUMN_TYPE": "tinyint(1)"
+    +"IS_NULLABLE": "NO"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": "0"
+  }
+  100 => {#7349
+    +"TABLE_NAME": "users"
+    +"COLUMN_NAME": "two_factor_recovery_codes"
+    +"COLUMN_TYPE": "json"
+    +"IS_NULLABLE": "YES"
+    +"COLUMN_KEY": ""
+    +"COLUMN_DEFAULT": null
+  }
+] // vendor/psy/psysh/src/ExecutionClosure.php(41) : eval()'d code(1) : eval()'d code:1

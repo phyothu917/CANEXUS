@@ -8,7 +8,7 @@
      1. HERO SECTION
 ============================================================ --}}
 
-    <section class="relative isolate min-h-[680px] overflow-hidden bg-[#263B2B]">
+    <section class="relative isolate min-h-[620px] overflow-hidden bg-[#263B2B]">
 
         {{-- Background Image --}}
 
@@ -25,7 +25,7 @@
         {{-- Hero Container --}}
 
         <div
-            class="relative mx-auto grid min-h-[680px] max-w-7xl items-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1.3fr_0.7fr] lg:px-8 lg:py-12">
+            class="relative mx-auto grid min-h-[620px] max-w-7xl items-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1.3fr_0.7fr] lg:px-8 lg:py-12">
 
             {{-- Hero Content --}}
 
@@ -145,7 +145,7 @@
                 </div>
 
 
-                <a href="#factories"
+                <a href="{{ route('factories.index') }}"
                     class="inline-flex items-center gap-2 text-sm font-semibold text-[#A47C2D] hover:underline">
 
                     View All Factories
@@ -158,72 +158,77 @@
 
 
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach (array_slice(config('sample_factories', []), 0, 3) as $factory)
+                    @php
+                        $procurementOpen = $factory['status'] === 'Procurement Open';
+                    @endphp
 
-                @foreach ([['name' => 'Shwe Min Sugar Factory', 'location' => 'Factory Location', 'status' => 'Procurement Open'], ['name' => 'Myanma Sugar Factory', 'location' => 'Factory Location', 'status' => 'Coming Soon'], ['name' => 'Central Sugar Factory', 'location' => 'Factory Location', 'status' => 'Procurement Open']] as $factory)
                     <article
-                        class="group overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-
-                        {{-- Factory Image Placeholder --}}
-
-                        <div class="relative h-40 overflow-hidden bg-[#E5E0D6]">
-
-                            <div class="flex h-full items-center justify-center">
-
-                                <x-icon name="factory" class="h-12 w-12 text-[#B9B3A6]" />
-
-                            </div>
-
-                            <span
-                                class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#596273]">
-                                Participating Factory
+                        class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8E0D1] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#344054]/10">
+                        <a href="{{ route('factories.show', $factory['slug']) }}"
+                            class="relative block h-52 overflow-hidden bg-[#E5E0D6] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#C49A45]"
+                            aria-label="View {{ $factory['name'] }} details">
+                            <img src="{{ asset('images/canexus-hero.jpg') }}"
+                                alt="Sugarcane fields and factory operations"
+                                class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#1E293B]/65 via-transparent to-[#1E293B]/10"></div>
+                            <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#344054]">
+                                <span @class([
+                                    'h-1.5 w-1.5 rounded-full',
+                                    'bg-emerald-500' => $procurementOpen,
+                                    'bg-amber-500' => !$procurementOpen,
+                                ])></span>
+                                {{ $factory['status'] }}
                             </span>
+                            <span class="absolute bottom-4 left-4 inline-flex items-center gap-2 text-sm font-semibold text-white">
+                                <x-icon name="factory" class="h-4 w-4" />
+                                Canexus Factory Network
+                            </span>
+                        </a>
 
-                        </div>
-
-
-                        <div class="p-5">
-
-                            <h3 class="font-bold text-[#344054] transition group-hover:text-[#A47C2D]">
-                                {{ $factory['name'] }}
-                            </h3>
-
-
-                            <div class="mt-3 flex items-center gap-2 text-sm text-[#81847F]">
-
-                                <x-icon name="map-pin" class="h-4 w-4" />
-
-                                {{ $factory['location'] }}
-
+                        <div class="flex flex-1 flex-col p-5 sm:p-6">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#A47C2D]">
+                                    {{ $factory['region'] }}
+                                </p>
+                                <h3 class="mt-2 text-lg font-bold leading-snug text-[#344054] transition group-hover:text-[#A47C2D]">
+                                    {{ $factory['name'] }}
+                                </h3>
+                                <p class="mt-2 flex items-start gap-2 text-sm leading-5 text-[#81847F]">
+                                    <x-icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-[#A47C2D]" />
+                                    {{ $factory['location'] }}
+                                </p>
                             </div>
 
-
-                            <div class="mt-5 flex items-center justify-between border-t border-[#EEE9DF] pt-4">
-
-                                <span
-                                    class="rounded-full px-3 py-1 text-xs font-semibold
-                                {{ $factory['status'] === 'Procurement Open' ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
-
-                                    {{ $factory['status'] }}
-
-                                </span>
-
-
-                                <a href="#factories"
-                                    class="inline-flex items-center gap-1 text-sm font-semibold text-[#A47C2D]">
-
-                                    View Details
-
-                                    <x-icon name="arrow-right" class="h-4 w-4" />
-
-                                </a>
-
+                            <div class="mt-5 grid grid-cols-2 gap-3 border-t border-[#EEE9DF] pt-4">
+                                <div>
+                                    <p class="text-[11px] font-medium text-[#9A958A]">Cane price</p>
+                                    <p class="mt-1 text-sm font-bold text-[#344054]">
+                                        @if ($procurementOpen)
+                                            {{ number_format($factory['price']) }}
+                                            <span class="text-[10px] font-medium text-[#81847F]">MMK / ton</span>
+                                        @else
+                                            Not announced
+                                        @endif
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-medium text-[#9A958A]">Annual capacity</p>
+                                    <p class="mt-1 text-sm font-bold text-[#344054]">
+                                        {{ number_format($factory['capacity']) }}
+                                        <span class="text-[10px] font-medium text-[#81847F]">tons</span>
+                                    </p>
+                                </div>
                             </div>
 
+                            <a href="{{ route('factories.show', $factory['slug']) }}"
+                                class="mt-5 inline-flex items-center justify-between rounded-lg border border-[#E8E0D1] px-4 py-2.5 text-sm font-semibold text-[#8B6B2B] no-underline transition hover:border-[#C49A45] hover:bg-[#FCFAF5] hover:text-[#795B27]">
+                                <span>Explore factory profile</span>
+                                <x-icon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
+                            </a>
                         </div>
-
                     </article>
                 @endforeach
-
             </div>
 
         </div>

@@ -10,25 +10,43 @@
             <x-icon name="arrow-left" class="h-4 w-4" /> Back to users
         </a>
 
-        <div class="flex gap-2">
-            @can('update', $user)
-                <a href="{{ route('role.users.edit', ['user' => $user]) }}" class="btn-secondary">
-                    <x-icon name="pencil" class="h-4 w-4" /> Edit user
-                </a>
+        <div class="flex flex-wrap gap-2">
+            @can('deactivate', $user)
+                <form action="{{ route('role.users.deactivate', ['user' => $user]) }}" method="POST"
+                    onsubmit="return confirm('Deactivate this account? The user will lose access and existing API tokens will be revoked.')">
+                    @csrf
+
+                    <button type="submit" class="btn-secondary">
+                        <x-icon name="user-x" class="h-4 w-4" />
+                        Deactivate
+                    </button>
+                </form>
             @endcan
 
-            @if (!auth()->user()->is($user))
-                @can('delete', $user)
-                    <form action="{{ route('role.users.destroy', ['user' => $user]) }}" method="POST"
-                        onsubmit="return confirm('Delete this account? This action cannot be undone.')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-danger">
-                            <x-icon name="trash-2" class="h-4 w-4" /> Delete
-                        </button>
-                    </form>
-                @endcan
-            @endif
+            @can('activate', $user)
+                <form action="{{ route('role.users.activate', ['user' => $user]) }}" method="POST"
+                    onsubmit="return confirm('Activate this account?')">
+                    @csrf
+
+                    <button type="submit" class="btn-secondary">
+                        <x-icon name="user-check" class="h-4 w-4" />
+                        Activate
+                    </button>
+                </form>
+            @endcan
+
+            @can('deleteFromUserManagement', $user)
+                <form action="{{ route('role.users.destroy', ['user' => $user]) }}" method="POST"
+                    onsubmit="return confirm('Delete this account? This action cannot be undone.')">
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit" class="btn-danger">
+                        <x-icon name="trash-2" class="h-4 w-4" />
+                        Delete
+                    </button>
+                </form>
+            @endcan
         </div>
     </div>
 
@@ -49,6 +67,21 @@
             </div>
 
             <dl class="grid gap-x-6 gap-y-5 pt-5 sm:grid-cols-2">
+                <div>
+                    <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Account status</dt>
+                    <dd class="mt-1.5 text-sm font-medium">
+                        @if ($user->is_active)
+                            <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                                <x-icon name="check-circle" class="h-4 w-4" /> Active
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 text-red-700">
+                                <x-icon name="x-circle" class="h-4 w-4" /> Deactivated
+                            </span>
+                        @endif
+                    </dd>
+                </div>
+
                 <div>
                     <dt class="text-xs font-medium uppercase tracking-wide text-slate-400">Email status</dt>
                     <dd class="mt-1.5 text-sm font-medium text-slate-700">
@@ -137,7 +170,9 @@
             @else
                 <div class="mt-5 rounded-lg border border-dashed border-slate-200 px-4 py-8 text-center">
                     <p class="text-sm font-medium text-slate-700">No effective permissions</p>
-                    <p class="mt-1 text-xs text-slate-500">Assign a role to grant this user access.</p>
+                    <p class="mt-1 text-xs text-slate-500">
+                        This account currently has no effective permissions.
+                    </p>
                 </div>
             @endif
         </section>

@@ -69,6 +69,18 @@
                         </div>
                     </div>
 
+                    <div class="relative" x-data="{ languageOpen: false }">
+                        <button type="button" class="icon-button" @click="languageOpen = !languageOpen"
+                            @click.outside="languageOpen = false" :aria-expanded="languageOpen" aria-label="Change language">
+                            {{ app()->getLocale() === 'my' ? 'မြန်မာ' : 'EN' }}
+                        </button>
+                        <div x-cloak x-show="languageOpen" x-transition
+                            class="absolute right-0 mt-2 w-36 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                            <a href="{{ request()->fullUrlWithQuery(['locale' => 'en']) }}" class="menu-link">English</a>
+                            <a href="{{ request()->fullUrlWithQuery(['locale' => 'my']) }}" class="menu-link">မြန်မာ</a>
+                        </div>
+                    </div>
+
                     <button type="button" class="icon-button" x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
                         @click="dark = !dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', dark); localStorage.setItem('theme', dark ? 'dark' : 'light')"
                         :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'">

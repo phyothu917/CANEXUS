@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use Laravel\Passport\HasApiTokens;
 use Spatie\Permission\Contracts\Permission;
 use Spatie\Permission\Traits\HasPermissions;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -43,6 +44,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
             'two_factor_enabled' => 'boolean',
             'two_factor_recovery_codes' => 'array',
         ];
@@ -163,5 +165,26 @@ class User extends Authenticatable implements MustVerifyEmail
     public function factory()
     {
         return $this->hasOne(Factory::class);
+    }
+
+    public function factoryMemberships(): HasMany
+    {
+        return $this->hasMany(FactoryMembership::class);
+    }
+
+    /**
+     * A farmer can own multiple farms.
+     */
+    public function farms(): HasMany
+    {
+        return $this->hasMany(Farm::class);
+    }
+
+    /**
+     * The farm selected for this supply request.
+     */
+    public function farm(): BelongsTo
+    {
+        return $this->belongsTo(Farm::class);
     }
 }

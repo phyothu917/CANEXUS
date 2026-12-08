@@ -31,4 +31,9 @@ class Township extends BaseModel
     {
         return $this->hasMany(Village::class);
     }
+
+    public function factoryProcurementDistances(): HasMany
+    {
+        return $this->hasMany(FactoryProcurementDistance::class);
+    }
 }

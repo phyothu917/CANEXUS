@@ -13,7 +13,7 @@ use App\Traits\{
     serviceHelper,
     configFileHandler,
     viewHelper,
-    CacheHelper
+    CacheHelper // Trait
 };
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Collection;

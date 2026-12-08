@@ -1,6 +1,10 @@
 @csrf
 
 @php
+    $addressRequired = $addressRequired ?? true;
+@endphp
+
+@php
     // Find the township through the selected geographic location.
     $selectedTownship =
         $address->street?->ward?->township ??
@@ -24,7 +28,8 @@
     {{-- Address line --}}
     <div class="sm:col-span-2">
         <label class="field-label" for="address_line">Address line</label>
-        <input class="input-control" id="address_line" name="address_line" required maxlength="255"
+        <input class="input-control" id="address_line" name="address_line"
+            @if ($addressRequired) required @endif maxlength="255"
             value="{{ old('address_line', $address->address_line) }}">
         <x-input-error :messages="$errors->get('address_line')" />
     </div>
@@ -32,7 +37,8 @@
     {{-- Country --}}
     <div>
         <label class="field-label" for="country_id">Country</label>
-        <select class="input-control" id="country_id" name="country_id" required
+        <select class="input-control" id="country_id" name="country_id"
+            @if ($addressRequired) required @endif
             @change="load('regions', $event.target.value, 'region_id')">
             <option value="">Select country</option>
 
@@ -48,7 +54,7 @@
     {{-- Region --}}
     <div>
         <label class="field-label" for="region_id">Region / State</label>
-        <select class="input-control" id="region_id" name="region_id" required
+        <select class="input-control" id="region_id" name="region_id" @if ($addressRequired) required @endif
             @change="load('townships', $event.target.value, 'township_id')">
             <option value="">Select region</option>
 
@@ -64,8 +70,8 @@
     {{-- Township --}}
     <div>
         <label class="field-label" for="township_id">Township</label>
-        <select class="input-control" id="township_id" name="township_id" required
-            @change="townshipChanged($event.target.value)">
+        <select class="input-control" id="township_id" name="township_id"
+            @if ($addressRequired) required @endif @change="townshipChanged($event.target.value)">
             <option value="">Select township</option>
 
             @foreach ($locationOptions['township_id'] as $option)

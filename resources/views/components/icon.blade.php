@@ -109,6 +109,10 @@
             <path d="m3 7 9 6 9-6" />
         @break
 
+        @case('phone')
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.08 3.18 2 2 0 0 1 4.07 1h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.05 8.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7a2 2 0 0 1 1.77 2.04Z" />
+        @break
+
         @case('arrow-right')
             <path d="M5 12h14M12 5l7 7-7 7" />
         @break
@@ -199,6 +203,28 @@
             <rect x="5" y="4" width="14" height="18" rx="2" />
             <path d="M9 4.5V3h6v1.5" />
             <path d="m9 13 2 2 4-4" />
+        @break
+
+        @case('warehouse')
+            <path d="M3 21V8l9-5 9 5v13" />
+            <path d="M7 21v-8h10v8M7 13h10" />
+        @break
+
+        @case('scale')
+            <path d="M12 3v18M5 7h14M5 7l-3 6h6L5 7ZM19 7l-3 6h6l-3-6Z" />
+            <path d="M8 21h8" />
+        @break
+
+        @case('package-minus')
+            <path d="m21 8-9-5-9 5 9 5 9-5Z" />
+            <path d="M3 8v9l9 5 9-5V8M12 13v9" />
+            <path d="M9 17h6" />
+        @break
+
+        @case('route')
+            <circle cx="6" cy="19" r="3" />
+            <circle cx="18" cy="5" r="3" />
+            <path d="M8.5 17.5c2.5-2 4.5-3 4.5-6 0-2-1-3-1-4.5M12 11.5c0-2.5 2-3.5 3.5-4.5" />
         @break
 
         @case('send')

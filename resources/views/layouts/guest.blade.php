@@ -27,14 +27,20 @@
 <body class="min-h-screen bg-[#F8F3E9] font-sans text-[#344054] antialiased">
 
     {{-- Theme Toggle --}}
-    <button type="button"
-        class="fixed right-5 top-5 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-[#E9E0D1] bg-[#F8F3E9] text-[#344054] shadow-sm transition hover:bg-[#EFE6D7]"
-        x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
-        @click="dark = !dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', dark); localStorage.setItem('theme', dark ? 'dark' : 'light')"
-        :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'">
-        <x-icon name="sun" class="h-5 w-5" x-show="dark" />
-        <x-icon name="moon" class="h-5 w-5" x-show="!dark" />
-    </button>
+    <div class="fixed right-5 top-5 z-50 flex items-center gap-2">
+        <a href="{{ request()->fullUrlWithQuery(['locale' => 'en']) }}"
+            class="rounded-md px-2 py-1 text-xs font-semibold text-[#344054]">EN</a>
+        <a href="{{ request()->fullUrlWithQuery(['locale' => 'my']) }}"
+            class="rounded-md px-2 py-1 text-xs font-semibold text-[#344054]">မြန်မာ</a>
+        <button type="button"
+            class="flex h-10 w-10 items-center justify-center rounded-full border border-[#E9E0D1] bg-[#F8F3E9] text-[#344054] shadow-sm transition hover:bg-[#EFE6D7]"
+            x-data="{ dark: document.documentElement.dataset.theme === 'dark' }"
+            @click="dark = !dark; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', dark); localStorage.setItem('theme', dark ? 'dark' : 'light')"
+            :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'">
+            <x-icon name="sun" class="h-5 w-5" x-show="dark" />
+            <x-icon name="moon" class="h-5 w-5" x-show="!dark" />
+        </button>
+    </div>
 
     <main class="grid min-h-screen lg:grid-cols-[0.9fr_1.1fr]">
 
@@ -121,7 +127,6 @@
 
             {{-- Form Content --}}
             <div class="w-full max-w-[38rem]">
-                {{ $slot ?? '' }}
                 @yield('content')
             </div>
 
