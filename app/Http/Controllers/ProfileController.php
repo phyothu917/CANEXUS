@@ -10,7 +10,6 @@ use App\Models\Region;
 use App\Models\Township;
 use App\Models\Ward;
 use App\Models\Street;
-use App\Models\Village;
 use App\Support\AdminDashboardAccess;
 use App\Traits\HasMedia;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -45,10 +44,9 @@ class ProfileController extends Controller
         // Load the user's personal addresses.
         $addresses = $user->addresses()
             ->with([
-                'township.region.country',
-                'ward.township.region.country',
-                'street.ward.township.region.country',
-                'village.township.region.country',
+                'township.district.region.country',
+                'ward.township.district.region.country',
+                'street.ward.township.district.region.country',
             ])
             ->latest()
             ->get();
@@ -61,10 +59,9 @@ class ProfileController extends Controller
             : new Address();
 
         $address->load([
-            'township.region.country',
-            'ward.township.region.country',
-            'street.ward.township.region.country',
-            'village.township.region.country',
+            'township.district.region.country',
+            'ward.township.district.region.country',
+            'street.ward.township.district.region.country',
         ]);
 
         $locationOptions = $this->locationOptions($address);
@@ -78,16 +75,14 @@ class ProfileController extends Controller
             'township_id' => collect(),
             'ward_id' => collect(),
             'street_id' => collect(),
-            'village_id' => collect(),
         ];
 
         if ($user->role?->name === 'factory_account') {
             $factory = $user->factory()
                 ->with([
-                    'address.township.region.country',
-                    'address.ward.township.region.country',
-                    'address.street.ward.township.region.country',
-                    'address.village.township.region.country',
+                    'address.township.district.region.country',
+                    'address.ward.township.district.region.country',
+                    'address.street.ward.township.district.region.country',
                 ])
                 ->first();
 
@@ -200,7 +195,6 @@ class ProfileController extends Controller
             'township_id',
             'ward_id',
             'street_id',
-            'village_id',
             'address_line',
             'postal_code',
             'latitude',
@@ -216,15 +210,17 @@ class ProfileController extends Controller
         if ($hasAddressInput) {
             $addressData = $request->validate([
                 'country_id' => [
-                    'required',
+                    'nullable',
+                    'required_with:region_id,township_id',
                     'exists:countries,id',
                 ],
                 'region_id' => [
-                    'required',
+                    'nullable',
+                    'required_with:township_id',
                     'exists:regions,id',
                 ],
                 'township_id' => [
-                    'required',
+                    'nullable',
                     'exists:townships,id',
                 ],
                 'ward_id' => [
@@ -234,10 +230,6 @@ class ProfileController extends Controller
                 'street_id' => [
                     'nullable',
                     'exists:streets,id',
-                ],
-                'village_id' => [
-                    'nullable',
-                    'exists:villages,id',
                 ],
                 'address_line' => [
                     'required',
@@ -267,7 +259,6 @@ class ProfileController extends Controller
                 'township_id' => null,
                 'ward_id' => null,
                 'street_id' => null,
-                'village_id' => null,
                 'address_line' => $addressData['address_line'],
                 'postal_code' => $addressData['postal_code'] ?? null,
                 'latitude' => $addressData['latitude'] ?? null,
@@ -400,16 +391,18 @@ class ProfileController extends Controller
     /**
      * Build geographic dropdown options for an address.
      */
+    /**
+     * Build geographic dropdown options for an address.
+     */
     private function locationOptions(Address $address): array
     {
         $township = $address->street?->ward?->township
             ?? $address->ward?->township
-            ?? $address->village?->township
             ?? $address->township;
 
         $ward = $address->street?->ward ?? $address->ward;
 
-        $region = $township?->region;
+        $region = $township?->district?->region;
         $country = $region?->country;
 
         $countryId = $country?->id;
@@ -425,7 +418,9 @@ class ProfileController extends Controller
                 : collect(),
 
             'township_id' => $regionId
-                ? Township::where('region_id', $regionId)
+                ? Township::whereHas('district', function ($query) use ($regionId) {
+                    $query->where('region_id', $regionId);
+                })
                 ->orderBy('name')
                 ->get()
                 : collect(),
@@ -441,17 +436,14 @@ class ProfileController extends Controller
                 ->orderBy('name')
                 ->get()
                 : collect(),
-
-            'village_id' => $townshipId
-                ? Village::where('township_id', $townshipId)
-                ->orderBy('name')
-                ->get()
-                : collect(),
         ];
     }
-
     /**
      * An address stores exactly one geographic reference.
+     */
+    /**
+     * Keep only the most specific geographic location selected.
+     * Geographic information is optional.
      */
     private function selectedLocation(array $data): array
     {
@@ -467,71 +459,72 @@ class ProfileController extends Controller
             ];
         }
 
-        if (! empty($data['village_id'])) {
+        if (! empty($data['township_id'])) {
             return [
-                'village_id' => (int) $data['village_id'],
+                'township_id' => (int) $data['township_id'],
             ];
         }
 
-        return [
-            'township_id' => (int) $data['township_id'],
-        ];
+        return [];
     }
-
+    /**
+     * Validate the selected geographic hierarchy.
+     */
     /**
      * Validate the selected geographic hierarchy.
      */
     private function assertAddressHierarchy(array $data): void
     {
-        if (
-            Region::whereKey($data['region_id'])
-            ->value('country_id') != $data['country_id']
-        ) {
-            throw ValidationException::withMessages([
-                'region_id' => 'The selected region does not belong to this country.',
-            ]);
+        if (! empty($data['region_id'])) {
+            if (
+                Region::whereKey($data['region_id'])
+                ->value('country_id') != $data['country_id']
+            ) {
+                throw ValidationException::withMessages([
+                    'region_id' => 'The selected region does not belong to this country.',
+                ]);
+            }
         }
 
-        if (
-            Township::whereKey($data['township_id'])
-            ->value('region_id') != $data['region_id']
-        ) {
-            throw ValidationException::withMessages([
-                'township_id' => 'The selected township does not belong to this region.',
-            ]);
+        if (! empty($data['township_id'])) {
+            $validTownship = Township::query()
+                ->whereKey($data['township_id'])
+                ->whereHas('district', function ($query) use ($data) {
+                    $query->where('region_id', $data['region_id']);
+                })
+                ->exists();
+
+            if (! $validTownship) {
+                throw ValidationException::withMessages([
+                    'township_id' => 'The selected township does not belong to this region.',
+                ]);
+            }
         }
 
-        if (
-            ! empty($data['ward_id'])
-            && Ward::whereKey($data['ward_id'])
-            ->value('township_id') != $data['township_id']
-        ) {
-            throw ValidationException::withMessages([
-                'ward_id' => 'The selected ward does not belong to this township.',
-            ]);
+        if (! empty($data['ward_id'])) {
+            if (
+                empty($data['township_id'])
+                || Ward::whereKey($data['ward_id'])
+                ->value('township_id') != $data['township_id']
+            ) {
+                throw ValidationException::withMessages([
+                    'ward_id' => 'The selected ward does not belong to this township.',
+                ]);
+            }
         }
 
-        if (
-            ! empty($data['street_id'])
-            && Street::whereKey($data['street_id'])
-            ->value('ward_id') != ($data['ward_id'] ?? null)
-        ) {
-            throw ValidationException::withMessages([
-                'street_id' => 'The selected street does not belong to this ward.',
-            ]);
-        }
-
-        if (
-            ! empty($data['village_id'])
-            && Village::whereKey($data['village_id'])
-            ->value('township_id') != $data['township_id']
-        ) {
-            throw ValidationException::withMessages([
-                'village_id' => 'The selected village does not belong to this township.',
-            ]);
+        if (! empty($data['street_id'])) {
+            if (
+                empty($data['ward_id'])
+                || Street::whereKey($data['street_id'])
+                ->value('ward_id') != $data['ward_id']
+            ) {
+                throw ValidationException::withMessages([
+                    'street_id' => 'The selected street does not belong to this ward.',
+                ]);
+            }
         }
     }
-
     /**
      * Generate the correct profile URL.
      */

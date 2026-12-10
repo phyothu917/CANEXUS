@@ -25,5 +25,4 @@ class BaseModel extends Model
 
         return array_unique($columns);
     }
-
 }

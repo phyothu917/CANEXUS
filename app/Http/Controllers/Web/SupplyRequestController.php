@@ -30,10 +30,12 @@ class SupplyRequestController extends Controller
             ->pluck('township_id');
 
         $townships = Township::query()
-            ->whereIn('region_id', $eligibleRegionIds)
+            ->whereHas('district', function ($query) use ($eligibleRegionIds) {
+                $query->whereIn('region_id', $eligibleRegionIds);
+            })
             ->whereIn('id', $eligibleTownshipIds)
             ->orderBy('name')
-            ->get(['id', 'name', 'name_local', 'region_id']);
+            ->get(['id', 'name', 'name_local']);
 
         return view('farmer.supply-requests.create', [
             'factory' => $factory,

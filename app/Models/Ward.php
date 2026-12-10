@@ -18,11 +18,25 @@ class Ward extends BaseModel
         'longitude',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+        ];
+    }
+
+    /**
+     * The township this ward belongs to.
+     */
     public function township(): BelongsTo
     {
         return $this->belongsTo(Township::class);
     }
 
+    /**
+     * Streets within this ward.
+     */
     public function streets(): HasMany
     {
         return $this->hasMany(Street::class);

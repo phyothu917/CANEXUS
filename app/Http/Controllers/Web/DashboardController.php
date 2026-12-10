@@ -48,12 +48,12 @@ class DashboardController
         if ($user->role?->name === 'factory_account') {
             $factory = $user->factory()
                 ->withCount([
-                    'approvedMembers',
-                    'pendingMemberships',
+                    'activeMembers',
+                    'pendingJoinRequests',
                 ])
                 ->with([
-                    'memberships' => function ($query) {
-                        $query->with('user')
+                    'joinRequests' => function ($query) {
+                        $query->with(['user', 'requestedRole'])
                             ->latest()
                             ->limit(6);
                     },
@@ -82,7 +82,7 @@ class DashboardController
 
             if ($factory) {
                 $factory->loadCount([
-                    'approvedMembers',
+                    'activeMembers',
                 ]);
             }
 

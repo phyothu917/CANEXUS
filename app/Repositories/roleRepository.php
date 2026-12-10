@@ -11,14 +11,4 @@ class roleRepository extends baseRepository implements roleInterface
     {
         parent::__construct('Role');
     }
-
-    public function getRolebyId($roleId)
-    {
-        return $this->getModelInstance()->findOrFail($roleId);
-    }
-
-    public function create(array $data): Role
-    {
-        return Role::query()->create($data);
-    }
 }

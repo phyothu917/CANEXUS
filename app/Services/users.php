@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class users extends common
+class users extends Common
 {
     protected UserRepository $userRepository;
 
@@ -20,11 +20,14 @@ class users extends common
         $this->userRepository = $userRepository;
     }
 
-    public function getByEmail($email)
+    public function getByEmail(string $email): ?User
     {
         return $this->userRepository->getByEmail($email);
     }
 
+    /**
+     * Retrieve paginated users with administration filters.
+     */
     public function paginateForAdministration(array $filters): LengthAwarePaginator
     {
         $query = $this->userRepository->query()
@@ -41,7 +44,11 @@ class users extends common
             ])
             ->with([
                 'role' => fn($role) => $role
-                    ->select(['roles.id', 'roles.name', 'roles.guard_name'])
+                    ->select([
+                        'roles.id',
+                        'roles.name',
+                        'roles.guard_name',
+                    ])
                     ->with([
                         'permissions' => fn($permissions) => $permissions
                             ->select('permissions.id'),
@@ -90,11 +97,12 @@ class users extends common
             $query->latest();
         }
 
-        return $query
-            ->paginate(15)
-            ->withQueryString();
+        return $query->paginate(15)->withQueryString();
     }
 
+    /**
+     * Load user details for administration.
+     */
     public function loadForAdministration(User $user): User
     {
         return $user->load([
@@ -134,12 +142,10 @@ class users extends common
                 return;
             }
 
-            // Revoke all existing Passport access tokens.
             $lockedUser->tokens()->update([
                 'revoked' => true,
             ]);
 
-            // Revoke outstanding Passport authorization codes.
             DB::table('oauth_auth_codes')
                 ->where('user_id', $lockedUser->getKey())
                 ->update([
@@ -149,39 +155,6 @@ class users extends common
             $lockedUser->forceFill([
                 'is_active' => false,
             ])->save();
-        });
-    }
-
-    /**
-     * Delete an eligible account from Admin User Management.
-     */
-    public function deleteForAdministration(User $user): void
-    {
-        DB::transaction(function () use ($user): void {
-            $lockedUser = User::query()
-                ->lockForUpdate()
-                ->findOrFail($user->getKey());
-
-            // Never delete an account that owns a factory.
-            if ($lockedUser->factory()->exists()) {
-                throw ValidationException::withMessages([
-                    'user' => 'This account owns a factory and cannot be deleted. Deactivate it instead.',
-                ]);
-            }
-
-            // Revoke Passport access tokens before deletion.
-            $lockedUser->tokens()->update([
-                'revoked' => true,
-            ]);
-
-            // Revoke outstanding authorization codes.
-            DB::table('oauth_auth_codes')
-                ->where('user_id', $lockedUser->getKey())
-                ->update([
-                    'revoked' => true,
-                ]);
-
-            $lockedUser->delete();
         });
     }
 }

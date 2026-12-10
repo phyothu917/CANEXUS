@@ -9,11 +9,15 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         if (app()->environment(['local', 'testing'])) {
-            $this->call(LocalRbacSeeder::class);
-            $this->call(MessageSeeder::class);
-            $this->call(MasterDataCategorySeeder::class);
-            $this->call(MasterDataItemSeeder::class);
-            $this->call(MyanmarAdministrativeDivisionSeeder::class);
+            $this->call([
+                LocalRbacSeeder::class,
+                MessageSeeder::class,
+                MasterDataCategorySeeder::class,
+                MasterDataItemSeeder::class,
+                StockTransactionTypeSeeder::class,
+                TripStatusSeeder::class,
+                MyanmarAdministrativeDivisionSeeder::class,
+            ]);
         }
     }
 }

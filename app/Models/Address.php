@@ -11,12 +11,19 @@ class Address extends BaseModel
         'township_id',
         'ward_id',
         'street_id',
-        'village_id',
         'address_line',
         'postal_code',
         'latitude',
         'longitude',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+        ];
+    }
 
     public function addressable(): MorphTo
     {
@@ -36,10 +43,5 @@ class Address extends BaseModel
     public function street(): BelongsTo
     {
         return $this->belongsTo(Street::class);
-    }
-
-    public function village(): BelongsTo
-    {
-        return $this->belongsTo(Village::class);
     }
 }

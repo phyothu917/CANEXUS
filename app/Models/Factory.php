@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
-class Factory extends Model
+class Factory extends BaseModel
 {
     use HasFactory;
 
@@ -30,7 +29,7 @@ class Factory extends Model
     }
 
     /**
-     * A factory belongs to one Factory account.
+     * The user account associated with this factory.
      */
     public function user(): BelongsTo
     {
@@ -38,42 +37,106 @@ class Factory extends Model
     }
 
     /**
-     * A factory has one primary public address.
+     * The factory's address.
      */
     public function address(): MorphOne
     {
         return $this->morphOne(Address::class, 'addressable');
     }
 
+    /**
+     * All factory memberships.
+     */
     public function memberships(): HasMany
     {
         return $this->hasMany(FactoryMembership::class);
     }
 
+    /**
+     * Active factory members.
+     */
+    public function activeMembers(): HasMany
+    {
+        return $this->memberships()
+            ->where('status', FactoryMembership::STATUS_ACTIVE);
+    }
+
+    /**
+     * Backward compatibility for existing dashboard code.
+     */
     public function approvedMembers(): HasMany
     {
-        return $this->memberships()
-            ->where('status', FactoryMembership::STATUS_APPROVED);
+        return $this->activeMembers();
     }
 
-    public function pendingMemberships(): HasMany
+    /**
+     * All factory join requests.
+     */
+    public function joinRequests(): HasMany
     {
-        return $this->memberships()
-            ->where('status', FactoryMembership::STATUS_PENDING);
+        return $this->hasMany(FactoryJoinRequest::class);
     }
 
+    /**
+     * Pending factory join requests.
+     */
+    public function pendingJoinRequests(): HasMany
+    {
+        return $this->joinRequests()
+            ->where('status', FactoryJoinRequest::STATUS_PENDING);
+    }
+
+    /**
+     * Factory cost settings.
+     */
     public function costSettings(): HasMany
     {
         return $this->hasMany(FactoryCostSetting::class);
     }
 
+    /**
+     * Procurement regions covered by this factory.
+     */
     public function procurementAreas(): HasMany
     {
         return $this->hasMany(FactoryProcurementArea::class);
     }
 
+    /**
+     * Procurement distances configured for townships.
+     */
     public function procurementDistances(): HasMany
     {
         return $this->hasMany(FactoryProcurementDistance::class);
+    }
+
+    public function procurementSeasons(): HasMany
+    {
+        return $this->hasMany(ProcurementSeason::class);
+    }
+
+    public function supplyRequests(): HasMany
+    {
+        return $this->hasMany(SupplyRequest::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function vehicles(): HasMany
+    {
+        return $this->hasMany(Vehicle::class);
+    }
+
+    public function transportTeams(): HasMany
+    {
+        return $this->hasMany(TransportTeam::class);
+    }
+
+    public function stockTransactions(): HasMany
+    {
+        return $this->hasMany(StockTransaction::class);
     }
 }

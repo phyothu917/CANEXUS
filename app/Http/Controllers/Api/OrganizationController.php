@@ -38,7 +38,7 @@ class OrganizationController extends Controller
         return parent::store($request);
     }
 
-    public function show($id)
+    public function show($id = null)
     {
         $organization = Organization::findOrFail($id);
         $this->authorize('view', $organization);

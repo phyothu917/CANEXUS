@@ -18,6 +18,15 @@ use App\Http\Controllers\Web\AddressLocationController;
 use App\Http\Controllers\Web\PublicFactoryController;
 use App\Http\Controllers\Web\SupplyRequestController;
 
+// Factory
+use App\Http\Controllers\Web\FactoryController;
+
+// Factory Join Requests
+use App\Http\Controllers\Web\FactoryJoinRequestController;
+
+// Farm 
+use App\Http\Controllers\Web\FarmController;
+
 Route::view('/', 'home')->name('home');
 
 Route::get('/factories', [PublicFactoryController::class, 'directory'])
@@ -79,19 +88,19 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::get('/', [RoleController::class, 'index'])
                     ->name('index');
 
-                Route::get('/create', [RoleController::class, 'create'])
+                Route::get('/create', [RoleController::class, 'createPage'])
                     ->name('create');
 
                 Route::post('/', [RoleController::class, 'store'])
                     ->name('store');
 
-                Route::get('/{role}/edit', [RoleController::class, 'edit'])
+                Route::get('/{id}/edit', [RoleController::class, 'editPage'])
                     ->name('edit');
 
-                Route::put('/{role}', [RoleController::class, 'update'])
+                Route::put('/{id}', [RoleController::class, 'update'])
                     ->name('update');
 
-                Route::delete('/{role}', [RoleController::class, 'destroy'])
+                Route::delete('/{id}', [RoleController::class, 'destroy'])
                     ->name('destroy');
             });
 
@@ -124,6 +133,66 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::put('/{permission}', [PermissionController::class, 'update'])->name('update');
                 Route::delete('/{permission}', [PermissionController::class, 'destroy'])->name('destroy');
             });
+
+        // Factory Management
+        Route::prefix('factories')
+            ->name('factories.')
+            ->middleware('can:manage factory directory')
+            ->group(function () {
+                Route::get('/', [FactoryController::class, 'index'])->name('index');
+                Route::get('/create', [FactoryController::class, 'createPage'])->name('create');
+                Route::post('/', [FactoryController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [FactoryController::class, 'editPage'])->name('edit');
+                Route::get('/{id}', [FactoryController::class, 'show'])->name('show');
+                Route::put('/{id}', [FactoryController::class, 'update'])->name('update');
+            });
+
+        // Factory Staff Join Request Monitoring
+
+        Route::prefix('factory-join-requests')
+            ->name('factory-join-requests.')
+            ->middleware('can:manage factory directory')
+            ->group(function () {
+                Route::get('/', [FactoryJoinRequestController::class, 'index'])
+                    ->name('index');
+
+                Route::get('/{id}', [FactoryJoinRequestController::class, 'show'])
+                    ->name('show');
+            });
+
+        // Factory Staff Applications
+        Route::prefix('factory-join-requests')
+            ->name('factory-join-requests.')
+            ->group(function () {
+                // Staff submit an application.
+                Route::post('/', [FactoryJoinRequestController::class, 'store'])
+                    ->name('store');
+            });
+
+        // Factory Account: Review Staff Applications
+        Route::post(
+            '/factories/{factory}/join-requests/{id}/review',
+            [FactoryJoinRequestController::class, 'reviewApplication']
+        )->name('factory-join-requests.review');
+    });
+
+// Factory Membership
+
+Route::prefix('factories/{factory}/join-requests')
+    ->name('factory-join-requests.')
+    ->group(function () {
+
+        // Staff submit an application.
+        Route::post('/', [FactoryJoinRequestController::class, 'storeApplication'])
+            ->name('store');
+
+        // Factory Account views applications for its own factory.
+        Route::get('/', [FactoryJoinRequestController::class, 'factoryIndex'])
+            ->name('factory-index');
+
+        // Factory Account approves or rejects an application.
+        Route::post('/{id}/review', [FactoryJoinRequestController::class, 'reviewApplication'])
+            ->name('review');
     });
 
 
@@ -228,12 +297,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/wards/{ward}/streets', [AddressLocationController::class, 'streets'])
             ->name('streets');
-
-        Route::get('/townships/{township}/villages', [AddressLocationController::class, 'villages'])
-            ->name('villages');
     });
 });
-
 /*
 |--------------------------------------------------------------------------
 | Farmer Supply Requests
@@ -271,5 +336,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'cancelRequest',
     ])->name('supply-requests.cancel');
 });
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('farms')
+    ->name('farms.')
+    ->group(function () {
+        Route::get('/', [FarmController::class, 'index'])->name('index');
+        Route::get('/create', [FarmController::class, 'createPage'])->name('create');
+        Route::post('/', [FarmController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [FarmController::class, 'editPage'])->name('edit');
+        Route::get('/{id}', [FarmController::class, 'show'])->name('show');
+        Route::put('/{id}', [FarmController::class, 'update'])->name('update');
+        Route::delete('/{id}', [FarmController::class, 'destroy'])->name('destroy');
+    });
 
 require __DIR__ . '/auth.php';

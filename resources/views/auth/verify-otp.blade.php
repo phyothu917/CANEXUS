@@ -1,68 +1,68 @@
+@extends('layouts.guest')
 
-<x-guest-layout>
-    <div class="mb-7">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-600">
-            Email verification
-        </p>
+@section('title', 'Verify Email')
+@section('description', 'Verify your CANEXUS registration.')
 
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-            Verify your email
-        </h1>
+@section('content')
+    <div class="mx-auto w-full max-w-[38rem] space-y-5">
 
-        <p class="mt-2 text-sm leading-6 text-slate-500">
-            Enter the six-digit code sent to
-            <strong>{{ $email }}</strong>.
+        <div class="space-y-1">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B18A3D]">
+                Email Verification
+            </p>
+
+            <h2 class="text-2xl font-semibold tracking-tight text-[#344054]">
+                Verify your email
+            </h2>
+
+            <p class="text-sm text-[#667085]">
+                Enter the six-digit code sent to
+                <strong>{{ $email }}</strong>.
+            </p>
+        </div>
+
+        @if (session('status'))
+            <div class="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('register.otp.verify') }}" class="space-y-4">
+            @csrf
+
+            <div class="space-y-1.5">
+                <label for="otp" class="block text-xs font-semibold text-[#344054]">
+                    Verification code
+                </label>
+
+                <input id="otp" name="otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"
+                    autocomplete="one-time-code" required autofocus
+                    class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-3.5 py-3 text-center text-xl tracking-[0.4em] text-[#344054] outline-none focus:border-[#C49A45] focus:ring-2 focus:ring-[#C49A45]/20">
+
+                @error('otp')
+                    <p class="text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <button type="submit"
+                class="w-full rounded-lg bg-[#C49A45] px-4 py-3 text-sm font-semibold text-white hover:bg-[#B18A3D]">
+                Verify email
+            </button>
+        </form>
+
+        <form method="POST" action="{{ route('register.otp.resend') }}">
+            @csrf
+
+            <button type="submit" class="w-full text-center text-sm font-medium text-[#B18A3D] hover:underline">
+                Resend verification code
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-[#667085]">
+            Already verified?
+            <a href="{{ route('login') }}" class="font-medium text-[#B18A3D]">
+                Sign in
+            </a>
         </p>
     </div>
-
-    @if (session('status'))
-        <div class="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
-            {{ session('status') }}
-        </div>
-    @endif
-
-    <form method="POST" action="{{ route('register.otp.verify') }}">
-        @csrf
-
-        <div class="mb-5">
-            <x-input-label for="otp" value="Verification code" />
-
-            <x-text-input
-                id="otp"
-                name="otp"
-                type="text"
-                inputmode="numeric"
-                maxlength="6"
-                pattern="[0-9]{6}"
-                autocomplete="one-time-code"
-                class="mt-1 w-full text-center text-xl tracking-[0.4em]"
-                required
-                autofocus
-            />
-
-            <x-input-error :messages="$errors->get('otp')" class="mt-2" />
-        </div>
-
-        <x-primary-button class="w-full">
-            Verify email
-        </x-primary-button>
-    </form>
-
-    <form method="POST" action="{{ route('register.otp.resend') }}" class="mt-4">
-        @csrf
-
-        <button
-            type="submit"
-            class="w-full text-center text-sm font-medium text-indigo-600 hover:text-indigo-700"
-        >
-            Resend verification code
-        </button>
-    </form>
-
-    <p class="mt-6 text-center text-sm text-slate-500">
-        Already verified?
-        <a href="{{ route('login') }}" class="font-medium text-indigo-600">
-            Sign in
-        </a>
-    </p>
-</x-guest-layout>
+@endsection

@@ -3,16 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Media extends BaseModel
 {
     use HasFactory;
 
-    protected $table = 'media';
-
     public $timestamps = false;
+
     protected $fillable = [
         'url',
         'original_filename',
@@ -22,10 +20,16 @@ class Media extends BaseModel
         'mediable_type',
         'mediable_id',
     ];
-    /**
-     * Polymorphic relationship
-     */
-    public function mediable()
+
+    protected function casts(): array
+    {
+        return [
+            'size' => 'integer',
+            'uploaded_at' => 'datetime',
+        ];
+    }
+
+    public function mediable(): MorphTo
     {
         return $this->morphTo();
     }

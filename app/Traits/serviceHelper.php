@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 trait serviceHelper
 {
@@ -45,11 +46,16 @@ trait serviceHelper
         $this->service->delete((int) $id);
     }
 
-    protected function resolveRequestClass()
+    protected function resolveRequestClass(): string
     {
-        // dd($this->bladeFolder);
-        $requestClass = 'App\\Http\\Requests\\' . $this->bladeFolder . 'Request';
-        // dd($this->bladeFolder);
-        return class_exists($requestClass) ? $requestClass : null;
+        $serviceName = $this->bladeFolder;
+
+        $resourceName = str_ends_with($serviceName, 'Service')
+            ? substr($serviceName, 0, -7)
+            : $serviceName;
+
+        $requestName = Str::studly(Str::singular($resourceName));
+
+        return 'App\\Http\\Requests\\' . $requestName . 'Request';
     }
 }

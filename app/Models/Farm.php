@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Auth;
 
 class Farm extends BaseModel
 {
@@ -32,7 +33,7 @@ class Farm extends BaseModel
     }
 
     /**
-     * A farm can have multiple addresses.
+     * Addresses associated with this farm.
      */
     public function addresses(): MorphMany
     {
@@ -45,5 +46,31 @@ class Farm extends BaseModel
     public function supplyRequests(): HasMany
     {
         return $this->hasMany(SupplyRequest::class);
+    }
+
+    /**
+     * Assign the authenticated farmer as the farm owner.
+     */
+    public function prepareForCreation(array $data): array
+    {
+        $data['user_id'] = Auth::id();
+
+        return $data;
+    }
+
+    /**
+     * Prepare the address data for the create/edit form.
+     */
+    public function getFormData(): array
+    {
+        $address = $this->exists
+            ? $this->addresses()->first()
+            : null;
+
+        $address ??= new Address();
+
+        return [
+            'address' => $address,
+        ];
     }
 }

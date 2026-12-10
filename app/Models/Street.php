@@ -12,6 +12,9 @@ class Street extends BaseModel
         'name_local',
     ];
 
+    /**
+     * The ward this street belongs to.
+     */
     public function ward(): BelongsTo
     {
         return $this->belongsTo(Ward::class);

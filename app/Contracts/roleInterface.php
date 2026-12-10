@@ -3,9 +3,6 @@
 namespace App\Contracts;
 
 use App\Contracts\baseInterface;
-use Illuminate\Support\Collection;
+use App\Models\Role;
 
-interface RoleInterface extends baseInterface
-{
-    function getRolebyId($roleId);
-}
+interface RoleInterface extends baseInterface {}

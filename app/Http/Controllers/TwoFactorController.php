@@ -196,6 +196,10 @@ class TwoFactorController extends Controller
             $request->session()->regenerate();
         }
 
+        if ($user->role?->name === 'user') {
+            return redirect()->route('home');
+        }
+
         return redirect()->to(AdminDashboardAccess::dashboardUrlFor($user));
     }
 

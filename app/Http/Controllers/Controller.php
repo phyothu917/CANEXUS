@@ -47,13 +47,12 @@ abstract class Controller
 
         return view($this->getBladePath());
     }
-
     // --------------------
     // GENERIC EDIT PAGE
     // --------------------
     public function editPage($id = null)
     {
-        $id = $id ?? request()->route('id');
+        $id = request()->route('id') ?? $id;
 
         abort_if($id === null, 404);
 
@@ -67,7 +66,6 @@ abstract class Controller
             'data' => $model,
         ]);
     }
-
     // --------------------
     // INDEX
     // --------------------
@@ -80,10 +78,14 @@ abstract class Controller
 
         $page = request()->get('page', 1);
 
+        $filters = request()->only(['search', 'sort', 'direction']);
+
+        $cacheKey = $role . '_page_' . $page . '_' . md5(json_encode($filters));
+
         $items = $this->rememberCache(
             $modelClass,
             fn() => $this->service->allByRole($role),
-            $role . '_page_' . $page,  // <-- include page
+            $cacheKey,
             60
         );
 
@@ -108,34 +110,55 @@ abstract class Controller
     // --------------------
     // SHOW
     // --------------------
-    public function show($id)
+    public function show($id = null)
     {
+        $routeParameters = array_values(request()->route()->parameters());
+
+        // For nested routes, use the final parameter as the resource ID.
+        if (count($routeParameters) > 1) {
+            $id = $routeParameters[array_key_last($routeParameters)];
+        }
+
+        if (is_object($id) && method_exists($id, 'getKey')) {
+            $id = $id->getKey();
+        }
+
         $model = $this->fetchResource($id);
+
         $this->authorize('view', $model);
 
         return $this->isApiRequest()
             ? $this->apiResponse($this->formatModelData($model))
             : view($this->getBladePath(), ['data' => $model]);
     }
-
     // --------------------
     // STORE
     // --------------------
     public function store(Request $request)
     {
-        // dd($request->all());
+        $modelClass = $this->service->getModelInstance()::class;
+
+        $this->authorize('create', $modelClass);
+
         $data = $this->getValidatedData($request);
         $resource = $this->createResource($data);
 
         if (!$resource) {
-            return $this->apiErrorResponse($this->customMessages->getMessage($this->customVariables->get('ACT_FAIL')), 500);
+            return $this->apiErrorResponse(
+                $this->customMessages->getMessage(
+                    $this->customVariables->get('ACT_FAIL')
+                ),
+                500
+            );
         }
 
         if ($this->shouldHandleConfigFile()) {
             $this->handleConfigFile($resource->toArray());
         }
 
-        $successMessage = $this->customMessages->getMessage($this->customVariables->get('CR_SUCC'));
+        $successMessage = $this->customMessages->getMessage(
+            $this->customVariables->get('CR_SUCC')
+        );
 
         return $this->isApiRequest()
             ? $this->apiResponse($this->formatModelData($resource), 200, $successMessage)
@@ -147,7 +170,7 @@ abstract class Controller
     // --------------------
     public function update(Request $request)
     {
-        $id = (int) array_values($request->route()->parameters())[0];
+        $id = (int) $request->route('id');
         $model = $this->service->findById($id);
 
         $this->authorize('update', $model);
@@ -173,9 +196,9 @@ abstract class Controller
     // --------------------
     // DESTROY
     // --------------------
-    public function destroy($id = null)
+    public function destroy(Request $request)
     {
-        $id = (int) array_values(request()->route()->parameters())[0];
+        $id = (int) $request->route('id');
         $model = $this->fetchResource($id);
 
         $this->authorize('delete', $model);

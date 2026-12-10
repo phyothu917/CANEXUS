@@ -5,13 +5,14 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Factory;
-use App\Models\FactoryMembership;
+use App\Models\FactoryJoinRequest;
 use Illuminate\Support\Facades\Hash;
 use App\Contracts\UserInterface;
 use App\Events\UserRegistered;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class RegistrationService extends Common
 {
@@ -185,11 +186,13 @@ class RegistrationService extends Common
             }
 
             // Staff accounts receive a pending factory membership.
+            // Staff accounts submit a factory join request.
             if ($isStaff) {
-                FactoryMembership::create([
+                FactoryJoinRequest::create([
                     'factory_id' => $factoryId,
                     'user_id' => $user->id,
-                    'status' => FactoryMembership::STATUS_PENDING,
+                    'requested_role_id' => $role->id,
+                    'status' => FactoryJoinRequest::STATUS_PENDING,
                 ]);
             }
 
@@ -201,6 +204,89 @@ class RegistrationService extends Common
 
         return $user;
     }
+
+    /**
+     * Create a new account through Google OAuth.
+     *
+     * Google has already verified the user's email.
+     * Factory staff will apply for factory membership later.
+     */
+    public function registerWithGoogle(
+        string $name,
+        string $email,
+        string $accountType
+    ): User {
+        $email = strtolower(trim($email));
+        $name = trim($name);
+
+        $allowedRoles = [
+            'user',
+            'factory_account',
+            'factory_manager',
+            'warehouse',
+            'transport_leader',
+            'driver',
+        ];
+
+        if (! in_array($accountType, $allowedRoles, true)) {
+            throw new \InvalidArgumentException(
+                'Invalid registration role.'
+            );
+        }
+
+        if (User::where('email', $email)->exists()) {
+            throw new \RuntimeException(
+                'An account with this email already exists.'
+            );
+        }
+
+        $role = Role::query()
+            ->where('name', $accountType)
+            ->where('guard_name', 'web')
+            ->firstOrFail();
+
+        // Ensure both required name columns receive values.
+        $nameParts = preg_split('/\s+/', $name, 2);
+
+        $firstName = $nameParts[0] ?? 'Google User';
+        $lastName = $nameParts[1] ?? $firstName;
+
+        return DB::transaction(function () use (
+            $email,
+            $name,
+            $role,
+            $accountType,
+            $firstName,
+            $lastName
+        ) {
+            $user = User::create([
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $email,
+                'phone' => null,
+                'password' => Str::random(64),
+                'role_id' => $role->id,
+            ]);
+
+            $user->forceFill([
+                'email_verified_at' => now(),
+            ])->save();
+
+            // Create the initial factory profile for Factory Accounts.
+            if ($accountType === 'factory_account') {
+                Factory::create([
+                    'user_id' => $user->id,
+                    'name' => $name,
+                ]);
+            }
+
+            // Factory staff apply for membership separately.
+            // No factory membership or join request is created here.
+
+            return $user;
+        });
+    }
+
 
     /**
      * Resend WEB registration OTP with a cooldown.

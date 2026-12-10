@@ -41,9 +41,6 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google', [OAuthController::class, 'redirectToGoogle'])->name('google');
     Route::get('auth/google/callback', [OAuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
-    Route::get('auth/github', [OAuthController::class, 'redirectToGithub'])->name('github');
-    Route::get('auth/github/callback', [OAuthController::class, 'handleGithubCallback'])->name('github.callback');
-
     Route::get('register/verify-otp', [
         WebRegistrationOtpController::class,
         'show',
@@ -96,3 +93,11 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:6,1')
         ->name('twofactor.verify.post');
 });
+
+// OAuth registration routes
+Route::get('auth/google/register', [OAuthController::class, 'showRoleSelection'])
+    ->name('google.register');
+
+Route::post('auth/google/register', [OAuthController::class, 'completeRegistration'])
+    ->middleware('throttle:6,1')
+    ->name('google.register.store');

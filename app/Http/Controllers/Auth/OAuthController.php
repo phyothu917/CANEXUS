@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use App\Services\RegistrationService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 use Throwable;
 
 class OAuthController extends Controller
@@ -26,111 +28,126 @@ class OAuthController extends Controller
         try {
             $providerUser = Socialite::driver('google')->user();
 
-            return $this->loginOrRegister($providerUser, 'google');
-        } catch (Throwable $exception) {
-            report($exception);
+            $email = strtolower(trim((string) $providerUser->getEmail()));
+            $name = trim((string) $providerUser->getName());
 
-            return redirect()->route('login')
-                ->withErrors(['oauth' => 'Google sign-in could not be completed. Please try again.']);
-        }
-    }
+            $emailVerified = filter_var(
+                $providerUser->user['verified_email'] ?? false,
+                FILTER_VALIDATE_BOOLEAN
+            );
 
-    // -------------------
-    // GitHub OAuth
-    // -------------------
-    public function redirectToGithub()
-    {
-        return Socialite::driver('github')->redirect();
-    }
+            if (! $email || ! $emailVerified) {
+                return redirect()->route('login')->withErrors([
+                    'oauth' => 'Google must provide a verified email address to continue.',
+                ]);
+            }
 
-    public function handleGithubCallback()
-    {
-        try {
-            $providerUser = Socialite::driver('github')->user();
+            $user = User::where('email', $email)->first();
 
-            return $this->loginOrRegister($providerUser, 'github');
-        } catch (Throwable $exception) {
-            report($exception);
+            if ($user) {
+                if (! $user->is_active) {
+                    return redirect()->route('login')->withErrors([
+                        'oauth' => 'Your account is currently inactive. Please contact the administrator.',
+                    ]);
+                }
 
-            return redirect()->route('login')
-                ->withErrors(['oauth' => 'GitHub sign-in could not be completed. Please try again.']);
-        }
-    }
+                if ($user->two_factor_enabled) {
+                    session()->regenerate();
+                    session([
+                        '2fa:web:user:id' => $user->id,
+                    ]);
 
-    // -------------------
-    // Login or register user
-    // -------------------
-    private function loginOrRegister($providerUser, $provider)
-    {
-        if (! $providerUser->email) {
-            return redirect()->route('login')
-                ->withErrors(['oauth' => 'This provider account did not return an email address.']);
-        }
+                    return redirect()->route('twofactor.verify');
+                }
 
-        // Check if user exists by email
-        $user = User::where('email', $providerUser->email)->first();
+                Auth::login($user);
+                request()->session()->regenerate();
 
-        if ($user) {
-            $action = 'login';
-        } else {
-            // New user → register
-            $user = User::create([
-                'name' => $providerUser->name ?? $providerUser->nickname,
-                'email' => $providerUser->email,
-                'password' => Hash::make(Str::random(40)),
-                'email_verified_at' => now(),
+                if ($user->role?->name === 'user') {
+                    return redirect()->route('home');
+                }
+
+                return redirect()->to(AdminDashboardAccess::dashboardUrlFor($user));
+            }
+
+            session()->regenerate();
+
+            session([
+                'google_registration' => [
+                    'name' => $name ?: Str::before($email, '@'),
+                    'email' => $email,
+                ],
             ]);
 
-            $action = 'register';
+            return redirect()->route('google.register');
+        } catch (Throwable $exception) {
+            report($exception);
 
+            return redirect()->route('login')->withErrors([
+                'oauth' => 'Google sign-in could not be completed. Please try again.',
+            ]);
         }
-        // ------------------------------
+    }
 
-        // -------------------------------
-        // Store login type and action in session
-        // -------------------------------
-        session([
-            'login_method' => $provider, // google, github
-            'login_action' => $action,   // login or register
+    public function showRoleSelection()
+    {
+        $googleUser = session('google_registration');
+
+        if (! $googleUser) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.register', [
+            'googleRegistration' => true,
+            'googleUser' => $googleUser,
+        ]);
+    }
+    public function completeRegistration(
+        Request $request,
+        RegistrationService $registrationService
+    ) {
+        $googleUser = session('google_registration');
+
+        if (! $googleUser) {
+            return redirect()->route('login');
+        }
+
+        $validated = $request->validate([
+            'account_type' => [
+                'required',
+                Rule::in([
+                    'user',
+                    'factory_account',
+                    'factory_manager',
+                    'warehouse',
+                    'transport_leader',
+                    'driver',
+                ]),
+            ],
         ]);
 
-        // -------------------------------
-        // Store token in oauth_access_tokens table (optional)
-        // -------------------------------
-        // $clientId = DB::table('oauth_clients')
-        //     ->where('name', 'like', '%' . $provider . '%')
-        //     ->value('id') ?? 1; // default client id
+        if (User::where('email', $googleUser['email'])->exists()) {
+            session()->forget('google_registration');
 
-        // $lastId = DB::table('oauth_access_tokens')->max('id') ?? 0;
-        // $newId = $lastId + 1;
-
-        // DB::table('oauth_access_tokens')->insert(
-        //     [
-        //         'id' => $newId,
-        //         'user_id' => $user->id,
-        //         'client_id' => $clientId,
-        //         'name' => $provider,
-        //         'revoked' => 0,
-        //         'scopes' => null,
-        //         'expires_at' => Carbon::now()->addHours(1),
-        //         'created_at' => now(),
-        //         'updated_at' => now(),
-        //     ]
-        // );
-        // 2FA check
-        // -------------------------------
-        if ($user->two_factor_enabled) {
-            // Temporarily store user id in session for 2FA verification
-            session()->regenerate();
-            session(['2fa:web:user:id' => $user->id]);
-
-            return redirect()->route('twofactor.verify');
+            return redirect()->route('login')->withErrors([
+                'oauth' => 'An account with this Google email already exists. Please sign in.',
+            ]);
         }
-        // -------------------------------
-        // Redirect to home/dashboard
-        // -------------------------------
+
+        $user = $registrationService->registerWithGoogle(
+            $googleUser['name'],
+            $googleUser['email'],
+            $validated['account_type']
+        );
+
+        session()->forget('google_registration');
+
         Auth::login($user);
-        session()->regenerate();
+        $request->session()->regenerate();
+
+        if ($user->role?->name === 'user') {
+            return redirect()->route('home');
+        }
 
         return redirect()->to(AdminDashboardAccess::dashboardUrlFor($user));
     }

@@ -3,6 +3,7 @@
 namespace App\Contracts;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 /** The interface is responsibile for
  * Responsibilities for an Interface is:
@@ -17,13 +18,21 @@ use Illuminate\Database\Eloquent\Model;
 
 interface BaseInterface
 {
-    public function create(array $data);
-    public function update(int $id, array $data);
-    public function delete(int $id);
+    public function create(array $data): Model;
+
+    public function update(int $id, array $data): Model;
+
+    public function delete(int $id): bool;
+
     public function allByRole(string $role);
-    public function FindById(int $id);
-    public function FindByName(string $name);
-    public function getRelations();
-    public function getModelInstance():Model;
-    public function query();
+
+    public function findById(int $id);
+
+    public function findByName(string $name): ?Model;
+
+    public function getRelations(): array;
+
+    public function getModelInstance(): Model;
+
+    public function query(): Builder;
 }

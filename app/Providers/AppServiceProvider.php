@@ -10,7 +10,6 @@ use App\Contracts\MediaInterface;
 use App\Contracts\messageInterface;
 use App\Contracts\OrganizationInterface;
 use App\Contracts\permissionInterface;
-use App\Contracts\roleInterface;
 use App\Contracts\UserInterface;
 use App\Repositories\ClientProfileRepository;
 use App\Repositories\CommonTableRepository;
@@ -21,15 +20,34 @@ use App\Repositories\messageRepository;
 use App\Repositories\OrganizationRepository;
 use App\Repositories\permissionRepository;
 use App\Repositories\UserRepository;
-use App\Repositories\roleRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
+
+// Role
+use App\Contracts\RoleInterface;
+use App\Repositories\roleRepository;
+
+// Factory
+use App\Contracts\FactoryInterface;
+use App\Repositories\FactoryRepository;
+
+/* FactoryJoinRequest */
+use App\Contracts\FactoryJoinRequestInterface;
+use App\Repositories\FactoryJoinRequestRepository;
+
+/* FactoryMembership */
+use App\Contracts\FactoryMembershipInterface;
+use App\Repositories\FactoryMembershipRepository;
+
+/* Farm */
+use App\Contracts\FarmInterface;
+use App\Repositories\FarmRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(roleInterface::class, roleRepository::class);
+        $this->app->bind(RoleInterface::class, roleRepository::class);
         $this->app->bind(permissionInterface::class, permissionRepository::class);
         $this->app->bind(UserInterface::class, UserRepository::class);
         $this->app->bind(messageInterface::class, messageRepository::class);
@@ -40,6 +58,21 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MasterDataItemInterface::class, MasterDataItemRepository::class);
         $this->app->bind(MediaInterface::class, MediaRepository::class);
         $this->app->bind(configFiles::class);
+
+        /* Factory */
+        $this->app->bind(FactoryInterface::class, FactoryRepository::class);
+
+        /* Factory Join Requests */
+        $this->app->bind(FactoryJoinRequestInterface::class, FactoryJoinRequestRepository::class);
+
+        /* Farm */
+        $this->app->bind(FarmInterface::class, FarmRepository::class);
+
+        /* Factory Membership */
+        $this->app->bind(
+            FactoryMembershipInterface::class,
+            FactoryMembershipRepository::class
+        );
     }
 
     public function boot(): void

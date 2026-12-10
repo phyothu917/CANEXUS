@@ -11,7 +11,7 @@ class Role extends SpatieRole
     use HasFactory;
 
     /**
-     * Get users assigned to this role through users.role_id.
+     * Users assigned to this role through users.role_id.
      */
     public function assignedUsers(): HasMany
     {

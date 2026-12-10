@@ -23,7 +23,7 @@ class rolesRequest extends FormRequest
                 'max:255',
                 Rule::unique('roles', 'name')
                     ->where('guard_name', 'web')
-                    ->ignore($this->route('role')),
+                    ->ignore($this->route('id')),
             ],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => [
@@ -39,7 +39,7 @@ class rolesRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             $requestedPermissionIds = collect($this->input('permissions', []))
                 ->filter()
-                ->map(fn ($id) => (int) $id)
+                ->map(fn($id) => (int) $id)
                 ->all();
 
             if (AdminDashboardAccess::isSuperAdmin($this->user())) {

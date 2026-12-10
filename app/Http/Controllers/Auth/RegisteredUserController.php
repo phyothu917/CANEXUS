@@ -121,4 +121,18 @@ class RegisteredUserController extends Controller
             'message' => 'OTP resent successfully',
         ], 200);
     }
+
+    public function showGoogleRegistrationForm()
+    {
+        $googleUser = session('google_registration');
+
+        if (! $googleUser) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.register', [
+            'googleRegistration' => true,
+            'googleUser' => $googleUser,
+        ]);
+    }
 }

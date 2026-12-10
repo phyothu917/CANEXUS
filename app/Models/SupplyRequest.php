@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
-class SupplyRequest extends Model
+class SupplyRequest extends BaseModel
 {
     use HasFactory;
 
@@ -21,6 +21,8 @@ class SupplyRequest extends Model
         'request_number',
         'farmer_id',
         'factory_id',
+        'procurement_season_id',
+        'farm_id',
         'farm_location',
         'township_id',
         'requested_quantity',
@@ -79,7 +81,7 @@ class SupplyRequest extends Model
                 $supplyRequest->request_number = 'CAN-'
                     . now()->format('Ymd')
                     . '-'
-                    . strtoupper(\Illuminate\Support\Str::random(8));
+                    . strtoupper(Str::random(8));
             }
         });
     }
@@ -94,19 +96,14 @@ class SupplyRequest extends Model
         return $this->belongsTo(Factory::class);
     }
 
-    public function reviewer(): BelongsTo
+    public function procurementSeason(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(ProcurementSeason::class);
     }
 
-    public function payments(): HasMany
+    public function farm(): BelongsTo
     {
-        return $this->hasMany(Payment::class);
-    }
-
-    public function paymentDetails(): HasOne
-    {
-        return $this->hasOne(SupplyRequestPaymentDetail::class);
+        return $this->belongsTo(Farm::class);
     }
 
     public function township(): BelongsTo
@@ -114,11 +111,23 @@ class SupplyRequest extends Model
         return $this->belongsTo(Township::class);
     }
 
-    /**
-     * The farm selected for this supply request.
-     */
-    public function farm(): BelongsTo
+    public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(Farm::class);
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    public function paymentDetails(): HasOne
+    {
+        return $this->hasOne(SupplyRequestPaymentDetail::class);
+    }
+
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(SupplyRequestStatusHistory::class);
     }
 }

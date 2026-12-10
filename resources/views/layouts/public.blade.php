@@ -346,6 +346,12 @@
                                 <div x-cloak x-show="activitiesOpen" x-transition
                                     class="absolute left-0 top-full z-50 mt-1 w-52 rounded-xl border border-[#E7DECD] bg-white p-2 shadow-lg">
 
+                                    <a href="{{ route('farms.index') }}"
+                                        class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#596273] transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]">
+                                        <x-icon name="sprout" class="h-4 w-4" />
+                                        My Farms
+                                    </a>
+
                                     <a href="{{ route('supply-requests.my-request') }}"
                                         class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#596273] transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]">
                                         <x-icon name="file-text" class="h-4 w-4" />
@@ -486,6 +492,12 @@
 
                                 <div x-cloak x-show="mobileActivitiesOpen" x-transition
                                     class="ml-4 mt-1 space-y-1 border-l-2 border-[#C49A45] pl-3">
+
+                                    <a href="{{ route('farms.index') }}"
+                                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
+                                        <x-icon name="sprout" class="h-4 w-4" />
+                                        My Farms
+                                    </a>
 
                                     <a href="{{ route('supply-requests.my-request') }}"
                                         class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">

@@ -20,16 +20,16 @@
 
         @forelse ($addresses as $address)
             @php
-                $location =
-                    $address->street?->ward?->township ??
-                    ($address->ward?->township ?? ($address->village?->township ?? $address->township));
+                $location = $address->street?->ward?->township ?? ($address->ward?->township ?? $address->township);
+
+                $region = $location?->district?->region;
 
                 $locationParts = collect([
                     $address->street?->name,
                     $address->ward?->name,
                     $location?->name,
-                    $location?->region?->name,
-                    $location?->region?->country?->name,
+                    $region?->name,
+                    $region?->country?->name,
                 ])->filter();
             @endphp
 
@@ -40,9 +40,11 @@
                         {{ $address->address_line }}
                     </h2>
 
-                    <p class="mt-1 text-sm text-slate-600">
-                        {{ $locationParts->join(', ') }}
-                    </p>
+                    @if ($locationParts->isNotEmpty())
+                        <p class="mt-1 text-sm text-slate-600">
+                            {{ $locationParts->join(', ') }}
+                        </p>
+                    @endif
 
                     @if ($address->postal_code)
                         <p class="mt-1 text-sm text-slate-500">

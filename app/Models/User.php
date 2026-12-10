@@ -172,6 +172,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(FactoryMembership::class);
     }
 
+    public function factoryJoinRequests(): HasMany
+    {
+        return $this->hasMany(FactoryJoinRequest::class);
+    }
+
     /**
      * A farmer can own multiple farms.
      */
@@ -180,11 +185,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Farm::class);
     }
 
-    /**
-     * The farm selected for this supply request.
-     */
-    public function farm(): BelongsTo
+    public function supplyRequests(): HasMany
     {
-        return $this->belongsTo(Farm::class);
+        return $this->hasMany(SupplyRequest::class, 'farmer_id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class, 'farmer_id');
+    }
+
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class);
     }
 }

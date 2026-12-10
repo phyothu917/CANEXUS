@@ -49,11 +49,19 @@ class SupplyRequestEstimateService
 
         $date = Carbon::parse($estimateDate)->toDateString();
 
-        // 1. Check whether the township belongs to an active
-        // procurement region of the selected factory.
+        // 1. Check whether the township belongs to a valid district
+        // within an active procurement region of the selected factory.
+        $regionId = $township->district?->region_id;
+
+        if (!$regionId) {
+            throw ValidationException::withMessages([
+                'township_id' => 'The selected township is not linked to a valid district and region.',
+            ]);
+        }
+
         $eligibleRegion = FactoryProcurementArea::query()
             ->where('factory_id', $factory->id)
-            ->where('region_id', $township->region_id)
+            ->where('region_id', $regionId)
             ->where('is_active', true)
             ->exists();
 

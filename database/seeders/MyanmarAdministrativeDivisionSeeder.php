@@ -60,7 +60,7 @@ class MyanmarAdministrativeDivisionSeeder extends Seeder
                 [
                     'iso3' => 'MMR',
                     'name' => 'Myanmar',
-                    'name_local' => 'á€™á€¼á€”á€ºá€™á€¬',
+                    'name_local' => 'မြန်မာ',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]
@@ -71,8 +71,8 @@ class MyanmarAdministrativeDivisionSeeder extends Seeder
                 ->value('id');
 
             $this->importLevel('regions', $regions, 'country_id', $countryId);
-            $this->importLevel('districts', $districts, 'state_id');
-            $this->importLevel('townships', $townships, 'region_id', null, 'state_id');
+            $this->importLevel('districts', $districts, 'region_id');
+            $this->importLevel('townships', $townships, 'district_id');
             $this->importLevel('wards', $wards, 'township_id');
         });
     }
@@ -93,6 +93,7 @@ class MyanmarAdministrativeDivisionSeeder extends Seeder
 
             foreach ($chunk as $record) {
                 $parentId = $fixedParentId;
+                $parentRegionId = null;
 
                 if ($fixedParentId === null) {
                     $parentSourceId = $record['parent_id'] ?? null;
@@ -110,13 +111,28 @@ class MyanmarAdministrativeDivisionSeeder extends Seeder
                         default => throw new RuntimeException("Unsupported table {$table}."),
                     };
 
-                    $parentId = DB::table($parentTable)
-                        ->where('source_id', $parentSourceId)
-                        ->value($parentValueColumn);
+                    if ($table === 'townships') {
+                        $parentRecord = DB::table($parentTable)
+                            ->where('source_id', $parentSourceId)
+                            ->first(['id', 'region_id']);
+
+                        $parentId = $parentRecord?->id;
+                        $parentRegionId = $parentRecord?->region_id;
+                    } else {
+                        $parentId = DB::table($parentTable)
+                            ->where('source_id', $parentSourceId)
+                            ->value($parentValueColumn);
+                    }
 
                     if (! $parentId) {
                         throw new RuntimeException(
                             "Parent {$parentSourceId} not found for {$record['id']}."
+                        );
+                    }
+
+                    if ($table === 'townships' && ! $parentRegionId) {
+                        throw new RuntimeException(
+                            "Parent district {$parentSourceId} has no region_id for township {$record['id']}."
                         );
                     }
                 }
@@ -130,6 +146,12 @@ class MyanmarAdministrativeDivisionSeeder extends Seeder
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];
+
+                // Preserve the legacy region_id while the application
+                // transitions to the district-based hierarchy.
+                if ($table === 'townships') {
+                    $row['region_id'] = $parentRegionId;
+                }
 
                 if ($hasCoordinates) {
                     $row['latitude'] = $record['lat'] ?? null;

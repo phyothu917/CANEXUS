@@ -13,6 +13,9 @@ class Country extends BaseModel
         'name_local',
     ];
 
+    /**
+     * A country has many regions.
+     */
     public function regions(): HasMany
     {
         return $this->hasMany(Region::class);

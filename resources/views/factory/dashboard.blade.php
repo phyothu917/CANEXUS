@@ -92,7 +92,7 @@
                             </p>
 
                             <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
-                                {{ number_format($factory->approved_members_count) }}
+                                {{ number_format($factory->active_members_count) }}
                             </p>
 
                             <p class="mt-1 text-xs text-slate-500">
@@ -114,7 +114,7 @@
                             </p>
 
                             <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
-                                {{ number_format($factory->pending_memberships_count) }}
+                                {{ number_format($factory->pending_join_requests_count) }}
                             </p>
 
                             <p class="mt-1 text-xs text-slate-500">
@@ -152,34 +152,31 @@
 
             </div>
 
-            {{-- Recent Staff Memberships --}}
+            {{-- Recent Staff Join Requests --}}
             <section class="surface-card mt-6" aria-labelledby="recent-memberships-heading">
 
                 <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
                     <h3 id="recent-memberships-heading" class="text-sm font-semibold text-slate-900">
-                        Recent Staff Membership Requests
+                        Recent Staff Join Requests
                     </h3>
 
                     <p class="mt-1 text-xs text-slate-500">
-                        The latest staff membership activity for your factory
+                        The latest staff applications for your factory
                     </p>
                 </div>
 
-                @if ($factory->memberships->isNotEmpty())
+                @if ($factory->joinRequests->isNotEmpty())
 
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[36rem] text-left">
-
                             <thead>
                                 <tr class="table-heading border-b border-slate-100">
                                     <th scope="col" class="px-5 py-3 font-medium sm:px-6">
                                         Staff Member
                                     </th>
-
                                     <th scope="col" class="px-5 py-3 font-medium">
                                         Status
                                     </th>
-
                                     <th scope="col" class="px-5 py-3 font-medium text-right sm:px-6">
                                         Requested
                                     </th>
@@ -187,86 +184,63 @@
                             </thead>
 
                             <tbody class="divide-y divide-slate-100">
-
-                                @foreach ($factory->memberships as $membership)
+                                @foreach ($factory->joinRequests as $joinRequest)
                                     <tr class="transition-colors hover:bg-slate-50/70">
-
                                         <td class="px-5 py-3.5 sm:px-6">
                                             <div class="flex items-center gap-3">
-
                                                 <span
                                                     class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-xs font-semibold text-amber-800">
-                                                    {{ strtoupper(substr($membership->user?->name ?? 'U', 0, 1)) }}
+                                                    {{ strtoupper(substr($joinRequest->user?->name ?? 'U', 0, 1)) }}
                                                 </span>
 
                                                 <div class="min-w-0">
                                                     <p class="truncate text-sm font-medium text-slate-800">
-                                                        {{ $membership->user?->name ?? 'Unknown user' }}
+                                                        {{ $joinRequest->user?->name ?? 'Unknown user' }}
                                                     </p>
-
                                                     <p class="truncate text-xs text-slate-500">
-                                                        {{ $membership->user?->email ?? 'No email available' }}
+                                                        {{ $joinRequest->user?->email ?? 'No email available' }}
                                                     </p>
                                                 </div>
-
                                             </div>
                                         </td>
 
                                         <td class="px-5 py-3.5">
-                                            @if ($membership->status === \App\Models\FactoryMembership::STATUS_APPROVED)
+                                            @if ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_APPROVED)
                                                 <span
                                                     class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                                                     Approved
                                                 </span>
-                                            @elseif ($membership->status === \App\Models\FactoryMembership::STATUS_PENDING)
+                                            @elseif ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_PENDING)
                                                 <span
                                                     class="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
                                                     Pending
                                                 </span>
-                                            @elseif ($membership->status === \App\Models\FactoryMembership::STATUS_REJECTED)
+                                            @elseif ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_REJECTED)
                                                 <span
                                                     class="inline-flex rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700">
                                                     Rejected
-                                                </span>
-                                            @else
-                                                <span
-                                                    class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                                                    {{ ucfirst($membership->status) }}
                                                 </span>
                                             @endif
                                         </td>
 
                                         <td class="whitespace-nowrap px-5 py-3.5 text-right text-sm text-slate-500 sm:px-6">
-                                            {{ $membership->created_at?->diffForHumans() ?? '—' }}
+                                            {{ $joinRequest->created_at?->diffForHumans() ?? '—' }}
                                         </td>
-
                                     </tr>
                                 @endforeach
-
                             </tbody>
                         </table>
                     </div>
                 @else
-                    <div class="px-6 py-14 text-center">
-                        <span
-                            class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-stone-100 text-stone-600">
-                            <x-icon name="users" class="h-5 w-5" />
-                        </span>
-
-                        <h4 class="mt-3 text-sm font-semibold text-slate-900">
-                            No staff membership requests yet
-                        </h4>
-
-                        <p class="mt-1 text-sm text-slate-500">
-                            Staff requests submitted to your factory will appear here.
+                    <div class="px-5 py-10 text-center sm:px-6">
+                        <p class="text-sm text-slate-500">
+                            No staff join requests yet.
                         </p>
                     </div>
-
                 @endif
-
             </section>
-
         @endif
 
     </section>
 @endsection
+

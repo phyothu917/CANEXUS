@@ -4,33 +4,21 @@
             <table class="w-full min-w-[54rem] text-left">
                 <thead>
                     <tr class="table-heading border-b border-slate-100">
-                        @foreach ([
-        'name' => 'User',
-        'role_id' => 'Role',
-        'is_active' => 'Account status',
-        'email_verified_at' => 'Email status',
-        'created_at' => 'Joined',
-    ] as $field => $label)
-                            @php($currentSort = $filters['sort'] ?? 'created_at')
-                            @php($currentDirection = $filters['direction'] ?? 'desc')
-
-                            <th scope="col" class="px-5 py-3.5 font-medium sm:px-6"
-                                aria-sort="{{ $currentSort === $field ? ($currentDirection === 'asc' ? 'ascending' : 'descending') : 'none' }}">
-                                @if ($field === 'is_active')
-                                    {{ $label }}
-                                @else
-                                    <button type="button" class="inline-flex items-center gap-1.5 hover:text-slate-900"
-                                        data-sort="{{ $field }}">
-                                        {{ $label }}
-
-                                        @if ($currentSort === $field)
-                                            <x-icon :name="$currentDirection === 'asc' ? 'chevron-up' : 'chevron-down'" class="h-3.5 w-3.5" />
-                                        @endif
-                                    </button>
-                                @endif
-                            </th>
-                        @endforeach
-
+                        <th scope="col" class="px-5 py-3.5 font-medium sm:px-6">
+                            User
+                        </th>
+                        <th scope="col" class="px-5 py-3.5 font-medium">
+                            Role
+                        </th>
+                        <th scope="col" class="px-5 py-3.5 font-medium">
+                            Account status
+                        </th>
+                        <th scope="col" class="px-5 py-3.5 font-medium">
+                            Email status
+                        </th>
+                        <th scope="col" class="px-5 py-3.5 font-medium">
+                            Joined
+                        </th>
                         <th scope="col" class="px-5 py-3.5 text-right font-medium sm:px-6">
                             Actions
                         </th>
@@ -41,7 +29,10 @@
                     @foreach ($users as $user)
                         <tr class="transition-colors hover:bg-slate-50/70">
                             <td class="px-5 py-3.5 sm:px-6">
-                                <a href="{{ route('role.users.show', ['user' => $user]) }}"
+                                <a href="{{ route('role.users.show', [
+                                    'roleSlug' => current_role(),
+                                    'user' => $user->id,
+                                ]) }}"
                                     class="flex items-center gap-3">
                                     <span
                                         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700">
@@ -104,7 +95,7 @@
                             </td>
 
                             <td class="px-5 py-3.5 sm:px-6">
-                                <div class="flex justify-end gap-1">
+                                <div class="flex justify-end">
                                     <a href="{{ route('role.users.show', ['user' => $user]) }}" class="icon-button"
                                         aria-label="View {{ $user->name }}">
                                         <x-icon name="arrow-up-right" class="h-4 w-4" />
@@ -132,19 +123,12 @@
             </span>
 
             <h3 class="mt-4 text-sm font-semibold text-slate-900">
-                {{ count(array_filter($filters)) ? 'No users match these filters' : 'No users yet' }}
+                No users yet
             </h3>
 
             <p class="mt-1 text-sm text-slate-500">
-                {{ count(array_filter($filters)) ? 'Adjust your search or filters and try again.' : 'Accounts will appear here when they are created.' }}
+                Registered accounts will appear here.
             </p>
-
-            @if (count(array_filter($filters)))
-                <a href="{{ route('role.users.index') }}"
-                    class="mt-4 inline-flex text-sm font-medium text-indigo-600 hover:text-indigo-700">
-                    Clear filters
-                </a>
-            @endif
         </div>
     @endif
 </div>

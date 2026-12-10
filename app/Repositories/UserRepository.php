@@ -14,16 +14,15 @@ class UserRepository extends BaseRepository implements UserInterface
 
     public function getByEmail(string $email): ?User
     {
-        return User::where('email', $email)->first();
-    }
-
-    public function create(array $data): User
-    {
-        return User::query()->create($data);
+        return User::query()
+            ->where('email', $email)
+            ->first();
     }
 
     public function getRoleIds(User $user): array
     {
-        return $user->role_id ? [(int) $user->role_id] : [];
+        return $user->role_id
+            ? [(int) $user->role_id]
+            : [];
     }
 }

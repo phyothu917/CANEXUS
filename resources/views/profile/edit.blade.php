@@ -104,15 +104,16 @@
                         @php
                             $savedTownship =
                                 $savedAddress->street?->ward?->township ??
-                                ($savedAddress->ward?->township ??
-                                    ($savedAddress->village?->township ?? $savedAddress->township));
+                                ($savedAddress->ward?->township ?? $savedAddress->township);
+
+                            $savedRegion = $savedTownship?->district?->region;
 
                             $savedLocationParts = collect([
                                 $savedAddress->street?->name,
                                 $savedAddress->ward?->name,
                                 $savedTownship?->name,
-                                $savedTownship?->region?->name,
-                                $savedTownship?->region?->country?->name,
+                                $savedRegion?->name,
+                                $savedRegion?->country?->name,
                             ])->filter();
                         @endphp
 
@@ -130,9 +131,11 @@
                                 </a>
                             </div>
 
-                            <p class="mt-2 text-sm leading-6 text-slate-600">
-                                {{ $savedLocationParts->implode(', ') }}
-                            </p>
+                            @if ($savedLocationParts->isNotEmpty())
+                                <p class="mt-2 text-sm leading-6 text-slate-600">
+                                    {{ $savedLocationParts->implode(', ') }}
+                                </p>
+                            @endif
 
                             @if ($savedAddress->postal_code)
                                 <p class="mt-1 text-xs text-slate-500">

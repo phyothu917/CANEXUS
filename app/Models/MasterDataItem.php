@@ -16,14 +16,19 @@ class MasterDataItem extends BaseModel
         'is_active',
     ];
 
-    protected $casts = [
-        'master_data_category_id' => 'integer',
-        'sort_order' => 'integer',
-        'is_active' => 'boolean',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'sort_order' => 'integer',
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(MasterDataCategory::class, 'master_data_category_id');
+        return $this->belongsTo(
+            MasterDataCategory::class,
+            'master_data_category_id'
+        );
     }
 }

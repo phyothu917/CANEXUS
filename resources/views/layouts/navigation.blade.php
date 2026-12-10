@@ -210,7 +210,6 @@
 
             {{-- FACTORY MANAGER NAVIGATION --}}
         @elseif (($activeRole ?? null)?->name === 'factory_manager')
-
             @php
                 $managerNavigation = [
                     [
@@ -307,8 +306,7 @@
                                     x-bind:class="{ 'rotate-180': openMenus['{{ $module['key'] }}'] }" />
                             </button>
 
-                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed"
-                                x-transition
+                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed" x-transition
                                 class="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3">
                                 @foreach ($module['children'] as $child)
                                     <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
@@ -338,7 +336,6 @@
 
             {{-- WAREHOUSE MANAGER NAVIGATION --}}
         @elseif (($activeRole ?? null)?->name === 'warehouse')
-
             @php
                 $warehouseNavigation = [
                     [
@@ -418,8 +415,7 @@
                                     x-bind:class="{ 'rotate-180': openMenus['{{ $module['key'] }}'] }" />
                             </button>
 
-                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed"
-                                x-transition
+                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed" x-transition
                                 class="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3">
                                 @foreach ($module['children'] as $child)
                                     <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
@@ -447,7 +443,6 @@
 
             {{-- TRANSPORT LEADER NAVIGATION --}}
         @elseif (($activeRole ?? null)?->name === 'transport_leader')
-
             @php
                 $transportNavigation = [
                     [
@@ -530,8 +525,7 @@
                                     x-bind:class="{ 'rotate-180': openMenus['{{ $module['key'] }}'] }" />
                             </button>
 
-                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed"
-                                x-transition
+                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed" x-transition
                                 class="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3">
                                 @foreach ($module['children'] as $child)
                                     <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
@@ -559,7 +553,6 @@
 
             {{-- DRIVER NAVIGATION --}}
         @elseif (($activeRole ?? null)?->name === 'driver')
-
             @php
                 $driverNavigation = [
                     [
@@ -627,8 +620,7 @@
                                     x-bind:class="{ 'rotate-180': openMenus['{{ $module['key'] }}'] }" />
                             </button>
 
-                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed"
-                                x-transition
+                            <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed" x-transition
                                 class="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3">
                                 @foreach ($module['children'] as $child)
                                     <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
@@ -722,17 +714,47 @@
             <nav class="space-y-1" aria-label="Canexus Management">
 
                 @can('manage factory directory')
-                    <a href="#factory-management" @click="sidebarOpen = false" class="sidebar-link"
-                        :title="sidebarCollapsed ? 'Factory Management' : null">
+                    <a href="{{ route('role.factories.index') }}" @click="sidebarOpen = false"
+                        @class([
+                            'sidebar-link',
+                            'sidebar-link-active' => request()->routeIs('role.factories.*'),
+                        ]) :title="sidebarCollapsed ? 'Factory Management' : null">
+
                         <x-icon name="factory" class="h-[18px] w-[18px] shrink-0" />
-                        <span :class="{ 'lg:hidden': sidebarCollapsed }">Factory Management</span>
+
+                        <span :class="{ 'lg:hidden': sidebarCollapsed }">
+                            Factory Management
+                        </span>
                     </a>
                 @endcan
+
+
+                {{-- Factory Staff Join Requests --}}
+
+                @can('manage factory directory')
+                    <a href="{{ route('role.factory-join-requests.index') }}" @click="sidebarOpen = false"
+                        @class([
+                            'sidebar-link',
+                        
+                            'sidebar-link-active' => request()->routeIs('role.factory-join-requests.*'),
+                        ]) :title="sidebarCollapsed ? 'Staff Join Requests' : null">
+
+                        <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
+
+                        <span :class="{ 'lg:hidden': sidebarCollapsed }">
+
+                            Staff Join Requests
+
+                        </span>
+
+                    </a>
+                @endcan
+
 
                 @can('manage knowledge sharing')
                     <a href="#knowledge-sharing" @click="sidebarOpen = false" class="sidebar-link"
                         :title="sidebarCollapsed ? 'Knowledge Sharing' : null">
-                        <x-icon name="book-open" class="h-[18px] w-[18px] shrink-0" />
+                        <x-icon name="book" class="h-[18px] w-[18px] shrink-0" />
                         <span :class="{ 'lg:hidden': sidebarCollapsed }">Knowledge Sharing</span>
                     </a>
                 @endcan

@@ -12,14 +12,28 @@ trait viewHelper
      */
     protected function getBladePath(?string $override = null): string
     {
-        $routeName = $override ?? Route::currentRouteName();
+        if ($override !== null) {
+            return $override;
+        }
 
-        // Remove duplicate "backend." if exists
+        $routeName = Route::currentRouteName();
+
+        // Remove duplicate "backend." if exists.
         $routeName = preg_replace('/^backend\.backend\./', 'backend.', $routeName);
 
-        // If backend request and route does NOT start with backend., prepend it
+        // If backend request and route does NOT start with backend., prepend it.
         if (is_backend() && ! str_starts_with($routeName, 'backend.')) {
             $routeName = 'backend.' . $routeName;
+        }
+
+        // Prefer the service-based view path when that view exists.
+        if ($this->bladeFolder !== '') {
+            $action = str($routeName)->afterLast('.')->toString();
+            $serviceView = $this->bladeFolder . '.' . $action;
+
+            if (view()->exists($serviceView)) {
+                return $serviceView;
+            }
         }
 
         return $routeName;
@@ -152,5 +166,4 @@ trait viewHelper
     /**
      * Notify all admins after store
      */
-    
 }

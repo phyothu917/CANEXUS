@@ -37,7 +37,6 @@ Route::middleware('guest')->prefix('auth')->group(function () {
     Route::post('resend-code-password', [NewPasswordController::class, 'resendCodePassword']);
 
     Route::get('google', [OAuthController::class, 'redirectToGoogle']);
-    Route::get('github', [OAuthController::class, 'redirectToGithub']);
 });
 
 // --------------------------------------
