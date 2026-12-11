@@ -1,0 +1,330 @@
+@extends('layouts.app')
+
+@section('title', 'Staff Applications')
+@section('description', 'Review staff applications submitted to your factory.')
+
+@section('content')
+    <section aria-labelledby="staff-applications-heading">
+
+        {{-- Page Header --}}
+        <div class="mb-7">
+            <p class="text-sm text-slate-500">
+                {{ now()->format('l, F j, Y') }}
+            </p>
+
+            <h2 id="staff-applications-heading" class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+                Staff Applications
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Review and manage applications from staff who want to join your factory.
+            </p>
+        </div>
+
+        {{-- Applications Table --}}
+        <div class="surface-card">
+
+            <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+                <h3 class="text-sm font-semibold text-slate-900">
+                    Factory Staff Applications
+                </h3>
+
+                <p class="mt-1 text-xs text-slate-500">
+                    Review pending applications and check previous decisions.
+                </p>
+            </div>
+
+            @if ($factoryjoinrequestservice->isNotEmpty())
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[65rem] text-left">
+
+                        <thead>
+                            <tr class="table-heading border-b border-slate-100">
+                                <th scope="col" class="px-5 py-3 font-medium sm:px-6">
+                                    Applicant
+                                </th>
+
+                                <th scope="col" class="px-5 py-3 font-medium">
+                                    Requested Role
+                                </th>
+
+                                <th scope="col" class="px-5 py-3 font-medium">
+                                    Applied
+                                </th>
+
+                                <th scope="col" class="px-5 py-3 font-medium">
+                                    Status
+                                </th>
+
+                                <th scope="col" class="px-5 py-3 font-medium">
+                                    Review Information
+                                </th>
+
+                                <th scope="col" class="px-5 py-3 font-medium text-right sm:px-6">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody class="divide-y divide-slate-100">
+
+                            @foreach ($factoryjoinrequestservice as $joinRequest)
+                                @php
+                                    $applicant = $joinRequest->user;
+
+                                    $applicantName = $applicant
+                                        ? trim(
+                                            implode(
+                                                ' ',
+                                                array_filter([
+                                                    $applicant->first_name,
+                                                    $applicant->middle_name,
+                                                    $applicant->last_name,
+                                                ]),
+                                            ),
+                                        )
+                                        : 'Unknown user';
+                                @endphp
+
+                                <tr class="transition-colors hover:bg-slate-50/70">
+
+                                    {{-- Applicant --}}
+                                    <td class="px-5 py-4 sm:px-6">
+                                        <div class="flex items-center gap-3">
+                                            <span
+                                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-xs font-semibold text-amber-800">
+                                                {{ strtoupper(substr($applicantName, 0, 1)) }}
+                                            </span>
+
+                                            <div class="min-w-0">
+                                                <p class="truncate text-sm font-medium text-slate-800">
+                                                    {{ $applicantName }}
+                                                </p>
+
+                                                <p class="truncate text-xs text-slate-500">
+                                                    {{ $applicant?->email ?? 'No email available' }}
+                                                </p>
+
+                                                <p class="truncate text-xs text-slate-500">
+                                                    {{ $applicant?->phone ?? 'No phone available' }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    {{-- Requested Role --}}
+                                    <td class="px-5 py-4">
+                                        <span class="text-sm font-medium capitalize text-slate-700">
+                                            {{ str_replace('_', ' ', $joinRequest->requestedRole?->name ?? '—') }}
+                                        </span>
+                                    </td>
+
+                                    {{-- Application Date --}}
+                                    <td class="whitespace-nowrap px-5 py-4">
+                                        <p class="text-sm text-slate-700">
+                                            {{ $joinRequest->created_at?->format('M d, Y') ?? '—' }}
+                                        </p>
+
+                                        <p class="mt-1 text-xs text-slate-500">
+                                            {{ $joinRequest->created_at?->diffForHumans() ?? '' }}
+                                        </p>
+                                    </td>
+
+                                    {{-- Status --}}
+                                    <td class="px-5 py-4">
+                                        @if ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_APPROVED)
+                                            <span
+                                                class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                                                Approved
+                                            </span>
+                                        @elseif ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_PENDING)
+                                            <span
+                                                class="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
+                                                Pending
+                                            </span>
+                                        @elseif ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_REJECTED)
+                                            <span
+                                                class="inline-flex rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700">
+                                                Rejected
+                                            </span>
+                                        @else
+                                            <span class="text-xs text-slate-500">
+                                                {{ ucfirst($joinRequest->status) }}
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    {{-- Review Information --}}
+                                    <td class="px-5 py-4">
+                                        @if ($joinRequest->reviewed_at)
+                                            <p class="text-sm text-slate-700">
+                                                {{ $joinRequest->reviewed_at->format('M d, Y') }}
+                                            </p>
+
+                                            @if ($joinRequest->reviewer)
+                                                <p class="mt-1 text-xs text-slate-500">
+                                                    Reviewed by
+                                                    {{ trim(
+                                                        implode(
+                                                            ' ',
+                                                            array_filter([
+                                                                $joinRequest->reviewer->first_name,
+                                                                $joinRequest->reviewer->middle_name,
+                                                                $joinRequest->reviewer->last_name,
+                                                            ]),
+                                                        ),
+                                                    ) }}
+                                                </p>
+                                            @endif
+
+                                            @if ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_REJECTED)
+                                                <p class="mt-1 max-w-xs text-xs text-red-600">
+                                                    {{ $joinRequest->rejection_reason }}
+                                                </p>
+                                            @endif
+                                        @else
+                                            <span class="text-sm text-slate-400">
+                                                Not reviewed
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                    {{-- Actions --}}
+                                    <td class="px-5 py-4 text-right sm:px-6">
+                                        @if ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_PENDING)
+                                            <div class="flex items-center justify-end gap-2">
+
+                                                {{-- Approve --}}
+                                                <form
+                                                    action="{{ route('role.factory-join-requests.review', [
+                                                        'roleSlug' => request()->route('roleSlug'),
+                                                        'factory' => $joinRequest->factory_id,
+                                                        'id' => $joinRequest->id,
+                                                    ]) }}"
+                                                    method="POST">
+                                                    @csrf
+
+                                                    <input type="hidden" name="status" value="approved">
+
+                                                    <button type="submit"
+                                                        class="inline-flex min-w-28 items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#15803D] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/50 focus:ring-offset-2"
+                                                        onclick="return confirm('Are you sure you want to approve this staff application?')">
+                                                        <x-icon name="check" class="h-4 w-4" />
+                                                        Approve
+                                                    </button>
+                                                </form>
+
+                                                {{-- Reject --}}
+                                                <div x-data="{ rejectOpen: false }">
+                                                    <button type="button" @click="rejectOpen = true"
+                                                        class="inline-flex w-28 items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 shadow-sm transition hover:border-red-300 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                                                        <x-icon name="x" class="h-4 w-4" />
+                                                        Reject
+                                                    </button>
+
+                                                    <div x-cloak x-show="rejectOpen"
+                                                        class="fixed inset-0 z-[70] flex items-center justify-center px-4"
+                                                        role="dialog" aria-modal="true"
+                                                        aria-labelledby="reject-title-{{ $joinRequest->id }}">
+                                                        <div class="absolute inset-0 bg-slate-950/50"
+                                                            @click="rejectOpen = false"></div>
+
+                                                        <div
+                                                            class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+                                                            <div class="flex items-start gap-4">
+                                                                <span
+                                                                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-700">
+                                                                    <x-icon name="circle-x" class="h-5 w-5" />
+                                                                </span>
+
+                                                                <div class="min-w-0">
+                                                                    <h3 id="reject-title-{{ $joinRequest->id }}"
+                                                                        class="text-lg font-semibold text-slate-900">
+                                                                        Reject staff application
+                                                                    </h3>
+                                                                    <p class="mt-1 text-sm text-slate-500">
+                                                                        Add a reason for the applicant.
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+
+                                                            <form
+                                                                action="{{ route('role.factory-join-requests.review', [
+                                                                    'roleSlug' => request()->route('roleSlug'),
+                                                                    'factory' => $joinRequest->factory_id,
+                                                                    'id' => $joinRequest->id,
+                                                                ]) }}"
+                                                                method="POST" class="mt-5">
+                                                                @csrf
+
+                                                                <input type="hidden" name="status" value="rejected">
+
+                                                                <label for="rejection_reason_{{ $joinRequest->id }}"
+                                                                    class="block text-sm font-medium text-slate-700">
+                                                                    Rejection reason
+                                                                </label>
+
+                                                                <textarea id="rejection_reason_{{ $joinRequest->id }}" name="rejection_reason" rows="5" required maxlength="2000"
+                                                                    class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 shadow-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                                                                    placeholder="Explain why this application is rejected."></textarea>
+
+                                                                <div class="mt-5 flex justify-end gap-3">
+                                                                    <button type="button" @click="rejectOpen = false"
+                                                                        class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                                                                        Cancel
+                                                                    </button>
+
+                                                                    <button type="submit"
+                                                                        class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                                                                        Confirm rejection
+                                                                    </button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        @else
+                                            <span class="text-xs text-slate-400">
+                                                Reviewed
+                                            </span>
+                                        @endif
+                                    </td>
+
+                                </tr>
+                            @endforeach
+
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Pagination --}}
+                @if (method_exists($factoryjoinrequestservice, 'links'))
+                    <div class="border-t border-slate-100 px-5 py-4 sm:px-6">
+                        {{ $factoryjoinrequestservice->links() }}
+                    </div>
+                @endif
+            @else
+                <div class="px-5 py-14 text-center sm:px-6">
+                    <span
+                        class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+                        <x-icon name="users" class="h-6 w-6" />
+                    </span>
+
+                    <h3 class="mt-4 text-base font-semibold text-slate-900">
+                        No staff applications yet
+                    </h3>
+
+                    <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+                        Staff applications submitted to your factory will appear here.
+                    </p>
+                </div>
+
+            @endif
+
+        </div>
+
+    </section>
+@endsection

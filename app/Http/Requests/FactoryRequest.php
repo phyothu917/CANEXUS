@@ -19,7 +19,6 @@ class FactoryRequest extends FormRequest
             'supply_requirements' => ['nullable', 'string', 'max:10000'],
             'contact_phone' => ['nullable', 'string', 'max:20'],
             'contact_email' => ['nullable', 'email', 'max:255'],
-            'is_active' => ['sometimes', 'boolean'],
         ];
     }
 }

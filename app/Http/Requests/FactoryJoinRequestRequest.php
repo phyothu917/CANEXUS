@@ -24,19 +24,6 @@ class FactoryJoinRequestRequest extends FormRequest
         );
     }
 
-    protected function prepareForValidation(): void
-    {
-        $user = $this->user();
-
-        if ($user) {
-            $this->merge([
-                'user_id' => $user->id,
-                'requested_role_id' => $user->role_id,
-                'status' => FactoryJoinRequest::STATUS_PENDING,
-            ]);
-        }
-    }
-
     public function rules(): array
     {
         return [
@@ -46,19 +33,17 @@ class FactoryJoinRequestRequest extends FormRequest
                 Rule::exists('factories', 'id')
                     ->where('is_active', true),
             ],
+
             'user_id' => [
                 'required',
                 'integer',
                 'exists:users,id',
             ],
+
             'requested_role_id' => [
                 'required',
                 'integer',
                 'exists:roles,id',
-            ],
-            'status' => [
-                'required',
-                Rule::in([FactoryJoinRequest::STATUS_PENDING]),
             ],
         ];
     }
@@ -101,5 +86,15 @@ class FactoryJoinRequestRequest extends FormRequest
                 );
             }
         });
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $user = $this->user();
+
+        $this->merge([
+            'user_id' => $user?->id,
+            'requested_role_id' => $user?->role_id,
+        ]);
     }
 }

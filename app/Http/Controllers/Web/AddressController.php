@@ -8,6 +8,7 @@ use App\Models\Region;
 use App\Models\Street;
 use App\Models\Township;
 use App\Models\Ward;
+use App\Support\AdminDashboardAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -16,8 +17,13 @@ use Illuminate\View\View;
 
 class AddressController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($this->isFactoryAccount($request)) {
+            return redirect()
+                ->to(AdminDashboardAccess::profileUrlFor($request->user()) . '#factory-address');
+        }
+
         return view('addresses.index', [
             'addresses' => $request->user()->addresses()
                 ->with([
@@ -30,8 +36,13 @@ class AddressController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($this->isFactoryAccount($request)) {
+            return redirect()
+                ->to(AdminDashboardAccess::profileUrlFor($request->user()) . '#factory-address');
+        }
+
         return view('addresses.create', [
             'countries' => Country::query()->orderBy('name')->get(),
             'locationOptions' => [
@@ -46,17 +57,32 @@ class AddressController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->user()->addresses()->create(
-            $this->validatedData($request)
-        );
+        $addressData = $this->validatedData($request);
+
+        if ($this->isFactoryAccount($request)) {
+            $factory = $request->user()->factory()->firstOrFail();
+
+            $factory->address()->updateOrCreate([], $addressData);
+
+            return redirect()
+                ->to(AdminDashboardAccess::profileUrlFor($request->user()) . '#factory-address')
+                ->with('status', 'factory-profile-updated');
+        }
+
+        $request->user()->addresses()->create($addressData);
 
         return redirect()
             ->route('addresses.index')
             ->with('success', 'Address saved.');
     }
 
-    public function edit(Request $request, Address $address): View
+    public function edit(Request $request, Address $address): View|RedirectResponse
     {
+        if ($this->isFactoryAccount($request)) {
+            return redirect()
+                ->to(AdminDashboardAccess::profileUrlFor($request->user()) . '#factory-address');
+        }
+
         $this->ensureOwner($request, $address);
 
         $address->load([
@@ -116,9 +142,13 @@ class AddressController extends Controller
     {
         $this->ensureOwner($request, $address);
 
-        $address->update(
-            $this->validatedData($request)
-        );
+        $address->update($this->validatedData($request));
+
+        if ($this->isFactoryAccount($request)) {
+            return redirect()
+                ->to(AdminDashboardAccess::profileUrlFor($request->user()) . '#factory-address')
+                ->with('status', 'factory-profile-updated');
+        }
 
         return redirect()
             ->route('addresses.index')
@@ -130,6 +160,12 @@ class AddressController extends Controller
         $this->ensureOwner($request, $address);
 
         $address->delete();
+
+        if ($this->isFactoryAccount($request)) {
+            return redirect()
+                ->to(AdminDashboardAccess::profileUrlFor($request->user()) . '#factory-address')
+                ->with('status', 'factory-profile-updated');
+        }
 
         return redirect()
             ->route('addresses.index')
@@ -278,10 +314,28 @@ class AddressController extends Controller
 
     private function ensureOwner(Request $request, Address $address): void
     {
+        if ($this->isFactoryAccount($request)) {
+            $factory = $request->user()->factory()->first();
+
+            abort_unless(
+                $factory
+                    && $address->addressable_type === $factory::class
+                    && (string) $address->addressable_id === (string) $factory->getKey(),
+                404
+            );
+
+            return;
+        }
+
         abort_unless(
             $address->addressable_type === $request->user()::class
                 && (string) $address->addressable_id === (string) $request->user()->getKey(),
             404
         );
+    }
+
+    private function isFactoryAccount(Request $request): bool
+    {
+        return $request->user()?->role?->name === 'factory_account';
     }
 }

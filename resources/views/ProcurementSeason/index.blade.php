@@ -1,0 +1,1 @@
+@include('factory.procurement.index')

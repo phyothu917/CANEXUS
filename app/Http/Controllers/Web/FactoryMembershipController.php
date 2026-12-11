@@ -10,5 +10,7 @@ class FactoryMembershipController extends Controller
     public function __construct(FactoryMembershipService $factoryMembershipService)
     {
         parent::__construct($factoryMembershipService);
+
+        $this->bladeFolder = 'factory-memberships';
     }
 }

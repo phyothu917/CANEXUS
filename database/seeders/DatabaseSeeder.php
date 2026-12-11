@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
                 StockTransactionTypeSeeder::class,
                 TripStatusSeeder::class,
                 MyanmarAdministrativeDivisionSeeder::class,
+                CanexusSampleDataSeeder::class,
             ]);
         }
     }

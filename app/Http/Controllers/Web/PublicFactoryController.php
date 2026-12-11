@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Services\FactoryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PublicFactoryController extends Controller
 {
-    private function factories(): array
+    public function __construct(FactoryService $factoryService)
     {
-        return config('sample_factories', []);
+        parent::__construct($factoryService);
     }
 
     public function directory(Request $request)
@@ -20,7 +22,10 @@ class PublicFactoryController extends Controller
             'location' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $allFactories = collect($this->factories());
+        $allFactories = $this->service->query()
+            ->where('is_active', true)
+            ->latest()
+            ->get();
         $factories = $allFactories;
         $search = trim($validated['search'] ?? '');
         $region = $validated['region'] ?? '';
@@ -30,38 +35,48 @@ class PublicFactoryController extends Controller
             $term = mb_strtolower($search);
 
             $factories = $factories->filter(function ($factory) use ($term) {
-                return str_contains(mb_strtolower($factory['name']), $term)
-                    || str_contains(mb_strtolower($factory['location']), $term)
-                    || str_contains(mb_strtolower($factory['region']), $term);
+                $region = $factory->procurementAreas->firstWhere('is_active', true)?->region;
+
+                return str_contains(mb_strtolower($factory->name), $term)
+                    || str_contains(mb_strtolower($factory->description ?? ''), $term)
+                    || str_contains(mb_strtolower($region?->name ?? ''), $term);
             });
         }
 
         if ($region !== '') {
             $factories = $factories->filter(
-                fn($factory) => $factory['region'] === $region
+                fn($factory) => ($factory->procurementAreas->firstWhere('is_active', true)?->region?->name ?? '') === $region
             );
         }
 
         if ($location !== '') {
             $factories = $factories->filter(
-                fn($factory) => $factory['location'] === $location
+                fn($factory) => ($factory->address?->township?->name
+                    ?? $factory->address?->ward?->township?->name
+                    ?? $factory->address?->street?->ward?->township?->name
+                    ?? '') === $location
             );
         }
 
         $regions = $allFactories
-            ->pluck('region')
+            ->map(fn($factory) => $factory->procurementAreas->firstWhere('is_active', true)?->region?->name)
+            ->filter()
             ->unique()
             ->sort()
             ->values();
 
         $locations = $allFactories
-            ->pluck('location')
+            ->map(fn($factory) => $factory->address?->street?->ward?->township?->name
+                ?? $factory->address?->ward?->township?->name
+                ?? $factory->address?->township?->name)
+            ->filter()
             ->unique()
             ->sort()
             ->values();
 
         return view('public.factories.index', [
             'factories' => $factories->values(),
+            'totalFactories' => $allFactories->count(),
             'regions' => $regions,
             'locations' => $locations,
             'search' => $search,
@@ -72,8 +87,10 @@ class PublicFactoryController extends Controller
 
     public function details(string $slug)
     {
-        $factory = collect($this->factories())
-            ->firstWhere('slug', $slug);
+        $factory = $this->service->query()
+            ->where('is_active', true)
+            ->get()
+            ->first(fn($item) => Str::slug($item->name) === $slug);
 
         abort_unless($factory, 404);
 

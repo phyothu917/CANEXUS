@@ -139,4 +139,12 @@ class Factory extends BaseModel
     {
         return $this->hasMany(StockTransaction::class);
     }
+
+    /**
+     * Cane procurement prices configured by this factory.
+     */
+    public function canePrices(): HasMany
+    {
+        return $this->hasMany(FactoryCanePrice::class);
+    }
 }

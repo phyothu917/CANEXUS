@@ -17,6 +17,7 @@ class ProcurementSeasonRequest extends FormRequest
             'factory_id' => ['required', 'integer', 'exists:factories,id'],
             'starting_date' => ['required', 'date'],
             'ending_date' => ['required', 'date', 'after_or_equal:starting_date'],
+            'total_capacity_tons' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 }

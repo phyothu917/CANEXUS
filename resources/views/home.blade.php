@@ -158,16 +158,26 @@
 
 
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach (array_slice(config('sample_factories', []), 0, 3) as $factory)
+                @foreach (\App\Models\Factory::query()->where('is_active', true)->latest()->limit(3)->get() as $factory)
                     @php
-                        $procurementOpen = $factory['status'] === 'Procurement Open';
+                        $season = $factory->procurementSeasons()->latest('starting_date')->first();
+                        $canePrice = $season
+                            ? $season->canePrices()->latest('effective_from')->first()
+                            : null;
+                        $procurementArea = $factory->procurementAreas()->where('is_active', true)->with('region')->first();
+                        $procurementOpen = $season
+                            && $season->starting_date?->lessThanOrEqualTo(now())
+                            && $season->ending_date?->greaterThanOrEqualTo(now());
+                        $status = $procurementOpen ? 'Procurement Open' : 'Coming Soon';
+                        $regionName = $procurementArea?->region?->name ?? 'Myanmar';
+                        $factorySlug = \Illuminate\Support\Str::slug($factory->name);
                     @endphp
 
                     <article
                         class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8E0D1] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#344054]/10">
-                        <a href="{{ route('factories.show', $factory['slug']) }}"
+                        <a href="{{ route('factories.show', $factorySlug) }}"
                             class="relative block h-52 overflow-hidden bg-[#E5E0D6] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#C49A45]"
-                            aria-label="View {{ $factory['name'] }} details">
+                            aria-label="View {{ $factory->name }} details">
                             <img src="{{ asset('images/canexus-hero.jpg') }}"
                                 alt="Sugarcane fields and factory operations"
                                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
@@ -178,7 +188,7 @@
                                     'bg-emerald-500' => $procurementOpen,
                                     'bg-amber-500' => !$procurementOpen,
                                 ])></span>
-                                {{ $factory['status'] }}
+                                {{ $status }}
                             </span>
                             <span class="absolute bottom-4 left-4 inline-flex items-center gap-2 text-sm font-semibold text-white">
                                 <x-icon name="factory" class="h-4 w-4" />
@@ -189,14 +199,14 @@
                         <div class="flex flex-1 flex-col p-5 sm:p-6">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#A47C2D]">
-                                    {{ $factory['region'] }}
+                                    {{ $regionName }}
                                 </p>
                                 <h3 class="mt-2 text-lg font-bold leading-snug text-[#344054] transition group-hover:text-[#A47C2D]">
-                                    {{ $factory['name'] }}
+                                    {{ $factory->name }}
                                 </h3>
                                 <p class="mt-2 flex items-start gap-2 text-sm leading-5 text-[#81847F]">
                                     <x-icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-[#A47C2D]" />
-                                    {{ $factory['location'] }}
+                                    {{ $regionName }}
                                 </p>
                             </div>
 
@@ -205,7 +215,7 @@
                                     <p class="text-[11px] font-medium text-[#9A958A]">Cane price</p>
                                     <p class="mt-1 text-sm font-bold text-[#344054]">
                                         @if ($procurementOpen)
-                                            {{ number_format($factory['price']) }}
+                                            {{ number_format((int) ($canePrice?->price_per_ton ?? 0)) }}
                                             <span class="text-[10px] font-medium text-[#81847F]">MMK / ton</span>
                                         @else
                                             Not announced
@@ -215,13 +225,13 @@
                                 <div>
                                     <p class="text-[11px] font-medium text-[#9A958A]">Annual capacity</p>
                                     <p class="mt-1 text-sm font-bold text-[#344054]">
-                                        {{ number_format($factory['capacity']) }}
+                                        {{ number_format((int) ($season?->total_capacity_tons ?? 0)) }}
                                         <span class="text-[10px] font-medium text-[#81847F]">tons</span>
                                     </p>
                                 </div>
                             </div>
 
-                            <a href="{{ route('factories.show', $factory['slug']) }}"
+                            <a href="{{ route('factories.show', $factorySlug) }}"
                                 class="mt-5 inline-flex items-center justify-between rounded-lg border border-[#E8E0D1] px-4 py-2.5 text-sm font-semibold text-[#8B6B2B] no-underline transition hover:border-[#C49A45] hover:bg-[#FCFAF5] hover:text-[#795B27]">
                                 <span>Explore factory profile</span>
                                 <x-icon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />

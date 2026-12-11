@@ -11,6 +11,7 @@ class ProcurementSeason extends BaseModel
         'factory_id',
         'starting_date',
         'ending_date',
+        'total_capacity_tons',
     ];
 
     protected function casts(): array
@@ -18,6 +19,7 @@ class ProcurementSeason extends BaseModel
         return [
             'starting_date' => 'date',
             'ending_date' => 'date',
+            'total_capacity_tons' => 'decimal:2',
         ];
     }
 

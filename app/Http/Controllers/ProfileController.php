@@ -313,6 +313,7 @@ class ProfileController extends Controller
         ]);
 
         $this->updateMedia($user, $validated['image']);
+        $user->unsetRelation('media');
 
         return Redirect::to($this->profileUrl($roleSlug))
             ->with('status', 'profile-image-updated');
@@ -352,11 +353,16 @@ class ProfileController extends Controller
             abort(404);
         }
 
-        return Storage::disk('private')->response(
+        $response = Storage::disk('private')->response(
             $media->url,
             $media->original_filename,
-            ['Cache-Control' => 'private, max-age=3600']
+            ['Cache-Control' => 'private, no-store, no-cache, must-revalidate']
         );
+
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
+
+        return $response;
     }
 
     /**

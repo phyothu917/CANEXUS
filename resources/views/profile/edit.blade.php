@@ -49,9 +49,10 @@
                         @csrf
                         <label class="btn-secondary cursor-pointer px-3">
                             <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only"
-                                @change="preview = URL.createObjectURL($event.target.files[0]); $el.closest('form').submit()">
-                            Change photo
+                                @change="preview = $event.target.files.length ? URL.createObjectURL($event.target.files[0]) : null">
+                            Select photo
                         </label>
+                        <button type="submit" class="btn-primary px-3">Change photo</button>
                         @if ($user->profileImage())
                             <button type="submit" form="delete-profile-image"
                                 class="text-sm font-medium text-rose-600 hover:text-rose-700">Remove</button>
@@ -82,7 +83,8 @@
             @endif
 
 
-            {{-- Saved addresses --}}
+            @unless ($user->role?->name === 'factory_account')
+            {{-- Saved personal addresses --}}
             <section class="surface-card mb-6 p-5 sm:p-6" x-data="{ addressFormOpen: {{ old('_address_form') || request()->filled('edit_address') ? 'true' : 'false' }} }">
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -196,10 +198,11 @@
                 </div>
 
             </section>
+            @endunless
 
             {{-- Factory Information: visible only to Factory Accounts --}}
             @if ($user->role?->name === 'factory_account' && $factory)
-                <section class="surface-card mb-6 p-5 sm:p-6">
+                <section id="factory-address" class="surface-card mb-6 p-5 sm:p-6">
                     <div class="mb-5">
                         <h2 class="text-base font-semibold text-slate-900">
                             Factory Information
@@ -220,7 +223,6 @@
                         action="{{ route('role.profile.factory.update', [
                             'roleSlug' => $roleSlugs[$activeRole->id],
                         ]) }}">
-                        @csrf
                         @method('PATCH')
 
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -269,6 +271,16 @@
                                     class="input-control"
                                     placeholder="Describe accepted sugarcane varieties, quality requirements, or other procurement conditions...">{{ old('supply_requirements', $factory->supply_requirements) }}</textarea>
                                 <x-input-error :messages="$errors->get('supply_requirements')" class="mt-2" />
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <h3 class="mb-3 text-sm font-semibold text-slate-900">Factory address</h3>
+                                @include('addresses._form', [
+                                    'address' => $factoryAddress,
+                                    'countries' => $countries,
+                                    'locationOptions' => $factoryLocationOptions,
+                                    'addressRequired' => false,
+                                ])
                             </div>
                         </div>
                         <div class="mt-6 flex justify-end">

@@ -23,6 +23,10 @@ use App\Http\Controllers\Web\FactoryController;
 
 // Factory Join Requests
 use App\Http\Controllers\Web\FactoryJoinRequestController;
+use App\Http\Controllers\Web\FactoryMembershipController;
+use App\Http\Controllers\Web\ProcurementController;
+use App\Http\Controllers\Web\FactoryCanePriceController;
+use App\Http\Controllers\Web\FactoryProcurementAreaController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -147,27 +151,71 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::put('/{id}', [FactoryController::class, 'update'])->name('update');
             });
 
-        // Factory Staff Join Request Monitoring
 
+        // Factory Staff Applications and Membership
         Route::prefix('factory-join-requests')
             ->name('factory-join-requests.')
-            ->middleware('can:manage factory directory')
             ->group(function () {
+                // Monitor applications.
                 Route::get('/', [FactoryJoinRequestController::class, 'index'])
                     ->name('index');
 
                 Route::get('/{id}', [FactoryJoinRequestController::class, 'show'])
                     ->name('show');
+
+                // Staff submit an application.
+                Route::post('/', [FactoryJoinRequestController::class, 'applyApplication'])
+                    ->name('store');
+
+                Route::delete('/{id}/cancel', [FactoryJoinRequestController::class, 'cancelApplication'])
+                    ->name('cancel');
             });
 
-        // Factory Staff Applications
-        Route::prefix('factory-join-requests')
-            ->name('factory-join-requests.')
-            ->group(function () {
-                // Staff submit an application.
-                Route::post('/', [FactoryJoinRequestController::class, 'store'])
-                    ->name('store');
-            });
+        Route::get('/factory-memberships', [FactoryMembershipController::class, 'index'])
+            ->name('factory-memberships.index');
+
+        // Procurement Management
+        Route::get('/procurement', [ProcurementController::class, 'index'])
+            ->name('procurement.index');
+        Route::get('/procurement/create', [ProcurementController::class, 'createPage'])
+            ->name('procurement.create');
+        Route::post('/procurement', [ProcurementController::class, 'store'])
+            ->name('procurement.store');
+        Route::get('/procurement/{id}/edit', [ProcurementController::class, 'editPage'])
+            ->name('procurement.edit');
+        Route::put('/procurement/{id}', [ProcurementController::class, 'update'])
+            ->name('procurement.update');
+        Route::delete('/procurement/{id}', [ProcurementController::class, 'destroy'])
+            ->name('procurement.destroy');
+        Route::get('/procurement-cane-prices', function () {
+            return redirect()->route('role.procurement.index', [
+                'roleSlug' => request()->route('roleSlug'),
+                'tab' => 'prices',
+            ]);
+        })->name('procurement-cane-prices.index');
+
+        Route::get('/procurement-areas', [FactoryProcurementAreaController::class, 'index'])
+            ->name('procurement-areas.index');
+        Route::get('/procurement-areas/create', [FactoryProcurementAreaController::class, 'createPage'])
+            ->name('procurement-areas.create');
+        Route::post('/procurement-areas', [FactoryProcurementAreaController::class, 'store'])
+            ->name('procurement-areas.store');
+        Route::get('/procurement-areas/{id}/edit', [FactoryProcurementAreaController::class, 'editPage'])
+            ->name('procurement-areas.edit');
+        Route::put('/procurement-areas/{id}', [FactoryProcurementAreaController::class, 'update'])
+            ->name('procurement-areas.update');
+        Route::delete('/procurement-areas/{id}', [FactoryProcurementAreaController::class, 'destroy'])
+            ->name('procurement-areas.destroy');
+        Route::get('/procurement-cane-prices/create', [FactoryCanePriceController::class, 'createPage'])
+            ->name('procurement-cane-prices.create');
+        Route::post('/procurement-cane-prices', [FactoryCanePriceController::class, 'store'])
+            ->name('procurement-cane-prices.store');
+        Route::get('/procurement-cane-prices/{id}/edit', [FactoryCanePriceController::class, 'editPage'])
+            ->name('procurement-cane-prices.edit');
+        Route::put('/procurement-cane-prices/{id}', [FactoryCanePriceController::class, 'update'])
+            ->name('procurement-cane-prices.update');
+        Route::delete('/procurement-cane-prices/{id}', [FactoryCanePriceController::class, 'destroy'])
+            ->name('procurement-cane-prices.destroy');
 
         // Factory Account: Review Staff Applications
         Route::post(
@@ -175,26 +223,6 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             [FactoryJoinRequestController::class, 'reviewApplication']
         )->name('factory-join-requests.review');
     });
-
-// Factory Membership
-
-Route::prefix('factories/{factory}/join-requests')
-    ->name('factory-join-requests.')
-    ->group(function () {
-
-        // Staff submit an application.
-        Route::post('/', [FactoryJoinRequestController::class, 'storeApplication'])
-            ->name('store');
-
-        // Factory Account views applications for its own factory.
-        Route::get('/', [FactoryJoinRequestController::class, 'factoryIndex'])
-            ->name('factory-index');
-
-        // Factory Account approves or rejects an application.
-        Route::post('/{id}/review', [FactoryJoinRequestController::class, 'reviewApplication'])
-            ->name('review');
-    });
-
 
 // Dynamic Master Data CRUD.
 // Permission is assigned to roles through the existing RBAC system.

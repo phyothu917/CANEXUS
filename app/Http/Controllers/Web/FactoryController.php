@@ -7,12 +7,8 @@ use App\Services\FactoryService;
 
 class FactoryController extends Controller
 {
-    protected $factoryService;
-
     public function __construct(FactoryService $factoryService)
     {
-        $this->factoryService = $factoryService;
-
-        parent::__construct($this->factoryService);
+        parent::__construct($factoryService);
     }
 }

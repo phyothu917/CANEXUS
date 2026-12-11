@@ -155,14 +155,22 @@
             {{-- Recent Staff Join Requests --}}
             <section class="surface-card mt-6" aria-labelledby="recent-memberships-heading">
 
-                <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
-                    <h3 id="recent-memberships-heading" class="text-sm font-semibold text-slate-900">
-                        Recent Staff Join Requests
-                    </h3>
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                    <div>
+                        <h3 id="recent-memberships-heading" class="text-sm font-semibold text-slate-900">
+                            Recent Staff Join Requests
+                        </h3>
 
-                    <p class="mt-1 text-xs text-slate-500">
-                        The latest staff applications for your factory
-                    </p>
+                        <p class="mt-1 text-xs text-slate-500">
+                            The latest staff applications for your factory
+                        </p>
+                    </div>
+
+                    <a href="{{ route('role.factory-join-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
+                        class="inline-flex items-center gap-2 rounded-lg border border-[#E5DCCB] px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-[#FCFAF5]">
+                        View All Applications
+                        <x-icon name="arrow-right" class="h-4 w-4" />
+                    </a>
                 </div>
 
                 @if ($factory->joinRequests->isNotEmpty())
@@ -243,4 +251,3 @@
 
     </section>
 @endsection
-

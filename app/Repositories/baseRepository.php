@@ -155,6 +155,9 @@ class BaseRepository implements BaseInterface
     }
     public function query(): Builder
     {
-        return $this->model->newQuery();
+        $query = $this->model->newQuery();
+        $this->applyDefaultSelects($query);
+
+        return $query;
     }
 }

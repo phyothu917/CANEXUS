@@ -45,9 +45,15 @@ trait HasMedia
         $originalName = $file->getClientOriginalName();
         $mimeType = $file->getMimeType() ?? 'application/octet-stream';
         $size = $file->getSize() ?? 0;
-        $path = $file->store('uploads', 'private');
+        $path = null;
 
         try {
+            $path = $file->store('uploads', 'private');
+
+            if (! $path) {
+                throw new \RuntimeException('Unable to store uploaded media.');
+            }
+
             $attributes = [
                 'url' => $path,
                 'original_filename' => $originalName,
@@ -62,7 +68,9 @@ trait HasMedia
                 $model->media()->create($attributes);
             }
         } catch (Throwable $exception) {
-            Storage::disk('private')->delete($path);
+            if ($path) {
+                Storage::disk('private')->delete($path);
+            }
             throw $exception;
         }
 

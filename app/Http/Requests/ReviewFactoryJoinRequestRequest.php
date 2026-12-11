@@ -28,7 +28,6 @@ class ReviewFactoryJoinRequestRequest extends FormRequest
                 'string',
                 Rule::in(['approved', 'rejected']),
             ],
-
             'rejection_reason' => [
                 'required_if:status,rejected',
                 'nullable',

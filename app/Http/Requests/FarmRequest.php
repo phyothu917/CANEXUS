@@ -11,6 +11,13 @@ class FarmRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'user_id' => $this->user()->id,
+        ]);
+    }
+
     public function rules(): array
     {
         return [

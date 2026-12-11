@@ -11,6 +11,7 @@ use App\Contracts\messageInterface;
 use App\Contracts\OrganizationInterface;
 use App\Contracts\permissionInterface;
 use App\Contracts\UserInterface;
+use App\Contracts\ProcurementInterface;
 use App\Repositories\ClientProfileRepository;
 use App\Repositories\CommonTableRepository;
 use App\Repositories\MasterDataCategoryRepository;
@@ -20,6 +21,11 @@ use App\Repositories\messageRepository;
 use App\Repositories\OrganizationRepository;
 use App\Repositories\permissionRepository;
 use App\Repositories\UserRepository;
+use App\Repositories\ProcurementRepository;
+use App\Contracts\FactoryCanePriceInterface;
+use App\Repositories\FactoryCanePriceRepository;
+use App\Contracts\FactoryProcurementAreaInterface;
+use App\Repositories\FactoryProcurementAreaRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 
@@ -72,6 +78,20 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             FactoryMembershipInterface::class,
             FactoryMembershipRepository::class
+        );
+
+        /* Procurement */
+        $this->app->bind(
+            ProcurementInterface::class,
+            ProcurementRepository::class
+        );
+        $this->app->bind(
+            FactoryCanePriceInterface::class,
+            FactoryCanePriceRepository::class
+        );
+        $this->app->bind(
+            FactoryProcurementAreaInterface::class,
+            FactoryProcurementAreaRepository::class
         );
     }
 

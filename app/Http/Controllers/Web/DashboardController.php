@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Web;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Factory;
+use App\Models\FactoryJoinRequest;
+use App\Models\FactoryMembership;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -66,6 +69,47 @@ class DashboardController
             ]);
         }
 
+        if (in_array($user->role?->name, [
+            'factory_manager',
+            'warehouse',
+            'transport_leader',
+            'driver',
+        ], true)) {
+            $membership = $user->factoryMemberships()
+                ->with('factory')
+                ->latest()
+                ->first();
+
+            $joinRequest = $user->factoryJoinRequests()
+                ->with('factory')
+                ->latest()
+                ->first();
+
+            $hasActiveMembership = $membership
+                && $membership->status === FactoryMembership::STATUS_ACTIVE;
+
+            if (! $hasActiveMembership) {
+                $factory = $membership?->factory ?? $joinRequest?->factory;
+
+                if ($factory) {
+                    $factory->loadCount([
+                        'activeMembers',
+                    ]);
+                }
+
+                return view('factory.manager-dashboard', [
+                    'factory' => $factory,
+                    'membership' => $membership,
+                    'joinRequest' => $joinRequest,
+                    'availableFactories' => Factory::query()
+                        ->where('is_active', true)
+                        ->orderBy('name')
+                        ->get(),
+                    'activeRole' => $activeRole,
+                ]);
+            }
+        }
+
         /*
         |--------------------------------------------------------------------------
         | Factory Manager Dashboard
@@ -78,7 +122,12 @@ class DashboardController
                 ->latest()
                 ->first();
 
-            $factory = $membership?->factory;
+            $joinRequest = $user->factoryJoinRequests()
+                ->with('factory')
+                ->latest()
+                ->first();
+
+            $factory = $membership?->factory ?? $joinRequest?->factory;
 
             if ($factory) {
                 $factory->loadCount([
@@ -89,6 +138,11 @@ class DashboardController
             return view('factory.manager-dashboard', [
                 'factory' => $factory,
                 'membership' => $membership,
+                'joinRequest' => $joinRequest,
+                'availableFactories' => Factory::query()
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->get(),
                 'activeRole' => $activeRole,
             ]);
         }

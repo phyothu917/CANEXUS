@@ -7,25 +7,23 @@ use App\Models\User;
 
 class FactoryJoinRequestPolicy
 {
-    /**
-     * System Admin can monitor all applications.
-     */
     public function viewAny(User $user): bool
     {
-        return $user->can('manage factory directory');
+        return $user->can('manage factory directory')
+            || $user->role?->name === 'factory_account';
     }
 
-    /**
-     * System Admin can view application details.
-     */
-    public function view(User $user, FactoryJoinRequest $factoryJoinRequest): bool
-    {
-        return $user->can('manage factory directory');
+    public function view(
+        User $user,
+        FactoryJoinRequest $factoryJoinRequest
+    ): bool {
+        return $user->can('manage factory directory')
+            || (
+                $user->role?->name === 'factory_account'
+                && $factoryJoinRequest->factory?->user_id === $user->id
+            );
     }
 
-    /**
-     * Eligible factory staff can submit applications.
-     */
     public function create(User $user): bool
     {
         return in_array(

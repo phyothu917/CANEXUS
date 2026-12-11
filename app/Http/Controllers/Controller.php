@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helper\CustomMessages;
 use App\Helper\CustomVariables;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use App\Traits\{
@@ -72,6 +71,7 @@ abstract class Controller
     public function index()
     {
         $modelClass = $this->service->getModelInstance()::class;
+
         $this->authorize('viewAny', $modelClass);
 
         $role = current_role() ?? 'guest';

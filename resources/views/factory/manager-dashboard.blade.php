@@ -36,7 +36,94 @@
             @endif
         </div>
 
-        @if (!$factory)
+        @if (!$joinRequest)
+            <div class="surface-card px-6 py-12 text-center">
+                <h3 class="mt-3 text-base font-semibold text-slate-900">Choose a factory</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm text-slate-500">
+                    Apply to an active factory to start your staff application.
+                </p>
+
+                @if ($availableFactories->isNotEmpty())
+                    <form
+                        action="{{ route('role.factory-join-requests.store', [
+                            'roleSlug' => $roleSlugs[$activeRole->id],
+                        ]) }}"
+                        method="POST"
+                        class="mx-auto mt-5 flex max-w-md flex-col gap-3 sm:flex-row">
+                        @csrf
+                        <select name="factory_id" class="input-control flex-1" required>
+                            <option value="">Select a factory</option>
+                            @foreach ($availableFactories as $availableFactory)
+                                <option value="{{ $availableFactory->id }}">{{ $availableFactory->name }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="btn-primary whitespace-nowrap">
+                            Apply to factory
+                        </button>
+                    </form>
+                @endif
+            </div>
+        @elseif ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_PENDING)
+            <div class="surface-card px-6 py-12 text-center">
+                <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+                    <x-icon name="user-round-clock" class="h-5 w-5" />
+                </span>
+                <h3 class="mt-3 text-base font-semibold text-slate-900">Factory application pending</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm text-slate-500">
+                    Your application to {{ $factory?->name ?? 'the factory' }} is waiting for approval.
+                </p>
+
+                <form
+                    action="{{ route('role.factory-join-requests.cancel', [
+                        'roleSlug' => $roleSlugs[$activeRole->id],
+                        'id' => $joinRequest->id,
+                    ]) }}"
+                    method="POST"
+                    class="mt-5">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                        class="inline-flex items-center justify-center rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                        onclick="return confirm('Cancel this factory application?')">
+                        Cancel application
+                    </button>
+                </form>
+            </div>
+        @elseif ($joinRequest && $joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_REJECTED)
+            <div class="surface-card px-6 py-12 text-center">
+                <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-700">
+                    <x-icon name="circle-x" class="h-5 w-5" />
+                </span>
+                <h3 class="mt-3 text-base font-semibold text-slate-900">Factory application rejected</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm text-slate-500">
+                    {{ $joinRequest->rejection_reason ?: 'This factory rejected your application.' }}
+                </p>
+
+                @if ($availableFactories->isNotEmpty())
+                    <form
+                        action="{{ route('role.factory-join-requests.store', [
+                            'roleSlug' => $roleSlugs[$activeRole->id],
+                        ]) }}"
+                        method="POST"
+                        class="mx-auto mt-5 flex max-w-md flex-col gap-3 sm:flex-row">
+                        @csrf
+                        <select name="factory_id" class="input-control flex-1" required>
+                            <option value="">Select another factory</option>
+                            @foreach ($availableFactories as $availableFactory)
+                                @if ($availableFactory->id !== $joinRequest->factory_id)
+                                    <option value="{{ $availableFactory->id }}">{{ $availableFactory->name }}</option>
+                                @endif
+                            @endforeach
+                        </select>
+                        <button type="submit" class="btn-primary whitespace-nowrap">
+                            Apply to factory
+                        </button>
+                    </form>
+                @else
+                    <p class="mt-4 text-sm text-slate-500">No other active factories are available.</p>
+                @endif
+            </div>
+        @elseif (!$factory)
             <div class="surface-card px-6 py-14 text-center">
                 <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
                     <x-icon name="building-2" class="h-6 w-6" />

@@ -1,12 +1,42 @@
 @extends('layouts.public')
 
-@section('title', $factory['name'])
+@php
+    $season = $factory->procurementSeasons->sortByDesc('starting_date')->first();
+    $canePrice = $season
+        ? $season->canePrices->sortByDesc('effective_from')->first()
+        : null;
+    $procurementArea = $factory->procurementAreas->firstWhere('is_active', true);
+    $regionName = $procurementArea?->region?->name ?? 'Myanmar';
+    $township = $factory->address?->street?->ward?->township
+        ?? $factory->address?->ward?->township
+        ?? $factory->address?->township;
+    $locationName = $township?->name
+        ? $township->name . ' Township, ' . $regionName
+        : $regionName;
+    $shortLocation = $township?->name
+        ? $township->name . ', ' . $regionName
+        : $regionName;
+    $totalCapacity = (int) ($season?->total_capacity_tons ?? 0);
+    $acceptedCapacity = $season
+        ? (int) $season->supplyRequests->whereNotNull('accepted_quantity')->sum('accepted_quantity')
+        : 0;
+    $procurementOpen = $season
+        && $season->starting_date?->lessThanOrEqualTo(now())
+        && $season->ending_date?->greaterThanOrEqualTo(now());
+    $status = $procurementOpen ? 'Procurement Open' : 'Coming Soon';
+    $seasonName = $season
+        ? $season->starting_date->format('M Y') . ' - ' . $season->ending_date->format('M Y')
+        : 'Not announced';
+    $requirements = collect(preg_split('/\r\n|\r|\n/', $factory->supply_requirements ?? ''))
+        ->map(fn($item) => trim($item))
+        ->filter()
+        ->values();
+@endphp
+
+@section('title', $factory->name)
 
 @section('content')
     @php
-        $procurementOpen = $factory['status'] === 'Procurement Open';
-        $totalCapacity = (int) ($factory['capacity'] ?? 100000);
-        $acceptedCapacity = (int) ($factory['accepted_capacity'] ?? 75000);
         $remainingCapacity = max(0, $totalCapacity - $acceptedCapacity);
         $allocatedPercent = $totalCapacity > 0 ? round(($acceptedCapacity / $totalCapacity) * 100) : 0;
     @endphp
@@ -19,26 +49,26 @@
                 <span class="mx-1.5 text-[#B9B3A6]">/</span>
                 <a href="{{ route('factories.index') }}" class="transition hover:text-[#A47C2D]">Factories</a>
                 <span class="mx-1.5 text-[#B9B3A6]">/</span>
-                <span class="font-semibold text-[#344054]" aria-current="page">{{ $factory['name'] }}</span>
+                <span class="font-semibold text-[#344054]" aria-current="page">{{ $factory->name }}</span>
             </nav>
 
             {{-- Hero Section: Image Left + Details Right (no white card wrapper on right) --}}
             <div class="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
                 <div
                     class="group relative min-h-[260px] overflow-hidden rounded-lg border border-[#E8E0D1] bg-[#E5E0D6] shadow-sm sm:min-h-[310px]">
-                    <img src="{{ asset('images/canexus-hero.jpg') }}" alt="{{ $factory['name'] }} operations"
+                    <img src="{{ asset('images/canexus-hero.jpg') }}" alt="{{ $factory->name }} operations"
                         class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]">
                 </div>
 
                 <div class="flex flex-col justify-center">
                     <h1 class="text-3xl font-bold tracking-tight text-[#263040] sm:text-4xl">
-                        {{ $factory['name'] }}
+                        {{ $factory->name }}
                     </h1>
 
                     <div class="mt-3 flex flex-wrap items-center gap-3">
                         <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#7B7D78]">
                             <span class="h-2 w-2 rounded-full bg-[#C49A45]"></span>
-                            {{ $factory['short_location'] ?? 'Tagaung, Myanmar' }}
+                            {{ $shortLocation }}
                         </span>
                         <span @class([
                             'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
@@ -50,24 +80,24 @@
                                 'bg-[#177A4A]' => $procurementOpen,
                                 'bg-amber-600' => !$procurementOpen,
                             ])></span>
-                            {{ $procurementOpen ? 'Open for Procurement' : $factory['status'] }}
+                            {{ $procurementOpen ? 'Open for Procurement' : $status }}
                         </span>
                     </div>
 
                     <p class="mt-4 max-w-xl text-sm leading-6 text-[#68717D]">
-                        {{ $factory['description'] }}
+                        {{ $factory->description ?: 'Registered sugarcane procurement factory.' }}
                     </p>
 
                     <div class="mt-6 flex flex-wrap items-center gap-8 border-t border-[#E5DEC9] pt-5">
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $factory['contact_phone']) }}"
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $factory->contact_phone ?: '') }}"
                             class="inline-flex items-center gap-2 text-xs font-bold text-[#344054] transition hover:text-[#A47C2D]">
                             <x-icon name="phone" class="h-3.5 w-3.5 shrink-0 text-[#B84A39]" />
-                            {{ $factory['contact_phone'] }}
+                            {{ $factory->contact_phone ?: 'Not announced' }}
                         </a>
-                        <a href="mailto:{{ $factory['contact_email'] }}"
+                        <a href="mailto:{{ $factory->contact_email }}"
                             class="inline-flex min-w-0 items-center gap-2 text-xs font-bold text-[#344054] transition hover:text-[#A47C2D]">
                             <x-icon name="mail" class="h-3.5 w-3.5 shrink-0 text-[#68717D]" />
-                            <span class="truncate">{{ $factory['contact_email'] }}</span>
+                            <span class="truncate">{{ $factory->contact_email ?: 'Not announced' }}</span>
                         </a>
                     </div>
                 </div>
@@ -79,7 +109,7 @@
                     <p class="text-[11px] font-medium text-[#81847F]">Cane Purchasing Price</p>
                     @if ($procurementOpen)
                         <p class="mt-1.5 text-lg font-bold tracking-tight text-[#263040]">
-                            {{ number_format($factory['price']) }} MMK / ton
+                            {{ number_format((int) ($canePrice?->price_per_ton ?? 0)) }} MMK / ton
                         </p>
                         <p class="mt-0.5 text-[10px] text-[#9A958A]">(Illustrative)</p>
                     @else
@@ -99,14 +129,14 @@
                 <article class="rounded-lg border border-[#E8E0D1] bg-white px-5 py-4 shadow-sm">
                     <p class="text-[11px] font-medium text-[#81847F]">Procurement Season</p>
                     <p class="mt-1.5 text-lg font-bold tracking-tight text-[#263040]">
-                        {{ $factory['season'] ?? 'Nov 2026 – Mar 2027' }}
+                        {{ $seasonName }}
                     </p>
                 </article>
 
                 <article class="rounded-lg border border-[#E8E0D1] bg-white px-5 py-4 shadow-sm">
                     <p class="text-[11px] font-medium text-[#81847F]">Procurement Area</p>
                     <p class="mt-1.5 text-lg font-bold tracking-tight text-[#263040]">
-                        {{ $factory['region'] }}
+                        {{ $regionName }}
                     </p>
                 </article>
             </div>
@@ -146,7 +176,11 @@
                         Supply Requirements
                     </h2>
                     <ul class="mt-4 space-y-2.5">
-                        @foreach ($factory['requirements'] as $requirement)
+                        @foreach ($requirements->isNotEmpty() ? $requirements : collect([
+                            'Supply requests are subject to the announced procurement season.',
+                            'Delivery must follow factory procurement rules.',
+                            'Supply requests are subject to remaining factory capacity.',
+                        ]) as $requirement)
                             <li class="flex items-start gap-2.5 text-xs leading-5 text-[#596273]">
                                 <x-icon name="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B18B3E]" />
                                 <span>{{ $requirement }}</span>
@@ -224,21 +258,21 @@
                                 class="relative -mt-4 flex h-4 w-4 rounded-full bg-[#C49A45] ring-4 ring-white shadow"></span>
                             <span
                                 class="absolute bottom-3 rounded bg-[#344054] px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm">
-                                {{ $factory['name'] }}
+                                {{ $factory->name }}
                             </span>
                         </div>
 
                         <div class="flex flex-col justify-center gap-3 text-xs text-[#596273]">
                             <p class="flex items-start gap-2 font-medium leading-5 text-[#344054]">
                                 <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#344054]"></span>
-                                <span>{{ $factory['location'] }}</span>
+                                <span>{{ $locationName }}</span>
                             </p>
-                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $factory['contact_phone']) }}"
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $factory->contact_phone ?: '') }}"
                                 class="flex items-center gap-2 font-bold text-[#344054] transition hover:text-[#A47C2D]">
                                 <x-icon name="phone" class="h-3.5 w-3.5 shrink-0 text-[#B84A39]" />
-                                {{ $factory['contact_phone'] }}
+                                {{ $factory->contact_phone ?: 'Not announced' }}
                             </a>
-                            <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($factory['location']) }}"
+                            <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($locationName) }}"
                                 target="_blank" rel="noopener noreferrer"
                                 class="inline-flex items-center gap-1 font-semibold text-[#C49A45] underline decoration-[#C49A45]/60 underline-offset-4 transition hover:text-[#8B6B2B]">
                                 View on Google Maps
@@ -270,9 +304,9 @@
                         Submit a supply request to this factory and track its progress through Canexus.
                     </p>
                     <div>
-                        @if (!empty($factory['database_id']))
+                        @if ($factory->exists)
                             @auth
-                                <a href="{{ route('supply-requests.create', ['factory' => $factory['database_id']]) }}"
+                                <a href="{{ route('supply-requests.create', ['factory' => $factory->id]) }}"
                                     class="mt-5 inline-flex items-center gap-2 rounded bg-[#D4AF53] px-4 py-2 text-xs font-bold text-[#263040] transition hover:bg-[#E2C16B]">
                                     <span>&#9658;</span>
                                     Submit Supply Request

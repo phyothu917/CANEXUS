@@ -1,5 +1,13 @@
 @php
     $farm = $data ?? null;
+    $address = $address ?? $farm?->addresses()->first() ?? new \App\Models\Address();
+    $countries = $countries ?? \App\Models\Country::query()->orderBy('name')->get();
+    $locationOptions = $locationOptions ?? [
+        'region_id' => collect(),
+        'township_id' => collect(),
+        'ward_id' => collect(),
+        'street_id' => collect(),
+    ];
 @endphp
 
 <div class="grid gap-5 sm:grid-cols-2">

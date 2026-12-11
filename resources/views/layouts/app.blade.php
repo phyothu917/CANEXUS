@@ -45,7 +45,11 @@
                     <div class="min-w-0 flex-1">
                         <nav aria-label="Breadcrumb" class="hidden text-xs font-medium text-slate-500 sm:block">
                             @if ($activeRole ?? false)
-                                <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" class="hover:text-slate-800">{{ \Illuminate\Support\Str::headline($activeRole->name) }}</a>
+                                @if ($activeRole->name === 'factory_account')
+                                    <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" class="hover:text-slate-800">Factory workspace</a>
+                                @else
+                                    <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}" class="hover:text-slate-800">{{ \Illuminate\Support\Str::headline($activeRole->name) }}</a>
+                                @endif
                             @elseif (auth()->user()->can('access-admin-dashboard'))
                                 <a href="{{ route('dashboard') }}" class="hover:text-slate-800">Admin workspace</a>
                             @else

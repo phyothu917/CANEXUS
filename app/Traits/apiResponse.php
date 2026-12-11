@@ -16,7 +16,7 @@ trait ApiResponse
      */
     protected function formatModelData($items)
     {
-        if ($items instanceof Collection) {
+        if ($items instanceof Collection) { // Collection => Object
             return $items->map(fn($item) => $this->formatModelData($item))->all();
         } elseif ($items instanceof Model) {
             return $items->toArray();
@@ -56,6 +56,7 @@ trait ApiResponse
     {
         return request()->is('api/*');
     }
+
     protected function generateResponse(array $data = [], ?string $message = null)
     {
         if ($this->isApiRequest()) {
