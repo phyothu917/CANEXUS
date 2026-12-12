@@ -77,6 +77,13 @@ class MasterDataItemSeeder extends Seeder
                 ['key' => 'yes', 'value' => 'Yes', 'label' => 'Yes'],
                 ['key' => 'no', 'value' => 'No', 'label' => 'No'],
             ],
+
+            'supply-request-status' => [
+                ['key' => 'pending', 'value' => 'Pending', 'label' => 'Pending'],
+                ['key' => 'accepted', 'value' => 'Accepted', 'label' => 'Approved'],
+                ['key' => 'rejected', 'value' => 'Rejected', 'label' => 'Rejected'],
+                ['key' => 'cancelled', 'value' => 'Cancelled', 'label' => 'Cancelled'],
+            ],
         ];
 
         foreach ($items as $categoryKey => $categoryItems) {

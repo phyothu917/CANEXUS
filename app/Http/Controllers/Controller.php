@@ -7,6 +7,7 @@ use App\Helper\CustomMessages;
 use App\Helper\CustomVariables;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Support\Facades\Auth;
 use App\Traits\{
     apiResponse,
     serviceHelper,
@@ -80,7 +81,10 @@ abstract class Controller
 
         $filters = request()->only(['search', 'sort', 'direction']);
 
-        $cacheKey = $role . '_page_' . $page . '_' . md5(json_encode($filters));
+        $cacheKey = $role
+            . '_user_' . (string) Auth::id()
+            . '_page_' . $page
+            . '_' . md5(json_encode($filters));
 
         $items = $this->rememberCache(
             $modelClass,

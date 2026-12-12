@@ -5,6 +5,10 @@
     $canePrice = $season
         ? $season->canePrices->sortByDesc('effective_from')->first()
         : null;
+    $canePrice = $canePrice && $canePrice->effective_from?->toDateString() <= now()->toDateString()
+        && (! $canePrice->effective_until || $canePrice->effective_until->toDateString() >= now()->toDateString())
+        ? $canePrice
+        : null;
     $procurementArea = $factory->procurementAreas->firstWhere('is_active', true);
     $regionName = $procurementArea?->region?->name ?? 'Myanmar';
     $township = $factory->address?->street?->ward?->township
@@ -31,6 +35,7 @@
         ->map(fn($item) => trim($item))
         ->filter()
         ->values();
+    $profileMedia = $factory->user?->profileImage();
 @endphp
 
 @section('title', $factory->name)
@@ -56,7 +61,10 @@
             <div class="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
                 <div
                     class="group relative min-h-[260px] overflow-hidden rounded-lg border border-[#E8E0D1] bg-[#E5E0D6] shadow-sm sm:min-h-[310px]">
-                    <img src="{{ asset('images/canexus-hero.jpg') }}" alt="{{ $factory->name }} operations"
+                    <img src="{{ $profileMedia
+                        ? route('factories.profile-image', ['factory' => $factory])
+                        : asset('images/canexus-hero.jpg') }}"
+                        alt="{{ $factory->name }} operations"
                         class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]">
                 </div>
 
@@ -107,7 +115,7 @@
             <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-lg border border-[#E8E0D1] bg-white px-5 py-4 shadow-sm">
                     <p class="text-[11px] font-medium text-[#81847F]">Cane Purchasing Price</p>
-                    @if ($procurementOpen)
+                    @if ($canePrice)
                         <p class="mt-1.5 text-lg font-bold tracking-tight text-[#263040]">
                             {{ number_format((int) ($canePrice?->price_per_ton ?? 0)) }} MMK / ton
                         </p>

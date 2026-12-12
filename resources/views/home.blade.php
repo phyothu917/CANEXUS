@@ -158,11 +158,16 @@
 
 
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach (\App\Models\Factory::query()->where('is_active', true)->latest()->limit(3)->get() as $factory)
+                @foreach (\App\Models\Factory::query()->where('is_active', true)->with('user.media')->latest()->limit(3)->get() as $factory)
                     @php
                         $season = $factory->procurementSeasons()->latest('starting_date')->first();
                         $canePrice = $season
                             ? $season->canePrices()->latest('effective_from')->first()
+                            : null;
+                        $canePrice = $canePrice
+                            && $canePrice->effective_from?->toDateString() <= now()->toDateString()
+                            && (! $canePrice->effective_until || $canePrice->effective_until->toDateString() >= now()->toDateString())
+                            ? $canePrice
                             : null;
                         $procurementArea = $factory->procurementAreas()->where('is_active', true)->with('region')->first();
                         $procurementOpen = $season
@@ -171,6 +176,7 @@
                         $status = $procurementOpen ? 'Procurement Open' : 'Coming Soon';
                         $regionName = $procurementArea?->region?->name ?? 'Myanmar';
                         $factorySlug = \Illuminate\Support\Str::slug($factory->name);
+                        $profileMedia = $factory->user?->profileImage();
                     @endphp
 
                     <article
@@ -178,8 +184,10 @@
                         <a href="{{ route('factories.show', $factorySlug) }}"
                             class="relative block h-52 overflow-hidden bg-[#E5E0D6] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#C49A45]"
                             aria-label="View {{ $factory->name }} details">
-                            <img src="{{ asset('images/canexus-hero.jpg') }}"
-                                alt="Sugarcane fields and factory operations"
+                            <img src="{{ $profileMedia
+                                ? route('factories.profile-image', ['factory' => $factory])
+                                : asset('images/canexus-hero.jpg') }}"
+                                alt="{{ $factory->name }}"
                                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#1E293B]/65 via-transparent to-[#1E293B]/10"></div>
                             <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#344054]">
@@ -214,7 +222,7 @@
                                 <div>
                                     <p class="text-[11px] font-medium text-[#9A958A]">Cane price</p>
                                     <p class="mt-1 text-sm font-bold text-[#344054]">
-                                        @if ($procurementOpen)
+                                        @if ($canePrice)
                                             {{ number_format((int) ($canePrice?->price_per_ton ?? 0)) }}
                                             <span class="text-[10px] font-medium text-[#81847F]">MMK / ton</span>
                                         @else

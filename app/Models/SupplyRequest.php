@@ -12,17 +12,13 @@ class SupplyRequest extends BaseModel
 {
     use HasFactory;
 
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_ACCEPTED = 'accepted';
-    public const STATUS_REJECTED = 'rejected';
-    public const STATUS_CANCELLED = 'cancelled';
-
     protected $fillable = [
         'request_number',
         'farmer_id',
         'factory_id',
         'procurement_season_id',
         'farm_id',
+        'farm_name_snapshot',
         'farm_location',
         'township_id',
         'requested_quantity',
@@ -44,7 +40,7 @@ class SupplyRequest extends BaseModel
         'estimated_net_amount',
 
         // Review
-        'status',
+        'status_id',
         'rejection_reason',
         'reviewed_by',
         'reviewed_at',
@@ -114,6 +110,11 @@ class SupplyRequest extends BaseModel
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function statusItem(): BelongsTo
+    {
+        return $this->belongsTo(MasterDataItem::class, 'status_id');
     }
 
     public function cancelledBy(): BelongsTo

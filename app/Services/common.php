@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Contracts\BaseInterface;
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\{BelongsTo, BelongsToMany, MorphToMany};
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, BelongsToMany, HasOne, MorphToMany};
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -58,12 +58,10 @@ abstract class Common
         $relations = $this->extractRelations($data);
 
         $model = DB::transaction(function () use ($data, $media, $relations, $journal) {
-
             $model = $this->repository->create($data);
 
             $this->handleMedia($model, $media);
             $this->syncRelations($model, $relations);
-
 
             return $model;
         });
@@ -132,6 +130,11 @@ abstract class Common
             if (!method_exists($model, $relation)) continue;
 
             $relationInstance = $model->$relation();
+
+            if ($relationInstance instanceof HasOne) {
+                $relationInstance->create((array) $value);
+                continue;
+            }
 
             if (
                 $relationInstance instanceof BelongsToMany ||

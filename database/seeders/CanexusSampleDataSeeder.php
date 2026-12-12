@@ -84,6 +84,7 @@ class CanexusSampleDataSeeder extends Seeder
             'status' => ['active'],
             'payment-method' => ['bank-transfer', 'mobile-wallet'],
             'payment-status' => ['paid'],
+            'supply-request-status' => ['pending', 'accepted', 'rejected', 'cancelled'],
             'trip-status' => ['pending', 'assigned', 'in_transit', 'delivered'],
             'stock-transaction-type' => ['incoming_delivery'],
         ];
@@ -528,7 +529,7 @@ class CanexusSampleDataSeeder extends Seeder
                 'estimated_other_deductions' => 0,
                 'estimated_gross_amount' => $quantity * 100000,
                 'estimated_net_amount' => $quantity * 92000,
-                'status' => $status,
+                'status_id' => $this->masterData['supply-request-status'][$status],
                 'rejection_reason' => $isRejected ? 'Sample rejection for demonstration.' : null,
                 'reviewed_by' => ($isAccepted || $isRejected)
                     ? $this->users["manager_{$factoryKey}"]

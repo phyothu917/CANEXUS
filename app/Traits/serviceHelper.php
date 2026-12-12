@@ -48,7 +48,9 @@ trait serviceHelper
 
     protected function resolveRequestClass(): string
     {
-        $serviceName = $this->bladeFolder;
+        $serviceName = str_contains($this->bladeFolder, '.') && $this->service
+            ? class_basename($this->service)
+            : $this->bladeFolder;
 
         $resourceName = str_ends_with($serviceName, 'Service')
             ? substr($serviceName, 0, -7)

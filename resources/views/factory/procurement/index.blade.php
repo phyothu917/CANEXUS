@@ -39,14 +39,24 @@
         foreach ($seasons as $season) {
             $acceptedCaneTons[$season->id] = (float) \App\Models\SupplyRequest::query()
                 ->where('procurement_season_id', $season->id)
-                ->where('status', \App\Models\SupplyRequest::STATUS_ACCEPTED)
+                ->whereHas('statusItem', fn ($query) =>
+                    $query->where('key', 'accepted')
+                        ->whereHas('category', fn ($category) =>
+                            $category->where('key', 'supply-request-status')
+                        )
+                )
                 ->sum('accepted_quantity');
         }
 
         $acceptedRequests = \App\Models\SupplyRequest::query()
             ->with(['farmer', 'farm', 'procurementSeason'])
             ->where('factory_id', $factoryId)
-            ->where('status', \App\Models\SupplyRequest::STATUS_ACCEPTED)
+            ->whereHas('statusItem', fn ($query) =>
+                $query->where('key', 'accepted')
+                    ->whereHas('category', fn ($category) =>
+                        $category->where('key', 'supply-request-status')
+                    )
+            )
             ->orderByDesc('reviewed_at')
             ->get();
     @endphp

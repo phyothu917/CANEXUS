@@ -6,6 +6,7 @@ use App\Contracts\BaseInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class BaseRepository implements BaseInterface
 {
@@ -16,6 +17,7 @@ class BaseRepository implements BaseInterface
 
     /** eager loading definitions */
     protected array $eagerLoads = [];
+    protected array $roleScope = [];
 
     public function __construct(string $modelName)
     {
@@ -27,7 +29,8 @@ class BaseRepository implements BaseInterface
         $config = config('eager.models.' . get_class($this->model), []);
 
         $this->eagerLoads = $config['eager_load'] ?? [];
-        $this->relations  = Arr::except($config, ['eager_load']);
+        $this->roleScope = $config['role_scope'] ?? [];
+        $this->relations  = Arr::except($config, ['eager_load', 'role_scope']);
     }
 
     /* ===============================
@@ -99,10 +102,64 @@ class BaseRepository implements BaseInterface
     {
         $query = $this->model->newQuery();
         $this->applyDefaultSelects($query);
+        $this->applyRoleScope($query);
 
         $page = request()->get('page', 1); // use ?page= from URL
         return $query->orderBy($this->model->getKeyName(), 'asc')
             ->paginate(10, ['*'], 'page', $page);
+    }
+
+    protected function applyRoleScope(Builder $query): void
+    {
+        if ($this->roleScope === []) {
+            return;
+        }
+
+        $user = Auth::user();
+
+        if (! $user || $user->can('manage factory directory')) {
+            return;
+        }
+
+        $column = $this->roleScope['column'] ?? 'factory_id';
+        $accountRole = $this->roleScope['account_role'] ?? 'factory_account';
+        $ownerRelation = $this->roleScope['owner_relation'] ?? 'factory';
+
+        if ($user->role?->name === $accountRole) {
+            if (($this->roleScope['owner'] ?? null) === 'user') {
+                $query->where($column, $user->getKey());
+                return;
+            }
+
+            $ownerRelationExists = method_exists($user, $ownerRelation);
+            $factoryId = $ownerRelationExists
+                ? $user->{$ownerRelation}()->value('id')
+                : null;
+
+            $query->where($column, $factoryId ? (int) $factoryId : 0);
+            return;
+        }
+
+        $membershipRelation = $this->roleScope['membership_relation'] ?? null;
+        $membershipStatus = $this->roleScope['membership_status'] ?? null;
+
+        if (! $membershipRelation || ! method_exists($user, $membershipRelation)) {
+            $query->whereRaw('1 = 0');
+            return;
+        }
+
+        $membershipQuery = $user->{$membershipRelation}();
+
+        if ($membershipStatus !== null) {
+            $membershipQuery->where('status', $membershipStatus);
+        }
+
+        $factoryIds = $membershipQuery->pluck('factory_id');
+
+        $query->whereIn(
+            $column,
+            $factoryIds->isNotEmpty() ? $factoryIds : [0]
+        );
     }
 
     /**

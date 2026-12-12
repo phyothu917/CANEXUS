@@ -18,6 +18,7 @@ class DashboardController
     {
         $user = request()->user();
         $activeRole = request()->attributes->get('activeRole');
+        $roleName = strtolower($user->role?->name ?? '');
 
         if (request()->routeIs('dashboard')) {
             return redirect()->to(AdminDashboardAccess::dashboardUrlFor($user));
@@ -48,7 +49,7 @@ class DashboardController
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role?->name === 'factory_account') {
+        if ($roleName === 'factory_account') {
             $factory = $user->factory()
                 ->withCount([
                     'activeMembers',
@@ -69,11 +70,10 @@ class DashboardController
             ]);
         }
 
-        if (in_array($user->role?->name, [
+        if (in_array($roleName, [
             'factory_manager',
             'warehouse',
             'transport_leader',
-            'driver',
         ], true)) {
             $membership = $user->factoryMemberships()
                 ->with('factory')
@@ -90,12 +90,6 @@ class DashboardController
 
             if (! $hasActiveMembership) {
                 $factory = $membership?->factory ?? $joinRequest?->factory;
-
-                if ($factory) {
-                    $factory->loadCount([
-                        'activeMembers',
-                    ]);
-                }
 
                 return view('factory.manager-dashboard', [
                     'factory' => $factory,
@@ -116,7 +110,7 @@ class DashboardController
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role?->name === 'factory_manager') {
+        if ($roleName === 'factory_manager') {
             $membership = $user->factoryMemberships()
                 ->with('factory')
                 ->latest()
@@ -128,12 +122,6 @@ class DashboardController
                 ->first();
 
             $factory = $membership?->factory ?? $joinRequest?->factory;
-
-            if ($factory) {
-                $factory->loadCount([
-                    'activeMembers',
-                ]);
-            }
 
             return view('factory.manager-dashboard', [
                 'factory' => $factory,
@@ -153,7 +141,7 @@ class DashboardController
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role?->name === 'warehouse') {
+        if ($roleName === 'warehouse') {
             $membership = $user->factoryMemberships()
                 ->with('factory')
                 ->latest()
@@ -174,7 +162,7 @@ class DashboardController
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role?->name === 'transport_leader') {
+        if ($roleName === 'transport_leader') {
             $membership = $user->factoryMemberships()
                 ->with('factory')
                 ->latest()
@@ -195,17 +183,27 @@ class DashboardController
         |--------------------------------------------------------------------------
         */
 
-        if ($user->role?->name === 'driver') {
+        if ($roleName === 'driver') {
             $membership = $user->factoryMemberships()
                 ->with('factory')
                 ->latest()
                 ->first();
 
-            $factory = $membership?->factory;
+            $joinRequest = $user->factoryJoinRequests()
+                ->with('factory')
+                ->latest()
+                ->first();
+
+            $factory = $membership?->factory ?? $joinRequest?->factory;
 
             return view('transport.driver-dashboard', [
                 'factory' => $factory,
                 'membership' => $membership,
+                'joinRequest' => $joinRequest,
+                'availableFactories' => Factory::query()
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->get(),
                 'activeRole' => $activeRole,
             ]);
         }

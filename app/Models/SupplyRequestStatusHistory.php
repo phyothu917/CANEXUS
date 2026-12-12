@@ -12,8 +12,8 @@ class SupplyRequestStatusHistory extends BaseModel
 
     protected $fillable = [
         'supply_request_id',
-        'previous_status',
-        'new_status',
+        'previous_status_id',
+        'new_status_id',
         'changed_by',
         'reason',
     ];
@@ -33,5 +33,15 @@ class SupplyRequestStatusHistory extends BaseModel
     public function changer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');
+    }
+
+    public function previousStatus(): BelongsTo
+    {
+        return $this->belongsTo(MasterDataItem::class, 'previous_status_id');
+    }
+
+    public function newStatus(): BelongsTo
+    {
+        return $this->belongsTo(MasterDataItem::class, 'new_status_id');
     }
 }

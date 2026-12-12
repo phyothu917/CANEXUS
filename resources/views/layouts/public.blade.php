@@ -352,7 +352,7 @@
                                         My Farms
                                     </a>
 
-                                    <a href="{{ route('supply-requests.my-request') }}"
+                                    <a href="{{ route('supply-requests.index') }}"
                                         class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#596273] transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]">
                                         <x-icon name="file-text" class="h-4 w-4" />
                                         My Requests
@@ -499,7 +499,7 @@
                                         My Farms
                                     </a>
 
-                                    <a href="{{ route('supply-requests.my-request') }}"
+                                    <a href="{{ route('supply-requests.index') }}"
                                         class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
                                         <x-icon name="file-text" class="h-4 w-4" />
                                         My Requests

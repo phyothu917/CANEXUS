@@ -4,7 +4,8 @@
 
 @section('content')
     @php
-        $status = $supplyRequest->status;
+        $supplyRequest = $data;
+        $status = $supplyRequest->statusItem->key;
 
         $statusClasses = match ($status) {
             'pending' => 'bg-amber-50 text-amber-800 border-amber-200',
@@ -23,18 +24,12 @@
             <nav class="mb-6 text-xs font-medium text-[#7B7D78]">
                 <a href="{{ route('home') }}" class="hover:text-[#A47C2D]">Home</a>
                 <span class="mx-2">/</span>
-                <a href="{{ route('supply-requests.my-request') }}" class="hover:text-[#A47C2D]">
+                <a href="{{ route('supply-requests.index') }}" class="hover:text-[#A47C2D]">
                     My Supply Requests
                 </a>
                 <span class="mx-2">/</span>
                 <span class="text-[#344054]">Request Details</span>
             </nav>
-
-            @if (session('success'))
-                <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-                    {{ session('success') }}
-                </div>
-            @endif
 
             @if ($errors->any())
                 <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -60,7 +55,7 @@
 
                 <span
                     class="inline-flex w-fit items-center rounded-full border px-4 py-2 text-sm font-semibold capitalize {{ $statusClasses }}">
-                    {{ str_replace('_', ' ', $status) }}
+                    {{ $supplyRequest->statusItem->label }}
                 </span>
             </div>
 
@@ -165,13 +160,19 @@
                     </span>
                 </div>
 
-                <div class="mt-5 divide-y divide-[#EEE7D9]">
+                @if ($supplyRequest->estimated_net_amount === null)
+                    <div class="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                        An estimate was unavailable when this request was submitted because the factory has not configured procurement for this township.
+                    </div>
+                @else
+                    <div class="mt-5 divide-y divide-[#EEE7D9]">
                     <div class="flex justify-between gap-4 py-3 text-sm">
                         <span class="text-[#68717D]">Estimated Gross Amount</span>
                         <span class="font-semibold text-[#344054]">
                             {{ number_format((float) $supplyRequest->estimated_gross_amount, 2) }} MMK
                         </span>
-                    </div>
+                        </div>
+                    @endif
 
                     <div class="flex justify-between gap-4 py-3 text-sm">
                         <span class="text-[#68717D]">Estimated Transport Cost</span>
@@ -277,7 +278,7 @@
 
             {{-- Actions --}}
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-                <a href="{{ route('supply-requests.my-request') }}"
+                <a href="{{ route('supply-requests.index') }}"
                     class="inline-flex items-center justify-center rounded-lg border border-[#D8CFBE] px-6 py-3 text-sm font-semibold text-[#596273] transition hover:bg-[#F1EADB]">
                     Back to My Requests
                 </a>

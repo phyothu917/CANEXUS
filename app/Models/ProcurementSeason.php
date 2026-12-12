@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProcurementSeason extends BaseModel
 {
+    public const STATUS_OPEN = 'open';
+    public const STATUS_UPCOMING = 'upcoming';
+    public const STATUS_CLOSED = 'closed';
+    public const STATUS_NOT_ANNOUNCED = 'not_announced';
+
     protected $fillable = [
         'factory_id',
         'starting_date',
@@ -21,6 +26,25 @@ class ProcurementSeason extends BaseModel
             'ending_date' => 'date',
             'total_capacity_tons' => 'decimal:2',
         ];
+    }
+
+    public function procurementStatus(): string
+    {
+        if (! $this->starting_date || ! $this->ending_date) {
+            return self::STATUS_NOT_ANNOUNCED;
+        }
+
+        $today = today();
+
+        if ($today->lt($this->starting_date)) {
+            return self::STATUS_UPCOMING;
+        }
+
+        if ($today->gt($this->ending_date)) {
+            return self::STATUS_CLOSED;
+        }
+
+        return self::STATUS_OPEN;
     }
 
     public function factory(): BelongsTo

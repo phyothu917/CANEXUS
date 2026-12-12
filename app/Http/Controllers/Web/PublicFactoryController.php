@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Services\FactoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Models\Factory;
 
 class PublicFactoryController extends Controller
 {
@@ -24,6 +27,7 @@ class PublicFactoryController extends Controller
 
         $allFactories = $this->service->query()
             ->where('is_active', true)
+            ->with('user.media')
             ->latest()
             ->get();
         $factories = $allFactories;
@@ -89,11 +93,35 @@ class PublicFactoryController extends Controller
     {
         $factory = $this->service->query()
             ->where('is_active', true)
+            ->with('user.media')
             ->get()
             ->first(fn($item) => Str::slug($item->name) === $slug);
 
         abort_unless($factory, 404);
 
         return view('public.factories.show', compact('factory'));
+    }
+
+    public function profileImage(Factory $factory): StreamedResponse
+    {
+        abort_unless($factory->is_active, 404);
+
+        $factory->loadMissing('user.media');
+        $media = $factory->user?->profileImage();
+
+        abort_unless(
+            $media && Storage::disk('private')->exists($media->url),
+            404
+        );
+
+        $response = Storage::disk('private')->response(
+            $media->url,
+            $media->original_filename,
+            ['Cache-Control' => 'public, no-cache, max-age=60']
+        );
+
+        $response->headers->set('Pragma', 'no-cache');
+
+        return $response;
     }
 }

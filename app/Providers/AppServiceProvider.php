@@ -26,6 +26,8 @@ use App\Contracts\FactoryCanePriceInterface;
 use App\Repositories\FactoryCanePriceRepository;
 use App\Contracts\FactoryProcurementAreaInterface;
 use App\Repositories\FactoryProcurementAreaRepository;
+use App\Contracts\SupplyRequestInterface;
+use App\Repositories\SupplyRequestRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 
@@ -93,6 +95,7 @@ class AppServiceProvider extends ServiceProvider
             FactoryProcurementAreaInterface::class,
             FactoryProcurementAreaRepository::class
         );
+        $this->app->bind(SupplyRequestInterface::class, SupplyRequestRepository::class);
     }
 
     public function boot(): void

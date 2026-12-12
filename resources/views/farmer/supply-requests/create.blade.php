@@ -3,8 +3,59 @@
 @section('title', 'Submit Supply Request')
 
 @section('content')
+    @php
+        if (!isset($factory)) {
+            $factoryParameter = request()->route('factory');
+            $factory = $factoryParameter instanceof \App\Models\Factory
+                ? $factoryParameter
+                : \App\Models\Factory::query()->findOrFail((int) $factoryParameter);
+        }
+
+        if (!isset($townships)) {
+            $farmer = auth()->user();
+            abort_unless($farmer instanceof \App\Models\User, 401);
+            $townships = app(\App\Services\SupplyRequestService::class)
+                ->eligibleTownshipsFor($farmer, $factory);
+        }
+
+        $farmer = auth()->user();
+        $eligibleTownshipIds = $townships->pluck('id')->map(fn ($id) => (int) $id);
+        $registeredFarms = $farmer instanceof \App\Models\User
+            ? $farmer->farms()->with([
+                'addresses.township',
+                'addresses.ward.township',
+                'addresses.street.ward.township',
+            ])->orderBy('farm_name')->get()
+                ->map(function ($farm) use ($eligibleTownshipIds) {
+                    $address = $farm->addresses->first();
+                    $township = $address?->street?->ward?->township
+                        ?? $address?->ward?->township
+                        ?? $address?->township;
+
+                    return [
+                        'id' => $farm->id,
+                        'name' => $farm->farm_name,
+                        'address_line' => $address?->address_line ?: $farm->farm_name,
+                        'township' => $township,
+                        'estimate_available' => $township
+                            && $eligibleTownshipIds->contains((int) $township->id),
+                    ];
+                })
+                ->values()
+            : collect();
+        $requestTownships = $townships->keyBy('id');
+
+        foreach ($registeredFarms as $farm) {
+            if ($farm['township']) {
+                $requestTownships->put((int) $farm['township']->id, $farm['township']);
+            }
+        }
+
+        $requestTownships = $requestTownships->sortBy('name')->values();
+    @endphp
+
     <section class="min-h-screen bg-[#F8F3E9] py-8 sm:py-10">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
             <nav class="mb-6 text-xs font-medium text-[#7B7D78]">
                 <a href="{{ route('home') }}" class="hover:text-[#A47C2D]">Home</a>
@@ -38,8 +89,9 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('supply-requests.submit', $factory) }}" x-data="{
+            <div x-data="{
                 paymentMethod: @js(old('method_type', 'mobile_wallet')),
+                registeredFarmId: @js((string) old('farm_id', '')),
             
                 estimate: null,
                 estimateStatus: 'idle',
@@ -61,8 +113,15 @@
                     this.estimateWarnings = [];
             
                     const township = document.getElementById('township_id').value;
+                    const townshipOption = document.getElementById('township_id').selectedOptions[0];
                     const quantity = document.getElementById('requested_quantity').value;
                     const date = document.getElementById('expected_harvest_date').value;
+
+                    if (townshipOption?.dataset.estimateAvailable === 'false') {
+                        this.estimateError = townshipOption.dataset.estimateReason;
+                        this.estimateStatus = 'error';
+                        return;
+                    }
             
                     if (!township || !quantity || Number(quantity) <= 0 || !date) {
                         this.estimateStatus = 'idle';
@@ -74,6 +133,35 @@
                     this.estimateTimer = setTimeout(() => {
                         this.loadEstimate(township, quantity, date);
                     }, 500);
+                },
+
+                selectRegisteredFarm(event) {
+                    this.registeredFarmId = event.target.value;
+
+                    if (!this.registeredFarmId) {
+                        this.scheduleEstimate();
+                        return;
+                    }
+
+                    const selectedFarm = event.target.selectedOptions[0];
+                    document.getElementById('farm_location').value = selectedFarm.dataset.location;
+                    if (selectedFarm.dataset.townshipId) {
+                        document.getElementById('township_id').value = selectedFarm.dataset.townshipId;
+                    }
+                    this.scheduleEstimate();
+                },
+
+                selectTownship(event) {
+                    if (this.registeredFarmId) {
+                        const selectedFarm = document.getElementById('farm_id').selectedOptions[0];
+                        if (selectedFarm?.dataset.townshipId
+                            && selectedFarm.dataset.townshipId !== event.target.value) {
+                            document.getElementById('farm_id').value = '';
+                            this.registeredFarmId = '';
+                        }
+                    }
+
+                    this.scheduleEstimate();
                 },
             
                 async loadEstimate(township, quantity, date) {
@@ -117,11 +205,13 @@
                         this.estimateStatus = 'error';
                     }
                 }
-            }"
-                class="space-y-6">
+            }">
+                <form method="POST" action="{{ route('supply-requests.store', $factory) }}"
+                    class="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(20rem,1fr)]">
 
                 @csrf
 
+                <div class="space-y-6">
                 {{-- Selected Factory --}}
                 <div class="rounded-xl border border-[#E8E0D1] bg-white p-5 shadow-sm sm:p-6">
                     <div class="flex items-start justify-between gap-4">
@@ -169,15 +259,24 @@
                             <label for="township_id" class="mb-2 block text-sm font-semibold text-[#344054]">
                                 Farm Township <span class="text-red-500">*</span>
                             </label>
-                            <select id="township_id" name="township_id" required @change="scheduleEstimate()"
+                            <select id="township_id" name="township_id" required @change="selectTownship($event)"
                                 class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] focus:border-[#C49A45] focus:ring-[#C49A45]">
                                 <option value="">Select your township</option>
-                                @foreach ($townships as $township)
-                                    <option value="{{ $township->id }}" @selected(old('township_id') == $township->id)>
+                                @foreach ($requestTownships as $township)
+                                    @php
+                                        $estimateAvailable = $eligibleTownshipIds->contains((int) $township->id);
+                                    @endphp
+                                    <option value="{{ $township->id }}"
+                                        data-estimate-available="{{ $estimateAvailable ? 'true' : 'false' }}"
+                                        data-estimate-reason="The factory has not configured this township for procurement, so an estimate is unavailable. You can still submit your request."
+                                        @selected(old('township_id') == $township->id)>
                                         {{ $township->name }}
                                         @if ($township->name_local)
                                             ({{ $township->name_local }})
                                         @endif
+                                        @unless ($estimateAvailable)
+                                            (estimate unavailable)
+                                        @endunless
                                     </option>
                                 @endforeach
                             </select>
@@ -193,12 +292,51 @@
                         </div>
 
                         <div class="sm:col-span-2">
+                            <label for="farm_id" class="mb-2 block text-sm font-semibold text-[#344054]">
+                                Registered Farm <span class="text-[#9A958A]">(optional)</span>
+                            </label>
+                            <select id="farm_id" name="farm_id" @change="selectRegisteredFarm($event)"
+                                class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] focus:border-[#C49A45] focus:ring-[#C49A45]">
+                                <option value="">Enter a farm location manually</option>
+                                @foreach ($registeredFarms as $farm)
+                                    <option value="{{ $farm['id'] }}"
+                                        data-location="{{ $farm['address_line'] }}"
+                                        data-township-id="{{ $farm['township']?->id }}"
+                                        @selected((string) old('farm_id') === (string) $farm['id'])>
+                                        {{ $farm['name'] }}
+                                        @if ($farm['township'])
+                                            - {{ $farm['township']->name }}
+                                        @else
+                                            - choose township manually
+                                        @endif
+                                        @if ($farm['township'] && ! $farm['estimate_available'])
+                                            (estimate unavailable for this factory)
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('farm_id')
+                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+                            @if ($registeredFarms->isEmpty())
+                                <p class="mt-1.5 text-xs text-[#9A958A]">
+                                    No registered farms with a saved township are available. You can enter the location manually.
+                                </p>
+                            @else
+                                <p class="mt-1.5 text-xs text-[#9A958A]">
+                                    Selecting a farm fills its saved address and township when available. Farms without a saved township can be paired with a manually selected township.
+                                </p>
+                            @endif
+                        </div>
+
+                        <div class="sm:col-span-2">
                             <label for="farm_location" class="mb-2 block text-sm font-semibold text-[#344054]">
                                 Farm Location / Village <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="farm_location" name="farm_location"
                                 value="{{ old('farm_location') }}"
-                                placeholder="Enter village name, farm area or nearby landmark" maxlength="255" required
+                                placeholder="Enter village name, farm area or nearby landmark" maxlength="255"
+                                :required="!registeredFarmId" :readonly="Boolean(registeredFarmId)"
                                 class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] placeholder:text-[#AAA396] focus:border-[#C49A45] focus:ring-[#C49A45]">
                             @error('farm_location')
                                 <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
@@ -258,106 +396,106 @@
                     </div>
                 </div>
 
-                {{-- Estimated Amount Preview --}}
-                <div class="rounded-xl border border-[#E8D9B8] bg-white p-5 shadow-sm sm:p-6">
-                    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                        <div>
-                            <h2 class="text-lg font-bold text-[#344054]">Estimated Amount Breakdown</h2>
-                            <p class="mt-1 text-xs text-[#929087]">
-                                Your estimated amount based on the selected factory's current cost settings.
-                            </p>
-                        </div>
-                        <span class="w-fit rounded-full bg-[#F5EBD5] px-3 py-1 text-xs font-semibold text-[#8A6727]">
-                            Estimate Only
-                        </span>
-                    </div>
-
-                    <div x-show="estimateStatus === 'idle'"
-                        class="mt-5 rounded-lg bg-[#F7F4EC] p-4 text-sm text-[#77766F]">
-                        Select your township, quantity, and expected harvest date to calculate your estimated amount.
-                    </div>
-
-                    <div x-show="estimateStatus === 'waiting' || estimateStatus === 'loading'"
-                        class="mt-5 flex items-center gap-3 rounded-lg bg-[#F7F4EC] p-4 text-sm text-[#68717D]">
-                        <svg class="h-5 w-5 animate-spin text-[#A47C2D]" xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                        </svg>
-                        Calculating your estimated amount...
-                    </div>
-
-                    <div x-show="estimateStatus === 'error'" x-cloak
-                        class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                        <p class="font-semibold">Unable to calculate estimate</p>
-                        <p class="mt-1" x-text="estimateError"></p>
-                    </div>
-
-                    <div x-show="estimateStatus === 'success' && estimate" x-cloak class="mt-5">
-                        <div class="mb-4 grid gap-3 sm:grid-cols-2">
-                            <div class="rounded-lg bg-[#F7F4EC] p-3">
-                                <p class="text-xs text-[#929087]">Requested Quantity</p>
-                                <p class="mt-1 font-semibold text-[#344054]"
-                                    x-text="Number(estimate.requested_quantity).toFixed(2) + ' tons'"></p>
-                            </div>
-                            <div class="rounded-lg bg-[#F7F4EC] p-3">
-                                <p class="text-xs text-[#929087]">Procurement Distance</p>
-                                <p class="mt-1 font-semibold text-[#344054]"
-                                    x-text="Number(estimate.distance_miles).toFixed(2) + ' miles'"></p>
-                            </div>
-                            <div class="rounded-lg bg-[#F7F4EC] p-3 sm:col-span-2">
-                                <p class="text-xs text-[#929087]">Factory Cane Price per Ton</p>
-                                <p class="mt-1 font-semibold text-[#344054]"
-                                    x-text="formatMoney(estimate.cane_price_per_ton) + ' ' + estimate.currency"></p>
-                            </div>
-                        </div>
-
-                        <div class="divide-y divide-[#EEE7D9]">
-                            <div class="flex justify-between gap-4 py-3 text-sm">
-                                <span class="text-[#68717D]">Estimated Gross Cane Value</span>
-                                <span class="font-semibold text-[#344054]"
-                                    x-text="formatMoney(estimate.gross_amount) + ' ' + estimate.currency"></span>
-                            </div>
-
-                            <div class="flex justify-between gap-4 py-3 text-sm">
-                                <span class="text-[#68717D]">Estimated Transport Cost</span>
-                                <span class="font-semibold text-[#344054]"
-                                    x-text="'− ' + formatMoney(estimate.transport_cost) + ' ' + estimate.currency"></span>
-                            </div>
-
-                            <div class="flex justify-between gap-4 py-3 text-sm">
-                                <span class="text-[#68717D]">Estimated Labor Cost</span>
-                                <span class="font-semibold text-[#344054]"
-                                    x-text="'− ' + formatMoney(estimate.labor_cost) + ' ' + estimate.currency"></span>
-                            </div>
-
-                            <div class="flex justify-between gap-4 py-3 text-sm">
-                                <span class="text-[#68717D]">Other Estimated Deductions</span>
-                                <span class="font-semibold text-[#344054]"
-                                    x-text="'− ' + formatMoney(estimate.other_deductions) + ' ' + estimate.currency"></span>
-                            </div>
-
-                            <div
-                                class="flex flex-col justify-between gap-2 bg-[#FBF6EA] px-3 py-4 sm:flex-row sm:items-center">
-                                <span class="font-bold text-[#344054]">Estimated Net Amount</span>
-                                <span class="text-xl font-bold text-[#8A6727]"
-                                    x-text="formatMoney(estimate.net_amount) + ' ' + estimate.currency"></span>
-                            </div>
-                        </div>
-
-                        <template x-for="(warning, index) in estimateWarnings" :key="index">
-                            <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800"
-                                x-text="warning"></p>
-                        </template>
-                    </div>
-
-                    <p class="mt-4 text-xs leading-5 text-[#929087]">
-                        This is an estimate, not a guaranteed payment. Final payment depends on actual delivered net weight
-                        (gross weight minus tare weight), the applicable factory cane price, and actual deductions.
-                    </p>
                 </div>
 
+                <aside class="h-full">
+                    <div class="h-full rounded-xl border border-[#E8D9B8] bg-white p-5 shadow-sm sm:p-6">
+                        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                            <div>
+                                <h2 class="text-lg font-bold text-[#344054]">Estimated Amount Breakdown</h2>
+                                <p class="mt-1 text-xs text-[#929087]">
+                                    Your estimated amount based on the selected factory's current cost settings.
+                                </p>
+                            </div>
+                            <span class="w-fit rounded-full bg-[#F5EBD5] px-3 py-1 text-xs font-semibold text-[#8A6727]">
+                                Estimate Only
+                            </span>
+                        </div>
+
+                        <div x-show="estimateStatus === 'idle'"
+                            class="mt-5 rounded-lg bg-[#F7F4EC] p-4 text-sm text-[#77766F]">
+                            Select your township, quantity, and expected harvest date to calculate your estimated amount.
+                        </div>
+
+                        <div x-show="estimateStatus === 'waiting' || estimateStatus === 'loading'"
+                            class="mt-5 flex items-center gap-3 rounded-lg bg-[#F7F4EC] p-4 text-sm text-[#68717D]">
+                            <svg class="h-5 w-5 animate-spin text-[#A47C2D]" xmlns="http://www.w3.org/2000/svg"
+                                fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                            </svg>
+                            Calculating your estimated amount...
+                        </div>
+
+                        <div x-show="estimateStatus === 'error'" x-cloak
+                            class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                            <p class="font-semibold">Unable to calculate estimate</p>
+                            <p class="mt-1" x-text="estimateError"></p>
+                        </div>
+
+                        <div x-show="estimateStatus === 'success' && estimate" x-cloak class="mt-5">
+                            <div class="mb-4 grid gap-3 sm:grid-cols-2">
+                                <div class="rounded-lg bg-[#F7F4EC] p-3">
+                                    <p class="text-xs text-[#929087]">Requested Quantity</p>
+                                    <p class="mt-1 font-semibold text-[#344054]"
+                                        x-text="Number(estimate.requested_quantity).toFixed(2) + ' tons'"></p>
+                                </div>
+                                <div class="rounded-lg bg-[#F7F4EC] p-3">
+                                    <p class="text-xs text-[#929087]">Procurement Distance</p>
+                                    <p class="mt-1 font-semibold text-[#344054]"
+                                        x-text="Number(estimate.distance_miles).toFixed(2) + ' miles'"></p>
+                                </div>
+                                <div class="rounded-lg bg-[#F7F4EC] p-3 sm:col-span-2">
+                                    <p class="text-xs text-[#929087]">Factory Cane Price per Ton</p>
+                                    <p class="mt-1 font-semibold text-[#344054]"
+                                        x-text="formatMoney(estimate.cane_price_per_ton) + ' ' + estimate.currency"></p>
+                                </div>
+                            </div>
+
+                            <div class="divide-y divide-[#EEE7D9]">
+                                <div class="flex justify-between gap-4 py-3 text-sm">
+                                    <span class="text-[#68717D]">Estimated Gross Cane Value</span>
+                                    <span class="font-semibold text-[#344054]"
+                                        x-text="formatMoney(estimate.gross_amount) + ' ' + estimate.currency"></span>
+                                </div>
+                                <div class="flex justify-between gap-4 py-3 text-sm">
+                                    <span class="text-[#68717D]">Estimated Transport Cost</span>
+                                    <span class="font-semibold text-[#344054]"
+                                        x-text="'− ' + formatMoney(estimate.transport_cost) + ' ' + estimate.currency"></span>
+                                </div>
+                                <div class="flex justify-between gap-4 py-3 text-sm">
+                                    <span class="text-[#68717D]">Estimated Labor Cost</span>
+                                    <span class="font-semibold text-[#344054]"
+                                        x-text="'− ' + formatMoney(estimate.labor_cost) + ' ' + estimate.currency"></span>
+                                </div>
+                                <div class="flex justify-between gap-4 py-3 text-sm">
+                                    <span class="text-[#68717D]">Other Estimated Deductions</span>
+                                    <span class="font-semibold text-[#344054]"
+                                        x-text="'− ' + formatMoney(estimate.other_deductions) + ' ' + estimate.currency"></span>
+                                </div>
+                                <div class="flex flex-col justify-between gap-2 bg-[#FBF6EA] px-3 py-4 sm:flex-row sm:items-center">
+                                    <span class="font-bold text-[#344054]">Estimated Net Amount</span>
+                                    <span class="text-xl font-bold text-[#8A6727]"
+                                        x-text="formatMoney(estimate.net_amount) + ' ' + estimate.currency"></span>
+                                </div>
+                            </div>
+
+                            <template x-for="(warning, index) in estimateWarnings" :key="index">
+                                <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800"
+                                    x-text="warning"></p>
+                            </template>
+                        </div>
+
+                        <p class="mt-4 text-xs leading-5 text-[#929087]">
+                            This is an estimate, not a guaranteed payment. Final payment depends on actual delivered net
+                            weight (gross weight minus tare weight), the applicable factory cane price, and actual deductions.
+                        </p>
+                    </div>
+                </aside>
+
+                <div class="space-y-6 lg:col-span-2">
                 {{-- Payment Destination --}}
                 <div class="rounded-xl border border-[#E8E0D1] bg-white p-5 shadow-sm sm:p-6">
                     <div class="mb-5">
@@ -486,12 +624,14 @@
                         Cancel
                     </a>
 
-                    <button type="submit" @disabled($townships->isEmpty())
+                    <button type="submit" @disabled($requestTownships->isEmpty())
                         class="inline-flex items-center justify-center rounded-lg bg-[#344054] px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#A47C2D] disabled:cursor-not-allowed disabled:opacity-50">
                         Submit Supply Request
                     </button>
                 </div>
-            </form>
+                </div>
+                </form>
+            </div>
         </div>
     </section>
 @endsection

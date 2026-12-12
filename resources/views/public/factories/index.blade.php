@@ -107,6 +107,10 @@
                             $price = $season
                                 ? $season->canePrices->sortByDesc('effective_from')->first()
                                 : null;
+                            $price = $price && $price->effective_from?->toDateString() <= now()->toDateString()
+                                && (! $price->effective_until || $price->effective_until->toDateString() >= now()->toDateString())
+                                ? $price
+                                : null;
                             $capacity = (int) ($season?->total_capacity_tons ?? 0);
                             $procurementArea = $factory->procurementAreas->firstWhere('is_active', true);
                             $regionName = $procurementArea?->region?->name ?? 'Myanmar';
@@ -116,10 +120,25 @@
                             $locationName = $township?->name
                                 ? $township->name . ' Township, ' . $regionName
                                 : $regionName;
-                            $procurementOpen = $season
-                                && $season->starting_date?->lessThanOrEqualTo(now())
-                                && $season->ending_date?->greaterThanOrEqualTo(now());
-                            $status = $procurementOpen ? 'Procurement Open' : 'Coming Soon';
+                            $profileMedia = $factory->user?->profileImage();
+                            $seasonStatus = $season?->procurementStatus()
+                                ?? \App\Models\ProcurementSeason::STATUS_NOT_ANNOUNCED;
+                            $status = match ($seasonStatus) {
+                                \App\Models\ProcurementSeason::STATUS_OPEN => 'Procurement Open',
+                                \App\Models\ProcurementSeason::STATUS_UPCOMING => 'Coming Soon',
+                                \App\Models\ProcurementSeason::STATUS_CLOSED => 'Season Closed',
+                                default => 'Not announced',
+                            };
+                            $statusClasses = match ($seasonStatus) {
+                                \App\Models\ProcurementSeason::STATUS_OPEN => 'text-emerald-700',
+                                \App\Models\ProcurementSeason::STATUS_UPCOMING => 'text-amber-700',
+                                default => 'text-slate-700',
+                            };
+                            $statusDotClasses = match ($seasonStatus) {
+                                \App\Models\ProcurementSeason::STATUS_OPEN => 'bg-emerald-500',
+                                \App\Models\ProcurementSeason::STATUS_UPCOMING => 'bg-amber-500',
+                                default => 'bg-slate-400',
+                            };
                             $slug = \Illuminate\Support\Str::slug($factory->name);
                         @endphp
 
@@ -127,20 +146,14 @@
                             <a href="{{ route('factories.show', $slug) }}"
                                 class="relative block h-48 overflow-hidden bg-[#E5E0D6] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#C49A45]"
                                 aria-label="View {{ $factory->name }} details">
-                                <img src="{{ asset('images/canexus-hero.jpg') }}"
-                                    alt="Sugarcane fields and factory operations"
+                                <img src="{{ $profileMedia
+                                    ? route('factories.profile-image', ['factory' => $factory])
+                                    : asset('images/canexus-hero.jpg') }}"
+                                    alt="{{ $factory->name }}"
                                     class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#1E293B]/65 via-transparent to-[#1E293B]/10"></div>
-                                <span @class([
-                                    'absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold',
-                                    'text-emerald-700' => $procurementOpen,
-                                    'text-amber-700' => !$procurementOpen,
-                                ])>
-                                    <span @class([
-                                        'h-1.5 w-1.5 rounded-full',
-                                        'bg-emerald-500' => $procurementOpen,
-                                        'bg-amber-500' => !$procurementOpen,
-                                    ])></span>
+                                <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold {{ $statusClasses }}">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $statusDotClasses }}"></span>
                                     {{ $status }}
                                 </span>
                                 <span class="absolute bottom-4 left-4 text-sm font-semibold text-white">
@@ -164,7 +177,7 @@
                                     <div>
                                         <p class="text-[11px] font-medium text-[#9A958A]">Cane price</p>
                                         <p class="mt-1 text-sm font-bold text-[#344054]">
-                                            @if ($procurementOpen)
+                                            @if ($price)
                                                 {{ number_format((int) ($price?->price_per_ton ?? 0)) }}
                                                 <span class="text-[10px] font-medium text-[#81847F]">MMK / ton</span>
                                             @else

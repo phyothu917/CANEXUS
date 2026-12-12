@@ -5,6 +5,10 @@
 
 @section('content')
     <section aria-labelledby="factory-manager-heading">
+        @php
+            $hasActiveMembership = $membership?->status === \App\Models\FactoryMembership::STATUS_ACTIVE;
+        @endphp
+
         <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-sm text-slate-500">{{ now()->format('l, F j, Y') }}</p>
@@ -36,7 +40,7 @@
             @endif
         </div>
 
-        @if (!$joinRequest)
+        @if (!$hasActiveMembership && !$joinRequest)
             <div class="surface-card px-6 py-12 text-center">
                 <h3 class="mt-3 text-base font-semibold text-slate-900">Choose a factory</h3>
                 <p class="mx-auto mt-2 max-w-md text-sm text-slate-500">
@@ -63,7 +67,7 @@
                     </form>
                 @endif
             </div>
-        @elseif ($joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_PENDING)
+        @elseif (!$hasActiveMembership && $joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_PENDING)
             <div class="surface-card px-6 py-12 text-center">
                 <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-700">
                     <x-icon name="user-round-clock" class="h-5 w-5" />
@@ -89,7 +93,7 @@
                     </button>
                 </form>
             </div>
-        @elseif ($joinRequest && $joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_REJECTED)
+        @elseif (!$hasActiveMembership && $joinRequest && $joinRequest->status === \App\Models\FactoryJoinRequest::STATUS_REJECTED)
             <div class="surface-card px-6 py-12 text-center">
                 <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-700">
                     <x-icon name="circle-x" class="h-5 w-5" />
@@ -123,6 +127,16 @@
                     <p class="mt-4 text-sm text-slate-500">No other active factories are available.</p>
                 @endif
             </div>
+        @elseif (!$membership)
+            <div class="surface-card px-6 py-12 text-center">
+                <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+                    <x-icon name="user-round-clock" class="h-5 w-5" />
+                </span>
+                <h3 class="mt-3 text-sm font-semibold text-slate-900">Factory access is not active</h3>
+                <p class="mt-1 text-sm text-slate-500">
+                    Operational tools will be available after the factory account approves your membership.
+                </p>
+            </div>
         @elseif (!$factory)
             <div class="surface-card px-6 py-14 text-center">
                 <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
@@ -150,7 +164,7 @@
             </div>
 
             @if ($membership->status === \App\Models\FactoryMembership::STATUS_APPROVED)
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="grid gap-4 sm:grid-cols-2">
                     <article class="surface-card p-5">
                         <div class="flex items-start justify-between gap-3">
                             <div>
@@ -162,21 +176,6 @@
                             </div>
                             <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                                 <x-icon name="shield-check" class="h-5 w-5" />
-                            </span>
-                        </div>
-                    </article>
-
-                    <article class="surface-card p-5">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <p class="text-sm font-medium text-slate-500">Approved Team</p>
-                                <p class="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
-                                    {{ number_format($factory->approved_members_count) }}
-                                </p>
-                                <p class="mt-1 text-xs text-slate-500">Factory staff members</p>
-                            </div>
-                            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
-                                <x-icon name="users" class="h-5 w-5" />
                             </span>
                         </div>
                     </article>

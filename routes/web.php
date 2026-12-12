@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\AddressController;
 use App\Http\Controllers\Web\AddressLocationController;
 use App\Http\Controllers\Web\PublicFactoryController;
+use App\Http\Controllers\Web\FactorySupplyRequestController;
 use App\Http\Controllers\Web\SupplyRequestController;
 
 // Factory
@@ -35,6 +36,9 @@ Route::view('/', 'home')->name('home');
 
 Route::get('/factories', [PublicFactoryController::class, 'directory'])
     ->name('factories.index');
+
+Route::get('/factories/{factory}/profile-image', [PublicFactoryController::class, 'profileImage'])
+    ->name('factories.profile-image');
 
 Route::get('/factories/{slug}', [PublicFactoryController::class, 'details'])
     ->name('factories.show');
@@ -164,15 +168,28 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                     ->name('show');
 
                 // Staff submit an application.
-                Route::post('/', [FactoryJoinRequestController::class, 'applyApplication'])
+                Route::post('/', [FactoryJoinRequestController::class, 'store'])
                     ->name('store');
 
-                Route::delete('/{id}/cancel', [FactoryJoinRequestController::class, 'cancelApplication'])
+                Route::delete('/{id}/cancel', [FactoryJoinRequestController::class, 'destroy'])
                     ->name('cancel');
             });
 
         Route::get('/factory-memberships', [FactoryMembershipController::class, 'index'])
             ->name('factory-memberships.index');
+
+        Route::prefix('factory/supply-requests')
+            ->name('factory.supply-requests.')
+            ->group(function () {
+                Route::get('/', [FactorySupplyRequestController::class, 'index'])
+                    ->name('index');
+                Route::get('/{supplyRequest}', [FactorySupplyRequestController::class, 'show'])
+                    ->name('show');
+                Route::put('/{supplyRequest}/accept', [FactorySupplyRequestController::class, 'accept'])
+                    ->name('accept');
+                Route::put('/{supplyRequest}/reject', [FactorySupplyRequestController::class, 'reject'])
+                    ->name('reject');
+            });
 
         // Procurement Management
         Route::get('/procurement', [ProcurementController::class, 'index'])
@@ -218,9 +235,9 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->name('procurement-cane-prices.destroy');
 
         // Factory Account: Review Staff Applications
-        Route::post(
+        Route::put(
             '/factories/{factory}/join-requests/{id}/review',
-            [FactoryJoinRequestController::class, 'reviewApplication']
+            [FactoryJoinRequestController::class, 'update']
         )->name('factory-join-requests.review');
     });
 
@@ -336,7 +353,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/factories/{factory}/supply-request', [
         SupplyRequestController::class,
-        'create',
+        'createPage',
     ])->name('supply-requests.create');
 
     Route::post('/factories/{factory}/supply-request/estimate', [
@@ -346,18 +363,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/factories/{factory}/supply-request', [
         SupplyRequestController::class,
-        'submitRequest',
-    ])->name('supply-requests.submit');
+        'store',
+    ])->name('supply-requests.store');
 
     Route::get('/my-supply-requests', [
         SupplyRequestController::class,
-        'myRequest',
-    ])->name('supply-requests.my-request');
+        'index',
+    ])->name('supply-requests.index');
 
     Route::get('/my-supply-requests/{supplyRequest}', [
         SupplyRequestController::class,
-        'viewRequest',
-    ])->name('supply-requests.view-request');
+        'show',
+    ])->name('supply-requests.show');
 
     Route::post('/my-supply-requests/{supplyRequest}/cancel', [
         SupplyRequestController::class,

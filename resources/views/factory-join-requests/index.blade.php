@@ -204,6 +204,7 @@
                                                     ]) }}"
                                                     method="POST">
                                                     @csrf
+                                                    @method('PUT')
 
                                                     <input type="hidden" name="status" value="approved">
 
@@ -257,6 +258,7 @@
                                                                 ]) }}"
                                                                 method="POST" class="mt-5">
                                                                 @csrf
+                                                                @method('PUT')
 
                                                                 <input type="hidden" name="status" value="rejected">
 

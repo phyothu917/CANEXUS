@@ -18,16 +18,16 @@ class FactoryJoinRequestService extends Common
         parent::__construct($factoryJoinRequestRepository);
     }
 
-    public function cancelApplication(int $requestId, int $userId): void
+    public function update(int $requestId, array $data): FactoryJoinRequest
     {
-        $joinRequest = FactoryJoinRequest::query()
-            ->whereKey($requestId)
-            ->where('user_id', $userId)
-            ->where('status', FactoryJoinRequest::STATUS_PENDING)
-            ->firstOrFail();
+        $joinRequest = FactoryJoinRequest::query()->findOrFail($requestId);
 
-        $joinRequest->delete();
-        $this->forgetCache(FactoryJoinRequest::class);
+        return $this->reviewApplication(
+            (int) $joinRequest->factory_id,
+            $requestId,
+            $data['status'],
+            $data['rejection_reason'] ?? null
+        );
     }
 
     /**

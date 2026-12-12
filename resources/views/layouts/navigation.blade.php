@@ -22,10 +22,11 @@
     <div class="flex-1 overflow-y-auto px-3 py-5">
         @php
             $staffRoleNames = ['factory_manager', 'warehouse', 'transport_leader', 'driver'];
+            $activeRoleName = strtolower(($activeRole ?? null)?->name ?? '');
 
             $factoryStaffRestricted = false;
 
-            if (in_array(($activeRole ?? null)?->name, $staffRoleNames, true)) {
+            if (in_array($activeRoleName, $staffRoleNames, true)) {
                 $hasActiveFactoryMembership = auth()
                     ->user()
                     ->factoryMemberships()
@@ -78,6 +79,12 @@
                                     'route' => 'role.factory-join-requests.index',
                                 ],
                             ],
+                        ],
+                        [
+                            'key' => 'supply-requests',
+                            'label' => 'Supply Requests',
+                            'icon' => 'clipboard-list',
+                            'children' => [],
                         ],
                         [
                             'key' => 'farmers',
@@ -279,14 +286,27 @@
                                         {{ $module['label'] }}
                                     </span>
                                 </a>
+                            @elseif ($module['key'] === 'supply-requests')
+                                <a href="{{ route('role.factory.supply-requests.index', [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs('role.factory.supply-requests.*'),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
                             @elseif ($module['key'] === 'procurement-areas')
                                 <a href="{{ route('role.procurement-areas.index', [
                                     'roleSlug' => $roleSlugs[$activeRole->id],
                                 ]) }}"
                                     @click="sidebarOpen = false" @class([
                                         'sidebar-link',
-                                        'sidebar-link-active' =>
-                                            request()->routeIs('role.procurement-areas.*'),
+                                        'sidebar-link-active' => request()->routeIs('role.procurement-areas.*'),
                                     ])
                                     :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
                                     <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
@@ -475,14 +495,27 @@
                                         {{ $module['label'] }}
                                     </span>
                                 </a>
+                            @elseif ($module['key'] === 'supply-requests')
+                                <a href="{{ route('role.factory.supply-requests.index', [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs('role.factory.supply-requests.*'),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
                             @elseif ($module['key'] === 'procurement-areas')
                                 <a href="{{ route('role.procurement-areas.index', [
                                     'roleSlug' => $roleSlugs[$activeRole->id],
                                 ]) }}"
                                     @click="sidebarOpen = false" @class([
                                         'sidebar-link',
-                                        'sidebar-link-active' =>
-                                            request()->routeIs('role.procurement-areas.*'),
+                                        'sidebar-link-active' => request()->routeIs('role.procurement-areas.*'),
                                     ])
                                     :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
                                     <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
@@ -727,7 +760,7 @@
                 </nav>
 
                 {{-- DRIVER NAVIGATION --}}
-            @elseif (($activeRole ?? null)?->name === 'driver')
+            @elseif ($activeRoleName === 'driver')
                 @php
                     $driverNavigation = [
                         [

@@ -6,6 +6,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Factory;
+use App\Models\FactoryJoinRequest;
 use App\Models\FactoryMembership;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Database\Events\QueryExecuted;
@@ -43,6 +44,137 @@ class AdminDashboardTest extends TestCase
             ->assertSee('My Vehicle')
             ->assertDontSee('Roles & Permissions')
             ->assertDontSee('Cost Management');
+    }
+
+    public function test_capitalized_driver_role_can_see_and_cancel_pending_factory_application(): void
+    {
+        $role = Role::create(['name' => 'Driver', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Driver Cane Factory',
+            'is_active' => true,
+        ]);
+        $driver = User::factory()->create(['role_id' => $role->id]);
+        $application = FactoryJoinRequest::create([
+            'factory_id' => $factory->id,
+            'user_id' => $driver->id,
+            'requested_role_id' => $role->id,
+            'status' => FactoryJoinRequest::STATUS_PENDING,
+        ]);
+
+        $this->assertTrue($driver->can('create', FactoryJoinRequest::class));
+
+        $this->actingAs($driver)
+            ->get(route('role.dashboard', ['roleSlug' => 'driver']))
+            ->assertOk()
+            ->assertSee('Driver Dashboard')
+            ->assertSee('Factory application pending')
+            ->assertSee('Cancel application')
+            ->assertSee(route('role.factory-join-requests.cancel', [
+                'roleSlug' => 'driver',
+                'id' => $application->id,
+            ]), false);
+    }
+
+    public function test_cancelling_driver_application_does_not_redirect_to_forbidden_page(): void
+    {
+        $role = Role::create(['name' => 'Driver', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Driver Cane Factory',
+            'is_active' => true,
+        ]);
+        $driver = User::factory()->create(['role_id' => $role->id]);
+        $application = FactoryJoinRequest::create([
+            'factory_id' => $factory->id,
+            'user_id' => $driver->id,
+            'requested_role_id' => $role->id,
+            'status' => FactoryJoinRequest::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($driver)
+            ->delete(route('role.factory-join-requests.cancel', [
+                'roleSlug' => 'driver',
+                'id' => $application->id,
+            ]))
+            ->assertRedirect(route('role.factory-join-requests.index', [
+                'roleSlug' => 'driver',
+            ]))
+            ->assertSessionHas('success');
+
+        $this->get(route('role.factory-join-requests.index', [
+            'roleSlug' => 'driver',
+        ]))->assertOk();
+
+        $this->assertDatabaseMissing('factory_join_requests', [
+            'id' => $application->id,
+        ]);
+    }
+
+    public function test_driver_without_factory_can_choose_a_factory_and_apply(): void
+    {
+        $role = Role::create(['name' => 'Driver', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Available Cane Factory',
+            'is_active' => true,
+        ]);
+        $driver = User::factory()->create(['role_id' => $role->id]);
+
+        $this->actingAs($driver)
+            ->get(route('role.dashboard', ['roleSlug' => 'driver']))
+            ->assertOk()
+            ->assertSee('Choose a factory')
+            ->assertSee('Select a factory')
+            ->assertSee('Available Cane Factory')
+            ->assertSee('Apply to factory');
+
+        $this->post(route('role.factory-join-requests.store', [
+            'roleSlug' => 'driver',
+        ]), [
+            'factory_id' => $factory->id,
+        ])->assertRedirect(route('role.factory-join-requests.index', [
+            'roleSlug' => 'driver',
+        ]));
+
+        $this->assertDatabaseHas('factory_join_requests', [
+            'factory_id' => $factory->id,
+            'user_id' => $driver->id,
+            'status' => FactoryJoinRequest::STATUS_PENDING,
+        ]);
+    }
+
+    public function test_rejected_driver_application_offers_another_factory(): void
+    {
+        $role = Role::create(['name' => 'Driver', 'guard_name' => 'web']);
+        $factoryAccount = User::factory()->create();
+        $rejectedFactory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Rejected Cane Factory',
+            'is_active' => true,
+        ]);
+        $otherFactory = Factory::create([
+            'user_id' => User::factory()->create()->id,
+            'name' => 'Another Cane Factory',
+            'is_active' => true,
+        ]);
+        $driver = User::factory()->create(['role_id' => $role->id]);
+        FactoryJoinRequest::create([
+            'factory_id' => $rejectedFactory->id,
+            'user_id' => $driver->id,
+            'requested_role_id' => $role->id,
+            'status' => FactoryJoinRequest::STATUS_REJECTED,
+        ]);
+
+        $this->actingAs($driver)
+            ->get(route('role.dashboard', ['roleSlug' => 'driver']))
+            ->assertOk()
+            ->assertSee('Select another factory')
+            ->assertSee('Another Cane Factory')
+            ->assertDontSee('Rejected Cane Factory');
     }
 
     public function test_transport_leader_receives_transport_operations_dashboard(): void
@@ -128,6 +260,9 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Factory Manager Dashboard')
             ->assertSee('Central Cane Factory')
             ->assertSee('Operational Workspace')
+            ->assertSee('Factory Status')
+            ->assertDontSee('Approved Team')
+            ->assertDontSee('Choose a factory')
             ->assertDontSee('Payments')
             ->assertDontSee('Cost Management')
             ->assertDontSee('Roles & Permissions');

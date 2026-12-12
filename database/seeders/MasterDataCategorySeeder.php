@@ -58,6 +58,12 @@ class MasterDataCategorySeeder extends Seeder
                 'description' => 'Common boolean selection options.',
                 'sort_order' => 8,
             ],
+            [
+                'key' => 'supply-request-status',
+                'name' => 'Supply Request Status',
+                'description' => 'Statuses used to track farmer supply requests.',
+                'sort_order' => 10,
+            ],
         ];
 
         foreach ($categories as $category) {

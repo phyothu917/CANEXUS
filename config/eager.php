@@ -24,7 +24,7 @@ return [
                 'factoryMemberships:id,factory_id,user_id,status',
                 'factoryJoinRequests:id,factory_id,user_id,requested_role_id,status',
                 'farms:id,user_id,farm_name,farm_size,farm_size_unit',
-                'supplyRequests:id,farmer_id,factory_id,procurement_season_id,farm_id,township_id,request_number,status',
+                'supplyRequests:id,farmer_id,factory_id,procurement_season_id,farm_id,township_id,request_number,status_id',
                 'payments:id,factory_id,farmer_id,amount,currency,transaction_reference,payment_status_id',
                 'activityLogs:id,user_id,action,subject_type,subject_id,description',
             ],
@@ -112,7 +112,7 @@ return [
                 'addresses.street.ward.township.district.region:id,country_id,name,name_local',
                 'addresses.street.ward.township.district.region.country:id,iso2,iso3,name,name_local',
                 'user:id,first_name,middle_name,last_name,email',
-                'supplyRequests:id,farmer_id,factory_id,procurement_season_id,farm_id,township_id,request_number,status',
+                'supplyRequests:id,farmer_id,factory_id,procurement_season_id,farm_id,township_id,request_number,status_id',
             ],
         ],
 
@@ -238,8 +238,8 @@ return [
                 'procurementDistances:id,factory_id,township_id,distance_miles,is_active',
                 'procurementSeasons:id,factory_id,starting_date,ending_date,total_capacity_tons',
                 'procurementSeasons.canePrices:id,procurement_season_id,price_per_ton,effective_from,effective_until',
-                'procurementSeasons.supplyRequests:id,farmer_id,factory_id,procurement_season_id,request_number,status,accepted_quantity',
-                'supplyRequests:id,farmer_id,factory_id,procurement_season_id,request_number,status,accepted_quantity',
+                'procurementSeasons.supplyRequests:id,farmer_id,factory_id,procurement_season_id,request_number,status_id,accepted_quantity',
+                'supplyRequests:id,farmer_id,factory_id,procurement_season_id,request_number,status_id,accepted_quantity',
                 'payments:id,factory_id,farmer_id,amount,currency,transaction_reference',
                 'vehicles:id,factory_id,registration_number,vehicle_type,capacity_tons,status_id',
                 'transportTeams:id,factory_id,name,status_id',
@@ -272,6 +272,13 @@ return [
             'user' => ['label' => 'name'],
             'requestedRole' => ['label' => 'name'],
             'reviewer' => ['label' => 'name'],
+            'role_scope' => [
+                'column' => 'factory_id',
+                'account_role' => 'factory_account',
+                'owner_relation' => 'factory',
+                'membership_relation' => 'factoryMemberships',
+                'membership_status' => 'active',
+            ],
             'eager_load' => [
                 'factory:id,user_id,name',
                 'user:id,first_name,middle_name,last_name,email',
@@ -355,7 +362,7 @@ return [
             'canePrices' => ['label' => 'price_per_ton'],
             'eager_load' => [
                 'factory:id,user_id,name',
-                'supplyRequests:id,farmer_id,factory_id,request_number,status',
+                'supplyRequests:id,farmer_id,factory_id,request_number,status_id',
                 'capacityChanges:id,procurement_season_id,previous_capacity_tons,new_capacity_tons',
                 'canePrices:id,procurement_season_id,price_per_ton,effective_from,effective_until',
             ],
@@ -399,7 +406,8 @@ return [
             'reviewer' => ['label' => 'name'],
             'cancelledBy' => ['label' => 'name'],
             'paymentDetails' => ['label' => 'method_type'],
-            'statusHistory' => ['label' => 'new_status'],
+            'statusItem' => ['label' => 'label'],
+            'statusHistory' => ['label' => 'newStatus.label'],
             'eager_load' => [
                 'farmer:id,first_name,middle_name,last_name,email',
                 'factory:id,user_id,name',
@@ -409,20 +417,28 @@ return [
                 'reviewer:id,first_name,middle_name,last_name,email',
                 'cancelledBy:id,first_name,middle_name,last_name,email',
                 'paymentDetails:id,supply_request_id,method_type,provider_name,account_number',
-                'statusHistory:id,supply_request_id,previous_status,new_status,changed_by',
+                'statusItem:id,master_data_category_id,key,value,label',
+                'statusHistory:id,supply_request_id,previous_status_id,new_status_id,changed_by',
+                'statusHistory.previousStatus:id,key,value,label',
+                'statusHistory.newStatus:id,key,value,label',
+            ],
+            'role_scope' => [
+                'column' => 'farmer_id',
+                'account_role' => 'user',
+                'owner' => 'user',
             ],
         ],
 
         App\Models\SupplyRequestPaymentDetail::class => [
             'supplyRequest' => ['label' => 'request_number'],
-            'eager_load' => ['supplyRequest:id,farmer_id,factory_id,request_number,status'],
+            'eager_load' => ['supplyRequest:id,farmer_id,factory_id,request_number,status_id'],
         ],
 
         App\Models\SupplyRequestStatusHistory::class => [
             'supplyRequest' => ['label' => 'request_number'],
             'changer' => ['label' => 'name'],
             'eager_load' => [
-                'supplyRequest:id,farmer_id,factory_id,request_number,status',
+                'supplyRequest:id,farmer_id,factory_id,request_number,status_id',
                 'changer:id,first_name,middle_name,last_name,email',
             ],
         ],
@@ -498,7 +514,7 @@ return [
             'deliveryRecord' => ['label' => 'id'],
             'statusHistory' => ['label' => 'reason'],
             'eager_load' => [
-                'supplyRequest:id,farmer_id,factory_id,request_number,status',
+                'supplyRequest:id,farmer_id,factory_id,request_number,status_id',
                 'transportTeam:id,factory_id,name,status_id',
                 'driverTeamMember:id,transport_team_id,factory_membership_id,vehicle_id,status_id',
                 'vehicle:id,factory_id,registration_number,vehicle_type,capacity_tons,status_id',

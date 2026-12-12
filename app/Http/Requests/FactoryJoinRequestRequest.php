@@ -12,20 +12,41 @@ class FactoryJoinRequestRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return in_array(
-            $this->user()?->role?->name,
-            [
-                'factory_manager',
-                'warehouse',
-                'transport_leader',
-                'driver',
-            ],
-            true
-        );
+        if ($this->routeIs('role.factory-join-requests.review')) {
+            $joinRequest = FactoryJoinRequest::query()
+                ->find($this->route('id'));
+
+            return $joinRequest !== null
+                && $this->user()?->can('review', $joinRequest);
+        }
+
+        $user = $this->user();
+
+        return $user !== null
+            && $user->can('create', FactoryJoinRequest::class);
     }
 
     public function rules(): array
     {
+        if ($this->routeIs('role.factory-join-requests.review')) {
+            return [
+                'status' => [
+                    'required',
+                    'string',
+                    Rule::in([
+                        FactoryJoinRequest::STATUS_APPROVED,
+                        FactoryJoinRequest::STATUS_REJECTED,
+                    ]),
+                ],
+                'rejection_reason' => [
+                    'required_if:status,rejected',
+                    'nullable',
+                    'string',
+                    'max:2000',
+                ],
+            ];
+        }
+
         return [
             'factory_id' => [
                 'required',
@@ -91,6 +112,16 @@ class FactoryJoinRequestRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $user = $this->user();
+
+        if ($this->routeIs('role.factory-join-requests.review')) {
+            $this->merge([
+                'factory_id' => $this->route('factory'),
+                'reviewed_by' => $user?->id,
+                'reviewed_at' => now(),
+            ]);
+
+            return;
+        }
 
         $this->merge([
             'user_id' => $user?->id,
