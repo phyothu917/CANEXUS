@@ -266,14 +266,15 @@ abstract class TransportManagementRepository extends BaseRepository implements T
     {
         $isTeamQuery = $this->model instanceof TransportTeam;
         $isDriverQuery = $this->model instanceof TransportTeamMember;
+        $isAreaQuery = $this->model instanceof TransportTeamArea;
 
-        if ((! $isTeamQuery && ! $isDriverQuery) || trim($search) === '') {
+        if ((! $isTeamQuery && ! $isDriverQuery && ! $isAreaQuery) || trim($search) === '') {
             return $query;
         }
 
         foreach (preg_split('/\s+/', trim($search), -1, PREG_SPLIT_NO_EMPTY) as $term) {
             $like = '%' . $term . '%';
-            $query->where(function (Builder $searchQuery) use ($isTeamQuery, $like) {
+            $query->where(function (Builder $searchQuery) use ($isTeamQuery, $isDriverQuery, $isAreaQuery, $like) {
                 if ($isTeamQuery) {
                     $searchQuery
                         ->where('name', 'like', $like)
@@ -285,7 +286,7 @@ abstract class TransportManagementRepository extends BaseRepository implements T
                             ->orWhere('middle_name', 'like', $like)
                             ->orWhere('last_name', 'like', $like)
                             ->orWhere('email', 'like', $like));
-                } else {
+                } elseif ($isDriverQuery) {
                     $searchQuery
                         ->whereHas('factoryMembership.user', fn($driverQuery) => $driverQuery
                             ->where('first_name', 'like', $like)
@@ -296,6 +297,18 @@ abstract class TransportManagementRepository extends BaseRepository implements T
                             ->where('name', 'like', $like))
                         ->orWhereHas('vehicle', fn($vehicleQuery) => $vehicleQuery
                             ->where('registration_number', 'like', $like));
+                } elseif ($isAreaQuery) {
+                    $searchQuery
+                        ->where('notes', 'like', $like)
+                        ->orWhereHas('transportTeam', fn($teamQuery) => $teamQuery
+                            ->where('name', 'like', $like))
+                        ->orWhereHas('township', fn($townshipQuery) => $townshipQuery
+                            ->where('name', 'like', $like)
+                            ->orWhere('name_local', 'like', $like))
+                        ->orWhereHas('status', fn($statusQuery) => $statusQuery
+                            ->where('key', 'like', $like)
+                            ->orWhere('value', 'like', $like)
+                            ->orWhere('label', 'like', $like));
                 }
             });
         }
