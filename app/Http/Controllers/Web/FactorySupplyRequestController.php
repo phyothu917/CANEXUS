@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SupplyRequestAcceptRequest;
+use App\Http\Requests\SupplyRequestRejectRequest;
 use App\Models\SupplyRequest;
 use App\Services\SupplyRequestService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class FactorySupplyRequestController extends Controller
 {
@@ -20,22 +21,14 @@ class FactorySupplyRequestController extends Controller
      * Accept a pending request, either fully or partially.
      */
     public function accept(
-        Request $request,
+        SupplyRequestAcceptRequest $request,
         string $roleSlug,
         SupplyRequest $supplyRequest
     ): RedirectResponse {
-        $this->authorize('accept', $supplyRequest);
         $this->service->acceptForFactory(
             $request->user(),
             $supplyRequest,
-            (float) $request->validate([
-                'accepted_quantity' => [
-                    'required',
-                    'numeric',
-                    'gt:0',
-                    'max:' . $supplyRequest->requested_quantity,
-                ],
-            ])['accepted_quantity']
+            (float) $request->validated('accepted_quantity')
         );
 
         return $this->reviewResponse($roleSlug, $supplyRequest, 'Supply request accepted successfully.');
@@ -45,17 +38,14 @@ class FactorySupplyRequestController extends Controller
      * Reject a pending request with a reason.
      */
     public function reject(
-        Request $request,
+        SupplyRequestRejectRequest $request,
         string $roleSlug,
         SupplyRequest $supplyRequest
     ): RedirectResponse {
-        $this->authorize('reject', $supplyRequest);
         $this->service->rejectForFactory(
             $request->user(),
             $supplyRequest,
-            $request->validate([
-                'rejection_reason' => ['required', 'string', 'max:2000'],
-            ])['rejection_reason']
+            $request->validated('rejection_reason')
         );
 
         return $this->reviewResponse($roleSlug, $supplyRequest, 'Supply request rejected.');

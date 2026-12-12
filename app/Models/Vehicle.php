@@ -23,6 +23,11 @@ class Vehicle extends BaseModel
         ];
     }
 
+    public function defaultSelectColumns(): array
+    {
+        return array_merge(parent::defaultSelectColumns(), ['created_at', 'updated_at']);
+    }
+
     public function factory(): BelongsTo
     {
         return $this->belongsTo(Factory::class);

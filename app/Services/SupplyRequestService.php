@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\SupplyRequestInterface;
+use App\Http\Requests\SupplyRequestIndexRequest;
 use App\Models\Factory;
 use App\Models\FactoryMembership;
 use App\Models\MasterDataCategory;
@@ -13,7 +14,6 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SupplyRequestService extends Common
@@ -71,12 +71,7 @@ class SupplyRequestService extends Common
         }
 
         $statuses = $this->supplyRequestStatusItems();
-        $filters = request()->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in($statuses->pluck('key')->all())],
-            'region_id' => ['nullable', 'integer', 'min:1'],
-            'submitted' => ['nullable', Rule::in(['today', '7_days', '30_days', '90_days'])],
-        ]);
+        $filters = app(SupplyRequestIndexRequest::class)->validated();
 
         return array_merge(
             $this->factoryRequestOverview($user, $filters),

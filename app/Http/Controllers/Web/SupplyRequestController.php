@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SupplyRequestEstimateRequest;
 use App\Models\Factory;
 use App\Models\SupplyRequest;
 use App\Models\Township;
@@ -19,15 +20,9 @@ class SupplyRequestController extends Controller
         $this->bladeFolder = 'farmer.supply-requests';
     }
 
-    public function estimate(Request $request, Factory $factory): JsonResponse
+    public function estimate(SupplyRequestEstimateRequest $request, Factory $factory): JsonResponse
     {
-        $this->authorize('create', SupplyRequest::class);
-
-        $data = $request->validate([
-            'township_id' => ['required', 'integer', 'exists:townships,id'],
-            'requested_quantity' => ['required', 'numeric', 'gt:0'],
-            'expected_harvest_date' => ['required', 'date'],
-        ]);
+        $data = $request->validated();
 
         $estimate = $this->service->estimateForFactory(
             $request->user(),

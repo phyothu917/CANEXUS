@@ -4,6 +4,22 @@
 @section('description', 'My assignments, delivery history and assigned vehicle.')
 
 @section('content')
+    @php
+        $vehicleCount = $vehicleAssignments->count();
+        $myVehicleValue = match ($vehicleCount) {
+            0 => 'Not assigned',
+            1 => $vehicleAssignments->first()->vehicle?->registration_number ?? 'Assigned',
+            default => $vehicleCount . ' assigned',
+        };
+        $assignedVehicle = $vehicleAssignments->first()?->vehicle;
+        $myVehicleUrl = $assignedVehicle
+            ? route('role.my-vehicle.show', [
+                'roleSlug' => $roleSlugs[$activeRole->id],
+                'id' => $assignedVehicle->getKey(),
+            ])
+            : null;
+    @endphp
+
     <section aria-labelledby="driver-dashboard-heading">
         <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -141,12 +157,17 @@
 
             @if ($membership->status === \App\Models\FactoryMembership::STATUS_APPROVED)
                 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    @foreach ([['My Assignments', '0', 'route', 'Current and upcoming trips'], ['Delivery History', '0', 'clipboard-check', 'Completed delivery trips'], ['My Vehicle', 'Not assigned', 'truck', 'Your current vehicle']] as [$label, $value, $icon, $description])
-                        <article class="surface-card p-5">
+                    @foreach ([['My Assignments', '0', 'route', 'Current and upcoming trips', null], ['Delivery History', '0', 'clipboard-check', 'Completed delivery trips', null], ['My Vehicle', $myVehicleValue, 'truck', 'Your current vehicle', $myVehicleUrl]] as [$label, $value, $icon, $description, $url])
+                        @if ($url)
+                            <a href="{{ $url }}" class="surface-card p-5 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500">
+                        @else
+                            <article class="surface-card p-5">
+                        @endif
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <p class="text-sm font-medium text-slate-500">{{ $label }}</p>
-                                    <p class="mt-3 text-2xl font-semibold tracking-tight text-slate-900">{{ $value }}
+                                    <p class="mt-3 truncate text-xl font-semibold tracking-tight text-slate-900" title="{{ $value }}">
+                                        {{ $value }}
                                     </p>
                                     <p class="mt-1 text-xs text-slate-500">{{ $description }}</p>
                                 </div>
@@ -155,7 +176,11 @@
                                     <x-icon name="{{ $icon }}" class="h-5 w-5" />
                                 </span>
                             </div>
-                        </article>
+                        @if ($url)
+                            </a>
+                        @else
+                            </article>
+                        @endif
                     @endforeach
                 </div>
 
@@ -169,15 +194,29 @@
                         </p>
                     </div>
                     <div class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 sm:p-6">
-                        @foreach ([['My Assignments', 'View current and upcoming transport assignments.', 'route'], ['Delivery History', 'Review completed and previously delivered trips.', 'clipboard-check'], ['My Vehicle', 'View the vehicle currently assigned to you.', 'truck']] as [$label, $description, $icon])
-                            <article class="rounded-xl border border-slate-200 p-4">
+                        @foreach ([['My Assignments', 'View current and upcoming transport assignments.', 'route', null], ['Delivery History', 'Review completed and previously delivered trips.', 'clipboard-check', null], ['My Vehicle', 'View the vehicle currently assigned to you.', 'truck', $myVehicleUrl]] as [$label, $description, $icon, $url])
+                            @if ($url)
+                                <a href="{{ $url }}" class="rounded-xl border border-slate-200 p-4 transition hover:border-amber-200 hover:bg-amber-50/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500">
+                            @else
+                                <article class="rounded-xl border border-slate-200 p-4">
+                            @endif
                                 <span
                                     class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
                                     <x-icon name="{{ $icon }}" class="h-[18px] w-[18px]" />
                                 </span>
                                 <h4 class="mt-3 text-sm font-semibold text-slate-900">{{ $label }}</h4>
                                 <p class="mt-1 text-xs leading-5 text-slate-500">{{ $description }}</p>
-                            </article>
+                                @if ($url)
+                                    <span class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+                                        View vehicle
+                                        <x-icon name="arrow-right" class="h-3.5 w-3.5" />
+                                    </span>
+                                @endif
+                            @if ($url)
+                                </a>
+                            @else
+                                </article>
+                            @endif
                         @endforeach
                     </div>
                 </section>

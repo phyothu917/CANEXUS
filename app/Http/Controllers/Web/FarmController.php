@@ -16,3 +16,4 @@ class FarmController extends Controller
         parent::__construct($this->farmService);
     }
 }
+

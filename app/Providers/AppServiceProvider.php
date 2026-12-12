@@ -28,6 +28,14 @@ use App\Contracts\FactoryProcurementAreaInterface;
 use App\Repositories\FactoryProcurementAreaRepository;
 use App\Contracts\SupplyRequestInterface;
 use App\Repositories\SupplyRequestRepository;
+use App\Contracts\TransportTeamInterface;
+use App\Repositories\TransportTeamRepository;
+use App\Contracts\TransportTeamAreaInterface;
+use App\Repositories\TransportTeamAreaRepository;
+use App\Contracts\TransportTeamMemberInterface;
+use App\Repositories\TransportTeamMemberRepository;
+use App\Contracts\VehicleInterface;
+use App\Repositories\VehicleRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 
@@ -96,6 +104,10 @@ class AppServiceProvider extends ServiceProvider
             FactoryProcurementAreaRepository::class
         );
         $this->app->bind(SupplyRequestInterface::class, SupplyRequestRepository::class);
+        $this->app->bind(TransportTeamInterface::class, TransportTeamRepository::class);
+        $this->app->bind(TransportTeamAreaInterface::class, TransportTeamAreaRepository::class);
+        $this->app->bind(TransportTeamMemberInterface::class, TransportTeamMemberRepository::class);
+        $this->app->bind(VehicleInterface::class, VehicleRepository::class);
     }
 
     public function boot(): void

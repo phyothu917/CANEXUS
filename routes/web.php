@@ -28,6 +28,10 @@ use App\Http\Controllers\Web\FactoryMembershipController;
 use App\Http\Controllers\Web\ProcurementController;
 use App\Http\Controllers\Web\FactoryCanePriceController;
 use App\Http\Controllers\Web\FactoryProcurementAreaController;
+use App\Http\Controllers\Web\TransportTeamController;
+use App\Http\Controllers\Web\TransportTeamAreaController;
+use App\Http\Controllers\Web\TransportTeamMemberController;
+use App\Http\Controllers\Web\VehicleController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -178,6 +182,9 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         Route::get('/factory-memberships', [FactoryMembershipController::class, 'index'])
             ->name('factory-memberships.index');
 
+        Route::get('/my-vehicle/{id}', [VehicleController::class, 'show'])
+            ->name('my-vehicle.show');
+
         Route::prefix('factory/supply-requests')
             ->name('factory.supply-requests.')
             ->group(function () {
@@ -189,6 +196,52 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                     ->name('accept');
                 Route::put('/{supplyRequest}/reject', [FactorySupplyRequestController::class, 'reject'])
                     ->name('reject');
+            });
+
+        Route::prefix('transport-teams')
+            ->name('transport-teams.')
+            ->group(function () {
+                Route::get('/', [TransportTeamController::class, 'index'])->name('index');
+                Route::get('/create', [TransportTeamController::class, 'createPage'])->name('create');
+                Route::post('/', [TransportTeamController::class, 'store'])->name('store');
+                Route::get('/{id}', [TransportTeamController::class, 'show'])->name('show');
+                Route::get('/{id}/edit', [TransportTeamController::class, 'editPage'])->name('edit');
+                Route::put('/{id}', [TransportTeamController::class, 'update'])->name('update');
+                Route::delete('/{id}', [TransportTeamController::class, 'destroy'])->name('destroy');
+            });
+
+        Route::prefix('transport-team-areas')
+            ->name('transport-team-areas.')
+            ->group(function () {
+                Route::get('/', [TransportTeamAreaController::class, 'index'])->name('index');
+                Route::get('/create', [TransportTeamAreaController::class, 'createPage'])->name('create');
+                Route::post('/', [TransportTeamAreaController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [TransportTeamAreaController::class, 'editPage'])->name('edit');
+                Route::put('/{id}', [TransportTeamAreaController::class, 'update'])->name('update');
+                Route::delete('/{id}', [TransportTeamAreaController::class, 'destroy'])->name('destroy');
+            });
+
+        Route::prefix('transport-team-members')
+            ->name('transport-team-members.')
+            ->group(function () {
+                Route::get('/', [TransportTeamMemberController::class, 'index'])->name('index');
+                Route::get('/create', [TransportTeamMemberController::class, 'createPage'])->name('create');
+                Route::post('/', [TransportTeamMemberController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [TransportTeamMemberController::class, 'editPage'])->name('edit');
+                Route::put('/{id}', [TransportTeamMemberController::class, 'update'])->name('update');
+                Route::delete('/{id}', [TransportTeamMemberController::class, 'destroy'])->name('destroy');
+            });
+
+        Route::prefix('vehicles')
+            ->name('vehicles.')
+            ->group(function () {
+                Route::get('/', [VehicleController::class, 'index'])->name('index');
+                Route::get('/create', [VehicleController::class, 'createPage'])->name('create');
+                Route::post('/', [VehicleController::class, 'store'])->name('store');
+                Route::get('/{id}', [VehicleController::class, 'show'])->name('show');
+                Route::get('/{id}/edit', [VehicleController::class, 'editPage'])->name('edit');
+                Route::put('/{id}', [VehicleController::class, 'update'])->name('update');
+                Route::delete('/{id}', [VehicleController::class, 'destroy'])->name('destroy');
             });
 
         // Procurement Management

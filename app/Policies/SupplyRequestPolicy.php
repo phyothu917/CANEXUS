@@ -94,7 +94,6 @@ class SupplyRequestPolicy
 
             return (int) $membership?->factory_id === (int) $supplyRequest->factory_id;
         }
-
         return false;
     }
 }

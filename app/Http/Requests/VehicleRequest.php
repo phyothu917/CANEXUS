@@ -2,14 +2,23 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Vehicle;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class VehicleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $factoryId = filter_var($this->input('factory_id'), FILTER_VALIDATE_INT);
+        $user = $this->user();
+
+        if ($factoryId === false || $user === null) {
+            return $user !== null;
+        }
+
+        return Gate::forUser($user)->allows('manageFactory', [Vehicle::class, $factoryId]);
     }
 
     public function rules(): array
@@ -27,7 +36,7 @@ class VehicleRequest extends FormRequest
             'vehicle_type' => ['required', 'string', 'max:255'],
             'capacity_tons' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'status_id' => ['required', 'integer'],
+            'status_id' => ['sometimes', 'required', 'integer', 'exists:master_data_items,id'],
         ];
     }
 }

@@ -9,6 +9,7 @@ use App\Models\Factory;
 use App\Models\FactoryJoinRequest;
 use App\Models\FactoryMembership;
 use App\Support\AdminDashboardAccess;
+use App\Services\TransportTeamMemberService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -195,11 +196,14 @@ class DashboardController
                 ->first();
 
             $factory = $membership?->factory ?? $joinRequest?->factory;
+            $vehicleAssignments = app(TransportTeamMemberService::class)
+                ->getVehiclesForDriver($user);
 
             return view('transport.driver-dashboard', [
                 'factory' => $factory,
                 'membership' => $membership,
                 'joinRequest' => $joinRequest,
+                'vehicleAssignments' => $vehicleAssignments,
                 'availableFactories' => Factory::query()
                     ->where('is_active', true)
                     ->orderBy('name')

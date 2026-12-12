@@ -102,7 +102,28 @@
                             'key' => 'transportation',
                             'label' => 'Transportation',
                             'icon' => 'truck',
-                            'children' => ['Transport Assignment', 'Team Management', 'Vehicles', 'Trip History'],
+                            'children' => [
+                                [
+                                    'label' => 'Team Management',
+                                    'route' => 'role.transport-teams.index',
+                                    'active' => 'role.transport-teams.*',
+                                ],
+                                [
+                                    'label' => 'Service Areas',
+                                    'route' => 'role.transport-team-areas.index',
+                                    'active' => 'role.transport-team-areas.*',
+                                ],
+                                [
+                                    'label' => 'Vehicles',
+                                    'route' => 'role.vehicles.index',
+                                    'active' => 'role.vehicles.*',
+                                ],
+                                [
+                                    'label' => 'Drivers',
+                                    'route' => 'role.transport-team-members.index',
+                                    'active' => 'role.transport-team-members.*',
+                                ],
+                            ],
                         ],
                         [
                             'key' => 'delivery',
@@ -156,7 +177,7 @@
                 <nav class="space-y-1" aria-label="Factory Workspace" x-data="{
                     openMenus: {
                         capacity: {{ request()->routeIs('role.procurement.*') ? 'true' : 'false' }},
-                        transportation: false,
+                        transportation: {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*', 'role.vehicles.*', 'role.transport-team-members.*') ? 'true' : 'false' }},
                         delivery: false,
                         payments: false,
                         records: false,
@@ -254,6 +275,19 @@
                                                     'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' =>
                                                         !request()->routeIs('role.procurement.*') ||
                                                         request('tab', 'seasons') !== ($child['tab'] ?? null),
+                                                ])>
+                                                <span>{{ $childLabel }}</span>
+                                            </a>
+                                        @elseif ($childRoute)
+                                            <a href="{{ route($childRoute, [
+                                                'roleSlug' => $roleSlugs[$activeRole->id],
+                                            ]) }}"
+                                                @click="sidebarOpen = false" @class([
+                                                    'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
+                                                    'bg-slate-800 font-medium text-white' => request()->routeIs(
+                                                        $child['active'] ?? $childRoute),
+                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs(
+                                                        $child['active'] ?? $childRoute),
                                                 ])>
                                                 <span>{{ $childLabel }}</span>
                                             </a>
@@ -374,7 +408,28 @@
                             'key' => 'transportation',
                             'label' => 'Transportation',
                             'icon' => 'truck',
-                            'children' => ['Transport Assignment', 'Team Management', 'Vehicles', 'Trip History'],
+                            'children' => [
+                                [
+                                    'label' => 'Team Management',
+                                    'route' => 'role.transport-teams.index',
+                                    'active' => 'role.transport-teams.*',
+                                ],
+                                [
+                                    'label' => 'Service Areas',
+                                    'route' => 'role.transport-team-areas.index',
+                                    'active' => 'role.transport-team-areas.*',
+                                ],
+                                [
+                                    'label' => 'Vehicles',
+                                    'route' => 'role.vehicles.index',
+                                    'active' => 'role.vehicles.*',
+                                ],
+                                [
+                                    'label' => 'Drivers',
+                                    'route' => 'role.transport-team-members.index',
+                                    'active' => 'role.transport-team-members.*',
+                                ],
+                            ],
                         ],
                         [
                             'key' => 'delivery',
@@ -410,7 +465,7 @@
                 <nav class="space-y-1" aria-label="Factory Operations" x-data="{
                     openMenus: {
                         capacity: {{ request()->routeIs('role.procurement.*') ? 'true' : 'false' }},
-                        transportation: false,
+                        transportation: {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*', 'role.vehicles.*', 'role.transport-team-members.*') ? 'true' : 'false' }},
                         delivery: false,
                         records: false
                     }
@@ -467,6 +522,19 @@
                                                     'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' =>
                                                         !request()->routeIs('role.procurement.*') ||
                                                         request('tab', 'seasons') !== $childTab,
+                                                ])>
+                                                <span>{{ $childLabel }}</span>
+                                            </a>
+                                        @elseif ($childRoute)
+                                            <a href="{{ route($childRoute, [
+                                                'roleSlug' => $roleSlugs[$activeRole->id],
+                                            ]) }}"
+                                                @click="sidebarOpen = false" @class([
+                                                    'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
+                                                    'bg-slate-800 font-medium text-white' => request()->routeIs(
+                                                        $child['active'] ?? $childRoute),
+                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs(
+                                                        $child['active'] ?? $childRoute),
                                                 ])>
                                                 <span>{{ $childLabel }}</span>
                                             </a>
@@ -669,13 +737,42 @@
                             'key' => 'vehicles',
                             'label' => 'Vehicles',
                             'icon' => 'truck',
-                            'children' => ['Available Vehicles', 'Vehicle Status'],
+                            'children' => [
+                                [
+                                    'label' => 'Manage Vehicles',
+                                    'route' => 'role.vehicles.index',
+                                    'active' => 'role.vehicles.*',
+                                ],
+                            ],
                         ],
                         [
                             'key' => 'drivers',
                             'label' => 'Drivers',
                             'icon' => 'users',
-                            'children' => ['Active Drivers', 'Driver Availability'],
+                            'children' => [
+                                [
+                                    'label' => 'Manage Drivers',
+                                    'route' => 'role.transport-team-members.index',
+                                    'active' => 'role.transport-team-members.*',
+                                ],
+                            ],
+                        ],
+                        [
+                            'key' => 'team-management',
+                            'label' => 'Transport Teams',
+                            'icon' => 'users-round',
+                            'children' => [
+                                [
+                                    'label' => 'Teams',
+                                    'route' => 'role.transport-teams.index',
+                                    'active' => 'role.transport-teams.*',
+                                ],
+                                [
+                                    'label' => 'Service Areas',
+                                    'route' => 'role.transport-team-areas.index',
+                                    'active' => 'role.transport-team-areas.*',
+                                ],
+                            ],
                         ],
                         [
                             'key' => 'transport-records',
@@ -700,8 +797,9 @@
                     openMenus: {
                         'vehicle-assignments': false,
                         'my-driving': false,
-                        vehicles: false,
-                        drivers: false,
+                        vehicles: {{ request()->routeIs('role.vehicles.*') ? 'true' : 'false' }},
+                        drivers: {{ request()->routeIs('role.transport-team-members.*') ? 'true' : 'false' }},
+                        'team-management': {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*') ? 'true' : 'false' }},
                         'transport-records': false
                     }
                 }">
@@ -736,11 +834,29 @@
                                 <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed"
                                     x-transition class="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3">
                                     @foreach ($module['children'] as $child)
-                                        <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
-                                            title="This module has not been implemented yet">
-                                            <span>{{ $child }}</span>
-                                            <span class="shrink-0 text-[10px] text-slate-500">Soon</span>
-                                        </div>
+                                        @php
+                                            $childLabel = is_array($child) ? $child['label'] ?? '' : $child;
+                                            $childRoute = is_array($child) ? $child['route'] ?? null : null;
+                                            $childActive = is_array($child) ? $child['active'] ?? $childRoute : null;
+                                        @endphp
+                                        @if ($childRoute)
+                                            <a href="{{ route($childRoute, [
+                                                'roleSlug' => $roleSlugs[$activeRole->id],
+                                            ]) }}"
+                                                @click="sidebarOpen = false" @class([
+                                                    'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
+                                                    'bg-slate-800 font-medium text-white' => request()->routeIs($childActive),
+                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs($childActive),
+                                                ])>
+                                                <span>{{ $childLabel }}</span>
+                                            </a>
+                                        @else
+                                            <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
+                                                title="This module has not been implemented yet">
+                                                <span>{{ $childLabel }}</span>
+                                                <span class="shrink-0 text-[10px] text-slate-500">Soon</span>
+                                            </div>
+                                        @endif
                                     @endforeach
                                 </div>
                             </div>
@@ -762,6 +878,9 @@
                 {{-- DRIVER NAVIGATION --}}
             @elseif ($activeRoleName === 'driver')
                 @php
+                        $driverVehicleId = isset($data) && $data instanceof \App\Models\Vehicle
+                            ? $data->getKey()
+                            : (isset($vehicleAssignments) ? $vehicleAssignments->first()?->vehicle_id : null);
                     $driverNavigation = [
                         [
                             'key' => 'my-assignments',
@@ -779,6 +898,8 @@
                             'key' => 'my-vehicle',
                             'label' => 'My Vehicle',
                             'icon' => 'truck',
+                            'route' => 'role.my-vehicle.show',
+                            'active' => 'role.my-vehicle.show',
                             'children' => [],
                         ],
                         [
@@ -811,7 +932,31 @@
                     </a>
 
                     @foreach ($driverNavigation as $module)
-                        @if (count($module['children']) > 0)
+                        @if (!empty($module['route']) && $driverVehicleId)
+                            <a href="{{ route($module['route'], [
+                                'roleSlug' => $roleSlugs[$activeRole->id],
+                                'id' => $driverVehicleId,
+                            ]) }}"
+                                @click="sidebarOpen = false" @class([
+                                    'sidebar-link',
+                                    'sidebar-link-active' => request()->routeIs($module['active'] ?? $module['route']),
+                                ])
+                                :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ $module['label'] }}</span>
+                            </a>
+                        @elseif (($module['key'] ?? null) === 'my-vehicle')
+                            <div class="sidebar-link cursor-not-allowed opacity-70"
+                                title="No vehicle is currently assigned">
+                                <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                    {{ $module['label'] }}
+                                </span>
+                                <span class="text-[10px] text-slate-500" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                    Not assigned
+                                </span>
+                            </div>
+                        @elseif (count($module['children']) > 0)
                             <div>
                                 <button type="button"
                                     @click="openMenus['{{ $module['key'] }}'] = !openMenus['{{ $module['key'] }}']"

@@ -15,3 +15,4 @@ class FactoryJoinRequestController extends Controller
         $this->bladeFolder = 'factory-join-requests';
     }
 }
+

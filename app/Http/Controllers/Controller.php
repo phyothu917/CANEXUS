@@ -45,7 +45,11 @@ abstract class Controller
 
         $this->authorize('create', $model::class);
 
-        return view($this->getBladePath());
+        $viewData = method_exists($this->service, 'getFormData')
+            ? $this->service->getFormData()
+            : [];
+
+        return view($this->getBladePath(), $viewData);
     }
     // --------------------
     // GENERIC EDIT PAGE
@@ -62,9 +66,13 @@ abstract class Controller
 
         $this->authorize('update', $model);
 
-        return view($this->getBladePath(), [
-            'data' => $model,
-        ]);
+        $viewData = ['data' => $model];
+
+        if (method_exists($this->service, 'getFormData')) {
+            $viewData = array_merge($viewData, $this->service->getFormData($model));
+        }
+
+        return view($this->getBladePath(), $viewData);
     }
     // --------------------
     // INDEX
@@ -131,9 +139,17 @@ abstract class Controller
 
         $this->authorize('view', $model);
 
-        return $this->isApiRequest()
-            ? $this->apiResponse($this->formatModelData($model))
-            : view($this->getBladePath(), ['data' => $model]);
+        if ($this->isApiRequest()) {
+            return $this->apiResponse($this->formatModelData($model));
+        }
+
+        $viewData = ['data' => $model];
+
+        if (method_exists($this->service, 'getShowData')) {
+            $viewData = array_merge($viewData, $this->service->getShowData($model));
+        }
+
+        return view($this->getBladePath(), $viewData);
     }
     // --------------------
     // STORE

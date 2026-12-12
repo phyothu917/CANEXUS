@@ -114,6 +114,11 @@ return [
                 'user:id,first_name,middle_name,last_name,email',
                 'supplyRequests:id,farmer_id,factory_id,procurement_season_id,farm_id,township_id,request_number,status_id',
             ],
+            'role_scope' => [
+                'column' => 'user_id',
+                'account_role' => 'user',
+                'owner' => 'user',
+            ],
         ],
 
         App\Models\ActivityLog::class => [
