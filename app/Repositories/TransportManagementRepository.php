@@ -165,11 +165,6 @@ abstract class TransportManagementRepository extends BaseRepository implements T
                     ->whereHas('user.role', fn($query) => $query->where('name', 'driver'))
                     ->orderBy('id')
                     ->get(),
-                'vehicles' => Vehicle::query()
-                    ->with('factory:id,name')
-                    ->whereIn('factory_id', $factoryIds)
-                    ->orderBy('registration_number')
-                    ->get(['id', 'factory_id', 'registration_number']),
                 'activeStatus' => $this->activeStatusItem(),
             ]);
         }

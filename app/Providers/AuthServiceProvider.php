@@ -10,6 +10,8 @@ use App\Models\Organization;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\TripAssignment;
+use App\Models\SupplyRequest;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\CommonTablePolicy;
 use App\Policies\MasterDataCategoryPolicy;
@@ -18,6 +20,8 @@ use App\Policies\OrganizationPolicy;
 use App\Policies\PermissionPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
+use App\Policies\TripAssignmentPolicy;
+use App\Policies\SupplyRequestPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -33,6 +37,8 @@ class AuthServiceProvider extends ServiceProvider
         CommonTable::class => CommonTablePolicy::class,
         MasterDataCategory::class => MasterDataCategoryPolicy::class,
         MasterDataItem::class => MasterDataItemPolicy::class,
+        TripAssignment::class => TripAssignmentPolicy::class,
+        SupplyRequest::class => SupplyRequestPolicy::class,
     ];
 
     public function boot(): void

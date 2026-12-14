@@ -14,5 +14,20 @@ class FactoryJoinRequestController extends Controller
 
         $this->bladeFolder = 'factory-join-requests';
     }
+
+    protected function generateResponse(array $data = [], ?string $message = null)
+    {
+        if ($this->isApiRequest()) {
+            return $this->apiResponse($data, 200, $message);
+        }
+
+        $redirect = redirect()->route('role.dashboard', [
+            'roleSlug' => request()->route('roleSlug'),
+        ]);
+
+        return $message
+            ? $redirect->with('success', $message)
+            : $redirect;
+    }
 }
 

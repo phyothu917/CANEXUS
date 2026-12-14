@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TripStatusHistory extends BaseModel
 {
+    protected $table = 'trip_status_history';
+
     public $timestamps = false;
 
     protected $fillable = [

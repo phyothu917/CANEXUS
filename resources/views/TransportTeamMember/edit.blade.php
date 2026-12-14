@@ -7,7 +7,7 @@
     <section>
         <x-crud.page-heading
             title="Edit Transport Driver"
-            description="Update the team, driver, vehicle, or status."
+            description="Update the team, driver, or status."
             :back-url="route('role.transport-team-members.index', ['roleSlug' => request()->route('roleSlug')])"
             back-label="Back to drivers"
         />

@@ -21,6 +21,11 @@ class SupplyRequest extends BaseModel
         'farm_name_snapshot',
         'farm_location',
         'township_id',
+        'transport_team_id',
+        'transport_assigned_at',
+        'transport_assigned_by',
+        'transport_scheduled_at',
+        'transport_note',
         'requested_quantity',
         'accepted_quantity',
         'expected_harvest_date',
@@ -66,12 +71,16 @@ class SupplyRequest extends BaseModel
             'estimated_gross_amount' => 'decimal:2',
             'estimated_net_amount' => 'decimal:2',
             'reviewed_at' => 'datetime',
+            'transport_assigned_at' => 'datetime',
+            'transport_scheduled_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
+        parent::booted();
+
         static::creating(function (SupplyRequest $supplyRequest) {
             if (empty($supplyRequest->request_number)) {
                 $supplyRequest->request_number = 'CAN-'
@@ -120,6 +129,43 @@ class SupplyRequest extends BaseModel
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
+    public function transportTeam(): BelongsTo
+    {
+        return $this->belongsTo(TransportTeam::class);
+    }
+
+    public function transportAssignedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'transport_assigned_by');
+    }
+
+    public function tripAssignments(): HasMany
+    {
+        return $this->hasMany(TripAssignment::class);
+    }
+
+    public function getCollectedTonnageAttribute(): float
+    {
+        $collected = 0.0;
+
+        foreach ($this->tripAssignments as $trip) {
+            if ($trip->status?->key !== 'delivered') {
+                continue;
+            }
+
+            $collected += $trip->deliveryRecord
+                ? (float) $trip->deliveryRecord->net_weight_tons
+                : (float) $trip->planned_tonnage;
+        }
+
+        return $collected;
+    }
+
+    public function getRemainingTonnageAttribute(): float
+    {
+        return max(0.0, (float) $this->accepted_quantity - $this->collected_tonnage);
     }
 
     public function paymentDetails(): HasOne

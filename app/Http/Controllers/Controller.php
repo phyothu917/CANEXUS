@@ -94,12 +94,17 @@ abstract class Controller
             . '_page_' . $page
             . '_' . md5(json_encode($filters));
 
-        $items = $this->rememberCache(
-            $modelClass,
-            fn() => $this->service->allByRole($role),
-            $cacheKey,
-            60
-        );
+        $roleScope = config('eager.models.' . $modelClass . '.role_scope', []);
+        $cacheable = ($roleScope['cacheable'] ?? true) !== false;
+
+        $items = $cacheable
+            ? $this->rememberCache(
+                $modelClass,
+                fn() => $this->service->allByRole($role),
+                $cacheKey,
+                60
+            )
+            : $this->service->allByRole($role);
 
         // Extra data from service (like stats, statuses)
         $extraData = method_exists($this->service, 'getIndexData')

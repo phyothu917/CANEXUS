@@ -557,11 +557,15 @@ class CanexusSampleDataSeeder extends Seeder
         foreach ($definitions as $index => [$requestNumber, $factoryKey, $driverKey, $planned, $status, $gross, $tare]) {
             $requestId = $this->requests[$requestNumber];
             $tripNumber = $index + 1;
+            $globalTripNumber = (int) DB::table('trip_assignments')->max('trip_number') + 1;
+            $tripCode = 'TRIP-' . now()->format('Ymd') . '-' . str_pad((string) $globalTripNumber, 6, '0', STR_PAD_LEFT);
 
             $trip = $this->firstOrCreate('trip_assignments', [
                 'supply_request_id' => $requestId,
                 'trip_number' => $tripNumber,
             ], [
+                'trip_number' => $globalTripNumber,
+                'trip_code' => $tripCode,
                 'transport_team_id' => $this->teams[$factoryKey],
                 'driver_team_member_id' => $this->teamMembers[$driverKey],
                 'vehicle_id' => $this->vehicles[$driverKey],

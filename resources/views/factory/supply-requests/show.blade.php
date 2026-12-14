@@ -20,7 +20,7 @@
             ->orderByDesc('starting_date')
             ->orderByDesc('id')
             ->first();
-        $status = $supplyRequest->statusItem->key;
+        $status = $supplyRequest->statusItem?->key ?? 'unknown';
         $statusClasses = match ($status) {
             'pending' => 'border-amber-200 bg-amber-50 text-amber-800',
             'accepted' => 'border-emerald-200 bg-emerald-50 text-emerald-800',
@@ -82,6 +82,34 @@
                                 class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
                             <p class="mt-1 text-xs text-slate-500">Maximum {{ number_format((float) $supplyRequest->requested_quantity, 2) }} tons.</p>
                         </div>
+                        <div class="mt-4">
+                            <label for="transport_scheduled_at" class="text-sm font-medium text-slate-700">When we will bring the truck</label>
+                            <input id="transport_scheduled_at" name="transport_scheduled_at" type="datetime-local"
+                                min="{{ now()->format('Y-m-d\\TH:i') }}" required
+                                value="{{ old('transport_scheduled_at') }}"
+                                class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                            <x-input-error :messages="$errors->get('transport_scheduled_at')" />
+                        </div>
+                        <div class="mt-4">
+                            <label for="transport_team_id" class="text-sm font-medium text-slate-700">Transport team that will collect the cane</label>
+                            <select id="transport_team_id" name="transport_team_id" required
+                                class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                <option value="">Select transport team</option>
+                                @foreach ($transportTeams as $transportTeam)
+                                    <option value="{{ $transportTeam->id }}" @selected((int) old('transport_team_id') === (int) $transportTeam->id)>
+                                        {{ $transportTeam->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('transport_team_id')" />
+                        </div>
+                        <div class="mt-4">
+                            <label for="transport_note" class="text-sm font-medium text-slate-700">Note for farmer</label>
+                            <textarea id="transport_note" name="transport_note" rows="3" maxlength="2000"
+                                class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                placeholder="Example: Truck will arrive at the farm gate at 6:00 AM.">{{ old('transport_note') }}</textarea>
+                            <x-input-error :messages="$errors->get('transport_note')" />
+                        </div>
                         <button type="submit" class="btn-primary mt-5 w-full gap-2 py-3 font-semibold">
                             <x-icon name="check" class="h-4 w-4" />
                             Accept Supply Request
@@ -115,6 +143,18 @@
                             <dt class="text-sm text-slate-500">Accepted quantity</dt>
                             <dd class="mt-1 font-medium text-slate-900">{{ number_format((float) $supplyRequest->accepted_quantity, 2) }} tons</dd>
                         </div>
+                        @if ($supplyRequest->transport_scheduled_at)
+                            <div>
+                                <dt class="text-sm text-slate-500">Scheduled transport</dt>
+                                <dd class="mt-1 font-medium text-slate-900">{{ $supplyRequest->transport_scheduled_at->format('d M Y, h:i A') }}</dd>
+                            </div>
+                        @endif
+                        @if ($supplyRequest->transportTeam)
+                            <div>
+                                <dt class="text-sm text-slate-500">Transport team</dt>
+                                <dd class="mt-1 font-medium text-slate-900">{{ $supplyRequest->transportTeam->name }}</dd>
+                            </div>
+                        @endif
                     @endif
                     @if ($supplyRequest->rejection_reason)
                         <div class="sm:col-span-2">

@@ -28,7 +28,10 @@ class FactorySupplyRequestController extends Controller
         $this->service->acceptForFactory(
             $request->user(),
             $supplyRequest,
-            (float) $request->validated('accepted_quantity')
+            (float) $request->validated('accepted_quantity'),
+            $request->validated('transport_scheduled_at'),
+            (int) $request->validated('transport_team_id'),
+            $request->validated('transport_note')
         );
 
         return $this->reviewResponse($roleSlug, $supplyRequest, 'Supply request accepted successfully.');

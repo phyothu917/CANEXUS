@@ -121,7 +121,6 @@ class OAuthController extends Controller
                     'factory_manager',
                     'warehouse',
                     'transport_leader',
-                    'driver',
                 ]),
             ],
         ]);

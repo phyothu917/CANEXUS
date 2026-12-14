@@ -5,7 +5,7 @@
 @section('content')
     @php
         $supplyRequest = $data;
-        $status = $supplyRequest->statusItem->key;
+        $status = $supplyRequest->statusItem?->key ?? 'unknown';
 
         $statusClasses = match ($status) {
             'pending' => 'bg-amber-50 text-amber-800 border-amber-200',
@@ -82,6 +82,32 @@
                     <p class="mt-2 text-sm leading-6 text-red-700">
                         {{ $supplyRequest->rejection_reason }}
                     </p>
+                </div>
+            @endif
+
+            @if ($status === 'accepted')
+                <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+                    <h2 class="font-bold text-emerald-800">Transportation Schedule</h2>
+                    @if ($supplyRequest->transport_scheduled_at)
+                        <p class="mt-2 text-sm leading-6 text-emerald-800">
+                            The factory scheduled transport for
+                            <strong>{{ $supplyRequest->transport_scheduled_at->format('d M Y, h:i A') }}</strong>.
+                        </p>
+                    @else
+                        <p class="mt-2 text-sm leading-6 text-emerald-800">
+                            Your request has been accepted. The factory will add the transport schedule soon.
+                        </p>
+                    @endif
+                    @if ($supplyRequest->transport_team)
+                        <p class="mt-2 text-sm text-emerald-800">
+                            Assigned transport team: <strong>{{ $supplyRequest->transport_team->name }}</strong>
+                        </p>
+                    @endif
+                    @if ($supplyRequest->transport_note)
+                        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-emerald-900">
+                            {{ $supplyRequest->transport_note }}
+                        </p>
+                    @endif
                 </div>
             @endif
 

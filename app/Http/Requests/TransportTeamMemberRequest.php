@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\FactoryMembership;
 use App\Models\TransportTeam;
-use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -36,29 +34,8 @@ class TransportTeamMemberRequest extends FormRequest
                 'integer',
                 Rule::exists('transport_teams', 'id'),
             ],
-            'factory_membership_id' => [
-                'required',
-                'integer',
-                Rule::exists('factory_memberships', 'id')
-                    ->where('factory_id', $teamFactoryId)
-                    ->where('status', FactoryMembership::STATUS_ACTIVE)
-                    ->where(function ($query) {
-                        $query->whereIn(
-                            'user_id',
-                            User::query()
-                                ->whereHas('role', fn ($roleQuery) => $roleQuery->where('name', 'driver'))
-                                ->select('id')
-                        );
-                    }),
-                Rule::unique('transport_team_members', 'factory_membership_id')->ignore($memberId),
-            ],
-            'vehicle_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('vehicles', 'id')
-                    ->where('factory_id', $teamFactoryId),
-                Rule::unique('transport_team_members', 'vehicle_id')->ignore($memberId),
-            ],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
             'status_id' => ['sometimes', 'required', 'integer', 'exists:master_data_items,id'],
         ];
     }

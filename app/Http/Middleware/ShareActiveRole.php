@@ -22,6 +22,7 @@ class ShareActiveRole
 
             if ($activeRole) {
                 $request->session()->put('active_role_id', $activeRole->id);
+                $request->attributes->set('activeRole', $activeRole);
                 URL::defaults(['roleSlug' => $roleSlugs[$activeRole->id]]);
             } else {
                 $request->session()->forget('active_role_id');

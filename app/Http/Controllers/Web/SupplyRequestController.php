@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SupplyRequestEstimateRequest;
 use App\Models\Factory;
 use App\Models\SupplyRequest;
-use App\Models\Township;
 use App\Services\SupplyRequestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\SupplyRequestRequest;
 
 class SupplyRequestController extends Controller
 {
@@ -27,13 +28,27 @@ class SupplyRequestController extends Controller
         $estimate = $this->service->estimateForFactory(
             $request->user(),
             $factory,
-            Township::findOrFail($data['township_id']),
+            $data['township'],
             (float) $data['requested_quantity'],
             $data['expected_harvest_date']
         );
 
         return response()->json(['estimate' => $estimate]);
     }
+
+    public function submit(SupplyRequestRequest $request, Factory $factory): RedirectResponse
+    {
+        $supplyRequest = $this->service->submitForFarmer(
+            $request->user(),
+            $factory,
+            $request->validated()
+        );
+
+        return redirect()
+            ->route('supply-requests.show', $supplyRequest)
+            ->with('success', 'Your supply request was submitted successfully.');
+    }
+
 
     /**
      * Cancel a pending request belonging to the authenticated farmer.

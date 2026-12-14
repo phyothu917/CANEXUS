@@ -32,6 +32,7 @@ use App\Http\Controllers\Web\TransportTeamController;
 use App\Http\Controllers\Web\TransportTeamAreaController;
 use App\Http\Controllers\Web\TransportTeamMemberController;
 use App\Http\Controllers\Web\VehicleController;
+use App\Http\Controllers\Web\TripAssignmentController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -197,6 +198,20 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::put('/{supplyRequest}/reject', [FactorySupplyRequestController::class, 'reject'])
                     ->name('reject');
             });
+
+        Route::prefix('trip-assignments')
+            ->name('trip-assignments.')
+            ->group(function () {
+                Route::get('/', [TripAssignmentController::class, 'index'])->name('index');
+                Route::get('/create', [TripAssignmentController::class, 'createPage'])->name('create');
+                Route::post('/assign', [TripAssignmentController::class, 'store'])->name('assign');
+                Route::get('/{id}', [TripAssignmentController::class, 'show'])->name('show');
+                Route::put('/{id}/status', [TripAssignmentController::class, 'update'])
+                    ->name('status.update');
+            });
+
+        Route::get('/assigned-supply-requests', [DashboardController::class, 'assignedSupplyRequests'])
+            ->name('assigned-supply-requests.index');
 
         Route::prefix('transport-teams')
             ->name('transport-teams.')
@@ -416,7 +431,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('/factories/{factory}/supply-request', [
         SupplyRequestController::class,
-        'store',
+        'submit',
     ])->name('supply-requests.store');
 
     Route::get('/my-supply-requests', [

@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Contracts\BaseInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
@@ -103,10 +104,47 @@ class BaseRepository implements BaseInterface
         $query = $this->model->newQuery();
         $this->applyDefaultSelects($query);
         $this->applyRoleScope($query);
+        $query = $this->applyAllByRoleSearch(
+            $query,
+            trim((string) request()->query('search', ''))
+        );
 
         $page = request()->get('page', 1); // use ?page= from URL
-        return $query->orderBy($this->model->getKeyName(), 'asc')
-            ->paginate(10, ['*'], 'page', $page);
+        $orderColumn = $this->roleScope['order_column'] ?? $this->model->getKeyName();
+        $orderDirection = strtolower((string) ($this->roleScope['order_direction'] ?? 'asc'));
+        $orderDirection = in_array($orderDirection, ['asc', 'desc'], true)
+            ? $orderDirection
+            : 'asc';
+        $perPage = max(1, (int) ($this->roleScope['per_page'] ?? 10));
+
+        $results = $query->orderBy($orderColumn, $orderDirection)
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        return $results->withQueryString();
+    }
+
+    protected function applyAllByRoleSearch(Builder $query, string $search): Builder
+    {
+        return $query;
+    }
+
+    protected function applyRoleScopeConstraint(
+        Builder $query,
+        ?string $relation,
+        string $column,
+        array|Collection $values
+    ): void {
+        $values = collect($values)->map(fn ($value) => (int) $value)->unique()->values()->all();
+
+        if ($relation !== null) {
+            $query->whereHas(
+                $relation,
+                fn (Builder $relatedQuery) => $relatedQuery->whereIn($column, $values)
+            );
+            return;
+        }
+
+        $query->whereIn($column, $values);
     }
 
     protected function applyRoleScope(Builder $query): void
@@ -122,12 +160,13 @@ class BaseRepository implements BaseInterface
         }
 
         $column = $this->roleScope['column'] ?? 'factory_id';
+        $relation = $this->roleScope['relation'] ?? null;
         $accountRole = $this->roleScope['account_role'] ?? 'factory_account';
         $ownerRelation = $this->roleScope['owner_relation'] ?? 'factory';
 
         if ($user->role?->name === $accountRole) {
             if (($this->roleScope['owner'] ?? null) === 'user') {
-                $query->where($column, $user->getKey());
+                $this->applyRoleScopeConstraint($query, $relation, $column, [$user->getKey()]);
                 return;
             }
 
@@ -136,7 +175,12 @@ class BaseRepository implements BaseInterface
                 ? $user->{$ownerRelation}()->value('id')
                 : null;
 
-            $query->where($column, $factoryId ? (int) $factoryId : 0);
+            $this->applyRoleScopeConstraint(
+                $query,
+                $relation,
+                $column,
+                $factoryId ? [(int) $factoryId] : [0]
+            );
             return;
         }
 
@@ -156,7 +200,9 @@ class BaseRepository implements BaseInterface
 
         $factoryIds = $membershipQuery->pluck('factory_id');
 
-        $query->whereIn(
+        $this->applyRoleScopeConstraint(
+            $query,
+            $relation,
             $column,
             $factoryIds->isNotEmpty() ? $factoryIds : [0]
         );

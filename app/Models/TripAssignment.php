@@ -5,15 +5,133 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 
 class TripAssignment extends BaseModel
 {
+    public ?string $status_change_reason = null;
+
+    public static function transitionScheduledTripsToInTransit(): int
+    {
+        $assignedStatusId = MasterDataItem::query()
+            ->whereHas('category', fn ($query) => $query->where('key', 'trip-status'))
+            ->where('key', 'assigned')
+            ->value('id');
+
+        $inTransitStatusId = MasterDataItem::query()
+            ->whereHas('category', fn ($query) => $query->where('key', 'trip-status'))
+            ->where('key', 'in_transit')
+            ->value('id');
+
+        if (! $assignedStatusId || ! $inTransitStatusId) {
+            return 0;
+        }
+
+        $trips = static::query()
+            ->where('status_id', $assignedStatusId)
+            ->whereNotNull('scheduled_at')
+            ->where('scheduled_at', '<=', now())
+            ->get();
+
+        foreach ($trips as $trip) {
+            $trip->status_change_reason = 'Automatically changed to In Transit when the scheduled time arrived.';
+            $trip->update(['status_id' => $inTransitStatusId]);
+        }
+
+        return $trips->count();
+    }
+
+    protected static function booted(): void
+    {
+        parent::booted();
+
+        static::creating(function (TripAssignment $trip) {
+            if (!$trip->assigned_by) {
+                $trip->assigned_by = Auth::id();
+            }
+
+            if (!$trip->trip_number) {
+                $trip->trip_number = ((int) TripAssignment::query()->max('trip_number')) + 1;
+            }
+
+            if (!$trip->trip_code) {
+                $date = $trip->scheduled_at
+                    ? $trip->scheduled_at->format('Y-m-d')
+                    : now()->format('Y-m-d');
+
+                do {
+                    $trip->trip_code = 'TRIP-' . str_replace('-', '', $date) . '-' . strtoupper(Str::random(6));
+                } while (TripAssignment::query()->where('trip_code', $trip->trip_code)->exists());
+            }
+
+            if (!$trip->status_id) {
+                $trip->status_id = MasterDataItem::query()
+                    ->whereHas('category', fn ($query) => $query->where('key', 'trip-status'))
+                    ->where('key', 'assigned')
+                    ->value('id');
+            }
+        });
+
+        static::created(function (TripAssignment $trip) {
+            $trip->statusHistory()->create([
+                'previous_status_id' => null,
+                'new_status_id' => $trip->status_id,
+                'changed_by' => Auth::id(),
+                'reason' => $trip->notes ?: 'Trip assigned.',
+            ]);
+        });
+
+        static::updated(function (TripAssignment $trip) {
+            if (!$trip->wasChanged('status_id')) {
+                return;
+            }
+
+            $trip->statusHistory()->create([
+                'previous_status_id' => $trip->getOriginal('status_id'),
+                'new_status_id' => $trip->status_id,
+                'changed_by' => Auth::id(),
+                'reason' => $trip->status_change_reason
+                    ?? request()->input('reason'),
+            ]);
+        });
+
+        static::updating(function (TripAssignment $trip) {
+            if (!$trip->isDirty('status_id')) {
+                return;
+            }
+
+            $previousStatus = MasterDataItem::query()->find($trip->getOriginal('status_id'));
+            $newStatus = MasterDataItem::query()->find($trip->status_id);
+
+            $allowed = [
+                'pending' => ['assigned', 'cancelled'],
+                'assigned' => ['in_transit', 'cancelled'],
+                'in_transit' => ['delivered', 'failed', 'cancelled'],
+                'delivered' => [],
+                'failed' => ['assigned', 'cancelled'],
+                'cancelled' => [],
+            ];
+
+            $previousKey = $previousStatus?->key;
+            $newKey = $newStatus?->key;
+
+            if (!$newKey || !in_array($newKey, $allowed[$previousKey] ?? [], true)) {
+                throw ValidationException::withMessages([
+                    'status_id' => 'This trip status transition is not allowed.',
+                ]);
+            }
+        });
+    }
+
     protected $fillable = [
         'supply_request_id',
         'transport_team_id',
         'driver_team_member_id',
         'vehicle_id',
         'trip_number',
+        'trip_code',
         'scheduled_at',
         'planned_tonnage',
         'status_id',

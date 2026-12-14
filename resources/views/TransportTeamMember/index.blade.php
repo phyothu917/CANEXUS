@@ -7,7 +7,7 @@
     <section>
         <x-crud.page-heading
             title="Transport Drivers"
-            description="Assign active factory drivers and vehicles to transport teams."
+            description="Assign active factory drivers to transport teams."
         />
 
         <div class="surface-card mt-6 overflow-hidden">
@@ -49,7 +49,6 @@
                             <tr class="table-heading border-b border-slate-100">
                                 <th class="px-5 py-3 font-medium sm:px-6">Driver</th>
                                 <th class="px-5 py-3 font-medium">Team</th>
-                                <th class="px-5 py-3 font-medium">Vehicle</th>
                                 <th class="px-5 py-3 font-medium">Status</th>
                                 <th class="px-5 py-3 font-medium text-right sm:px-6">Actions</th>
                             </tr>
@@ -65,10 +64,10 @@
                                             </span>
                                             <div class="min-w-0">
                                                 <p class="truncate text-sm font-semibold text-slate-800">
-                                                    {{ $member->factoryMembership?->user?->name ?? 'Unknown driver' }}
+                                                    {{ $member->name ?: ($member->factoryMembership?->user?->name ?? 'Unknown driver') }}
                                                 </p>
                                                 <p class="mt-1 truncate text-xs text-slate-500">
-                                                    {{ $member->factoryMembership?->user?->email ?? 'Driver account' }}
+                                                    {{ $member->phone ?: ($member->factoryMembership?->user?->phone ?: 'No phone number') }}
                                                 </p>
                                             </div>
                                         </div>
@@ -82,16 +81,6 @@
                                                 {{ $member->transportTeam?->name ?? 'Unknown team' }}
                                             </span>
                                         </div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        @if ($member->vehicle)
-                                            <span class="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-2.5 py-1.5 text-sm font-medium text-slate-700">
-                                                <x-icon name="truck" class="h-4 w-4 text-slate-500" />
-                                                {{ $member->vehicle->registration_number }}
-                                            </span>
-                                        @else
-                                            <span class="text-sm text-slate-400">Not assigned</span>
-                                        @endif
                                     </td>
                                     <td class="px-5 py-4">
                                         <span @class([

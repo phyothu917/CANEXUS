@@ -198,7 +198,7 @@ class AdminDashboardTest extends TestCase
             ->get(route('role.dashboard', ['roleSlug' => 'transport-leader']))
             ->assertOk()
             ->assertSee('Transport Leader Dashboard')
-            ->assertSee('Vehicle Assignments')
+            ->assertSee('Trip Assignments')
             ->assertSee('My Driving Assignments')
             ->assertSee('Vehicles')
             ->assertSee('Drivers')

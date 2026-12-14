@@ -29,7 +29,6 @@ class RegistrationService extends Common
         'factory_manager',
         'warehouse',
         'transport_leader',
-        'driver',
     ];
 
     public function __construct(UserInterface $userRepository)
@@ -225,7 +224,6 @@ class RegistrationService extends Common
             'factory_manager',
             'warehouse',
             'transport_leader',
-            'driver',
         ];
 
         if (! in_array($accountType, $allowedRoles, true)) {

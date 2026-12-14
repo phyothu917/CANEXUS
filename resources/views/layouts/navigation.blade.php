@@ -21,7 +21,7 @@
     {{-- Sidebar Navigation --}}
     <div class="flex-1 overflow-y-auto px-3 py-5">
         @php
-            $staffRoleNames = ['factory_manager', 'warehouse', 'transport_leader', 'driver'];
+            $staffRoleNames = ['factory_manager', 'warehouse', 'transport_leader'];
             $activeRoleName = strtolower(($activeRole ?? null)?->name ?? '');
 
             $factoryStaffRestricted = false;
@@ -87,12 +87,6 @@
                             'children' => [],
                         ],
                         [
-                            'key' => 'farmers',
-                            'label' => 'Farmers',
-                            'icon' => 'users',
-                            'children' => [],
-                        ],
-                        [
                             'key' => 'capacity',
                             'label' => 'Capacity & Pricing',
                             'icon' => 'trending-up',
@@ -122,6 +116,23 @@
                                     'label' => 'Drivers',
                                     'route' => 'role.transport-team-members.index',
                                     'active' => 'role.transport-team-members.*',
+                                ],
+                            ],
+                        ],
+                        [
+                            'key' => 'trip-assignments',
+                            'label' => 'Trip Assignments',
+                            'icon' => 'route',
+                            'children' => [
+                                [
+                                    'label' => 'Assigned Supply Requests',
+                                    'route' => 'role.assigned-supply-requests.index',
+                                    'active' => 'role.assigned-supply-requests.*',
+                                ],
+                                [
+                                    'label' => 'Manage Trips',
+                                    'route' => 'role.trip-assignments.index',
+                                    'active' => 'role.trip-assignments.*',
                                 ],
                             ],
                         ],
@@ -326,7 +337,8 @@
                                 ]) }}"
                                     @click="sidebarOpen = false" @class([
                                         'sidebar-link',
-                                        'sidebar-link-active' => request()->routeIs('role.factory.supply-requests.*'),
+                                        'sidebar-link-active' => request()->routeIs(
+                                            'role.factory.supply-requests.*'),
                                     ])
                                     :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
                                     <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
@@ -377,12 +389,6 @@
                             'children' => [],
                         ],
                         [
-                            'key' => 'farmers',
-                            'label' => 'Farmers',
-                            'icon' => 'users',
-                            'children' => [],
-                        ],
-                        [
                             'key' => 'capacity',
                             'label' => 'Capacity & Pricing',
                             'icon' => 'trending-up',
@@ -428,6 +434,23 @@
                                     'label' => 'Drivers',
                                     'route' => 'role.transport-team-members.index',
                                     'active' => 'role.transport-team-members.*',
+                                ],
+                            ],
+                        ],
+                        [
+                            'key' => 'trip-assignments',
+                            'label' => 'Trip Assignments',
+                            'icon' => 'route',
+                            'children' => [
+                                [
+                                    'label' => 'Assigned Supply Requests',
+                                    'route' => 'role.assigned-supply-requests.index',
+                                    'active' => 'role.assigned-supply-requests.*',
+                                ],
+                                [
+                                    'label' => 'Manage Trips',
+                                    'route' => 'role.trip-assignments.index',
+                                    'active' => 'role.trip-assignments.*',
                                 ],
                             ],
                         ],
@@ -569,7 +592,8 @@
                                 ]) }}"
                                     @click="sidebarOpen = false" @class([
                                         'sidebar-link',
-                                        'sidebar-link-active' => request()->routeIs('role.factory.supply-requests.*'),
+                                        'sidebar-link-active' => request()->routeIs(
+                                            'role.factory.supply-requests.*'),
                                     ])
                                     :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
                                     <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
@@ -615,6 +639,18 @@
                 @php
                     $warehouseNavigation = [
                         [
+                            'key' => 'trip-assignments',
+                            'label' => 'Trip Assignments',
+                            'icon' => 'route',
+                            'children' => [
+                                [
+                                    'label' => 'Manage Trips',
+                                    'route' => 'role.trip-assignments.index',
+                                    'active' => 'role.trip-assignments.*',
+                                ],
+                            ],
+                        ],
+                        [
                             'key' => 'incoming-deliveries',
                             'label' => 'Incoming Deliveries',
                             'icon' => 'truck',
@@ -659,6 +695,7 @@
 
                 <nav class="space-y-1" aria-label="Warehouse Operations" x-data="{
                     openMenus: {
+                        'trip-assignments': {{ request()->routeIs('role.trip-assignments.*') ? 'true' : 'false' }},
                         weighing: false,
                         'stock-out': false
                     }
@@ -722,10 +759,21 @@
                 @php
                     $transportNavigation = [
                         [
-                            'key' => 'vehicle-assignments',
-                            'label' => 'Vehicle Assignments',
-                            'icon' => 'truck',
-                            'children' => ['Active Assignments', 'Assignment History'],
+                            'key' => 'trip-assignments',
+                            'label' => 'Trip Assignments',
+                            'icon' => 'route',
+                            'children' => [
+                                [
+                                    'label' => 'Assigned Supply Requests',
+                                    'route' => 'role.assigned-supply-requests.index',
+                                    'active' => 'role.assigned-supply-requests.*',
+                                ],
+                                [
+                                    'label' => 'Manage Trips',
+                                    'route' => 'role.trip-assignments.index',
+                                    'active' => 'role.trip-assignments.*',
+                                ],
+                            ],
                         ],
                         [
                             'key' => 'my-driving',
@@ -796,6 +844,7 @@
                 <nav class="space-y-1" aria-label="Transport Operations" x-data="{
                     openMenus: {
                         'vehicle-assignments': false,
+                        'trip-assignments': {{ request()->routeIs('role.assigned-supply-requests.*', 'role.trip-assignments.*') ? 'true' : 'false' }},
                         'my-driving': false,
                         vehicles: {{ request()->routeIs('role.vehicles.*') ? 'true' : 'false' }},
                         drivers: {{ request()->routeIs('role.transport-team-members.*') ? 'true' : 'false' }},
@@ -839,14 +888,27 @@
                                             $childRoute = is_array($child) ? $child['route'] ?? null : null;
                                             $childActive = is_array($child) ? $child['active'] ?? $childRoute : null;
                                         @endphp
-                                        @if ($childRoute)
+                                        @if ($childRoute === 'role.dashboard')
+                                            <a href="{{ route($childRoute, [
+                                                'roleSlug' => $roleSlugs[$activeRole->id],
+                                            ]) }}#{{ $child['hash'] ?? '' }}"
+                                                @click="sidebarOpen = false" @class([
+                                                    'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
+                                                    'bg-slate-800 font-medium text-white' => request()->routeIs($childActive),
+                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs(
+                                                        $childActive),
+                                                ])>
+                                                <span>{{ $childLabel }}</span>
+                                            </a>
+                                        @elseif ($childRoute)
                                             <a href="{{ route($childRoute, [
                                                 'roleSlug' => $roleSlugs[$activeRole->id],
                                             ]) }}"
                                                 @click="sidebarOpen = false" @class([
                                                     'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
                                                     'bg-slate-800 font-medium text-white' => request()->routeIs($childActive),
-                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs($childActive),
+                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs(
+                                                        $childActive),
                                                 ])>
                                                 <span>{{ $childLabel }}</span>
                                             </a>
@@ -857,130 +919,6 @@
                                                 <span class="shrink-0 text-[10px] text-slate-500">Soon</span>
                                             </div>
                                         @endif
-                                    @endforeach
-                                </div>
-                            </div>
-                        @else
-                            <div class="sidebar-link cursor-not-allowed opacity-70"
-                                title="{{ $module['label'] }} - Coming soon">
-                                <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
-                                <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    {{ $module['label'] }}
-                                </span>
-                                <span class="text-[10px] text-slate-500" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    Soon
-                                </span>
-                            </div>
-                        @endif
-                    @endforeach
-                </nav>
-
-                {{-- DRIVER NAVIGATION --}}
-            @elseif ($activeRoleName === 'driver')
-                @php
-                        $driverVehicleId = isset($data) && $data instanceof \App\Models\Vehicle
-                            ? $data->getKey()
-                            : (isset($vehicleAssignments) ? $vehicleAssignments->first()?->vehicle_id : null);
-                    $driverNavigation = [
-                        [
-                            'key' => 'my-assignments',
-                            'label' => 'My Assignments',
-                            'icon' => 'route',
-                            'children' => ['Current Assignment', 'Upcoming Assignments'],
-                        ],
-                        [
-                            'key' => 'delivery-history',
-                            'label' => 'Delivery History',
-                            'icon' => 'clipboard-check',
-                            'children' => ['Completed Deliveries', 'Trip History'],
-                        ],
-                        [
-                            'key' => 'my-vehicle',
-                            'label' => 'My Vehicle',
-                            'icon' => 'truck',
-                            'route' => 'role.my-vehicle.show',
-                            'active' => 'role.my-vehicle.show',
-                            'children' => [],
-                        ],
-                        [
-                            'key' => 'notifications',
-                            'label' => 'Notifications',
-                            'icon' => 'bell',
-                            'children' => [],
-                        ],
-                    ];
-                @endphp
-
-                <p class="sidebar-label" :class="{ 'lg:hidden': sidebarCollapsed }">
-                    Driver Workspace
-                </p>
-
-                <nav class="space-y-1" aria-label="Driver Workspace" x-data="{
-                    openMenus: {
-                        'my-assignments': false,
-                        'delivery-history': false
-                    }
-                }">
-                    <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}"
-                        @click="sidebarOpen = false" @class([
-                            'sidebar-link',
-                            'sidebar-link-active' => request()->routeIs('role.dashboard'),
-                        ])
-                        :title="sidebarCollapsed ? 'Dashboard' : null">
-                        <x-icon name="layout-dashboard" class="h-[18px] w-[18px] shrink-0" />
-                        <span :class="{ 'lg:hidden': sidebarCollapsed }">Dashboard</span>
-                    </a>
-
-                    @foreach ($driverNavigation as $module)
-                        @if (!empty($module['route']) && $driverVehicleId)
-                            <a href="{{ route($module['route'], [
-                                'roleSlug' => $roleSlugs[$activeRole->id],
-                                'id' => $driverVehicleId,
-                            ]) }}"
-                                @click="sidebarOpen = false" @class([
-                                    'sidebar-link',
-                                    'sidebar-link-active' => request()->routeIs($module['active'] ?? $module['route']),
-                                ])
-                                :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
-                                <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
-                                <span :class="{ 'lg:hidden': sidebarCollapsed }">{{ $module['label'] }}</span>
-                            </a>
-                        @elseif (($module['key'] ?? null) === 'my-vehicle')
-                            <div class="sidebar-link cursor-not-allowed opacity-70"
-                                title="No vehicle is currently assigned">
-                                <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
-                                <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    {{ $module['label'] }}
-                                </span>
-                                <span class="text-[10px] text-slate-500" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    Not assigned
-                                </span>
-                            </div>
-                        @elseif (count($module['children']) > 0)
-                            <div>
-                                <button type="button"
-                                    @click="openMenus['{{ $module['key'] }}'] = !openMenus['{{ $module['key'] }}']"
-                                    class="sidebar-link w-full"
-                                    :class="{ 'bg-slate-800 text-white': openMenus['{{ $module['key'] }}'] }"
-                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null"
-                                    :aria-expanded="openMenus['{{ $module['key'] }}']">
-                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
-                                    <span class="flex-1 text-left" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                        {{ $module['label'] }}
-                                    </span>
-                                    <x-icon name="chevron-down" class="h-4 w-4 shrink-0 transition-transform"
-                                        x-show="!sidebarCollapsed"
-                                        x-bind:class="{ 'rotate-180': openMenus['{{ $module['key'] }}'] }" />
-                                </button>
-
-                                <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed"
-                                    x-transition class="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3">
-                                    @foreach ($module['children'] as $child)
-                                        <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
-                                            title="This module has not been implemented yet">
-                                            <span>{{ $child }}</span>
-                                            <span class="shrink-0 text-[10px] text-slate-500">Soon</span>
-                                        </div>
                                     @endforeach
                                 </div>
                             </div>

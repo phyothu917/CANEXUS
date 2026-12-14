@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\Factory;
 use App\Models\FactoryJoinRequest;
 use App\Models\FactoryMembership;
+use App\Models\SupplyRequest;
+use App\Models\TransportTeam;
 use App\Support\AdminDashboardAccess;
 use App\Services\TransportTeamMemberService;
 use Illuminate\Contracts\View\View;
@@ -15,6 +17,76 @@ use Illuminate\Http\RedirectResponse;
 
 class DashboardController
 {
+    public function assignedSupplyRequests(): View
+    {
+        $user = request()->user();
+        $activeRole = request()->attributes->get('activeRole');
+        $roleName = strtolower($activeRole?->name ?? $user->role?->name ?? '');
+
+        abort_unless(in_array($roleName, [
+            'factory_account',
+            'factory_manager',
+            'transport_leader',
+        ], true), 403);
+
+        $membership = $user->factoryMemberships()
+            ->with('factory')
+            ->latest()
+            ->first();
+        $factory = $membership?->factory;
+
+        $query = SupplyRequest::query()
+            ->with([
+                'farmer',
+                'township',
+                'transportTeam',
+                'statusItem',
+                'factory',
+                'tripAssignments.status',
+                'tripAssignments.deliveryRecord',
+            ])
+            ->whereHas('statusItem', fn ($query) => $query
+                ->where('key', 'accepted'))
+            ->whereNotNull('transport_team_id');
+
+        $ledTeamIds = collect();
+
+        if ($roleName === 'transport_leader') {
+            $ledTeamIds = TransportTeam::query()
+                ->whereHas('leaderMembership', fn ($query) => $query
+                    ->where('user_id', $user->id)
+                    ->where('status', FactoryMembership::STATUS_ACTIVE))
+                ->whereHas('factory', fn ($query) => $query->where('is_active', true))
+                ->whereHas('status', fn ($query) => $query->where('key', 'active'))
+                ->pluck('id');
+
+            $query->whereIn('transport_team_id', $ledTeamIds);
+        } elseif ($roleName === 'factory_account') {
+            $factory = $user->factory()->where('is_active', true)->first();
+            $factoryIds = $factory ? collect([$factory->id]) : collect();
+            $query->whereIn('factory_id', $factoryIds);
+        } else {
+            $factoryIds = $user->factoryMemberships()
+                ->where('status', FactoryMembership::STATUS_ACTIVE)
+                ->whereHas('factory', fn ($query) => $query->where('is_active', true))
+                ->pluck('factory_id');
+
+            $query->whereIn('factory_id', $factoryIds);
+        }
+
+        $assignedSupplyRequests = $query
+            ->latest('transport_scheduled_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('transport.assigned-supply-requests', [
+            'factory' => $factory,
+            'membership' => $membership,
+            'assignedSupplyRequests' => $assignedSupplyRequests,
+            'ledTeamIds' => $ledTeamIds,
+        ]);
+    }
+
     public function __invoke(): View|RedirectResponse
     {
         $user = request()->user();
@@ -170,44 +242,44 @@ class DashboardController
                 ->first();
 
             $factory = $membership?->factory;
+            $ledTeamIds = collect();
+
+            if ($membership && $membership->status === FactoryMembership::STATUS_ACTIVE) {
+                $ledTeamIds = TransportTeam::query()
+                    ->whereHas('leaderMembership', fn ($query) => $query
+                        ->where('user_id', $user->id)
+                        ->where('status', FactoryMembership::STATUS_ACTIVE))
+                    ->where('factory_id', $factory?->id)
+                    ->whereHas('status', fn ($query) => $query->where('key', 'active'))
+                    ->pluck('id');
+            }
+
+            $assignedSupplyRequestQuery = SupplyRequest::query()
+                ->with([
+                    'farmer',
+                    'township',
+                    'transportTeam',
+                    'statusItem',
+                    'tripAssignments.status',
+                    'tripAssignments.deliveryRecord',
+                ])
+                ->whereIn('transport_team_id', $ledTeamIds)
+                ->whereHas('statusItem', fn ($query) => $query
+                    ->where('key', 'accepted'));
+
+            $assignedSupplyRequestCount = (clone $assignedSupplyRequestQuery)->count();
+
+            $assignedSupplyRequests = $assignedSupplyRequestQuery
+                ->latest('transport_scheduled_at')
+                ->limit(10)
+                ->get();
 
             return view('transport.leader-dashboard', [
                 'factory' => $factory,
                 'membership' => $membership,
-                'activeRole' => $activeRole,
-            ]);
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Driver Dashboard
-        |--------------------------------------------------------------------------
-        */
-
-        if ($roleName === 'driver') {
-            $membership = $user->factoryMemberships()
-                ->with('factory')
-                ->latest()
-                ->first();
-
-            $joinRequest = $user->factoryJoinRequests()
-                ->with('factory')
-                ->latest()
-                ->first();
-
-            $factory = $membership?->factory ?? $joinRequest?->factory;
-            $vehicleAssignments = app(TransportTeamMemberService::class)
-                ->getVehiclesForDriver($user);
-
-            return view('transport.driver-dashboard', [
-                'factory' => $factory,
-                'membership' => $membership,
-                'joinRequest' => $joinRequest,
-                'vehicleAssignments' => $vehicleAssignments,
-                'availableFactories' => Factory::query()
-                    ->where('is_active', true)
-                    ->orderBy('name')
-                    ->get(),
+                'assignedSupplyRequests' => $assignedSupplyRequests,
+                'assignedSupplyRequestCount' => $assignedSupplyRequestCount,
+                'ledTeamIds' => $ledTeamIds,
                 'activeRole' => $activeRole,
             ]);
         }

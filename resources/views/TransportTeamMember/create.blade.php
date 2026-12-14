@@ -7,7 +7,7 @@
     <section>
         <x-crud.page-heading
             title="Add Transport Driver"
-            description="Assign an active factory driver to a team and optional vehicle."
+            description="Assign an active factory driver to a transport team."
             :back-url="route('role.transport-team-members.index', ['roleSlug' => request()->route('roleSlug')])"
             back-label="Back to drivers"
         />

@@ -18,7 +18,7 @@ class UserRepository extends BaseRepository implements UserInterface
             ->where('email', $email)
             ->first();
     }
-
+    
     public function getRoleIds(User $user): array
     {
         return $user->role_id

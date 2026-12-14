@@ -3,25 +3,26 @@
 namespace App\Services;
 
 use App\Contracts\SupplyRequestInterface;
-use App\Http\Requests\SupplyRequestIndexRequest;
 use App\Models\Factory;
-use App\Models\FactoryMembership;
-use App\Models\MasterDataCategory;
-use App\Models\MasterDataItem;
 use App\Models\SupplyRequest;
 use App\Models\Township;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Http\Requests\SupplyRequestIndexRequest;
 
 class SupplyRequestService extends Common
 {
+    private readonly SupplyRequestInterface $supplyRequestRepository;
+
     public function __construct(
         SupplyRequestInterface $supplyRequestRepository,
         private readonly SupplyRequestEstimateService $estimateService
     ) {
+        $this->supplyRequestRepository = $supplyRequestRepository;
         parent::__construct($supplyRequestRepository);
     }
 
@@ -30,18 +31,7 @@ class SupplyRequestService extends Common
         $this->ensureFarmer($farmer);
         $this->ensureActiveFactory($factory);
 
-        $regionIds = $factory->procurementAreas()
-            ->where('is_active', true)
-            ->pluck('region_id');
-        $townshipIds = $factory->procurementDistances()
-            ->where('is_active', true)
-            ->pluck('township_id');
-
-        return Township::query()
-            ->whereHas('district', fn ($query) => $query->whereIn('region_id', $regionIds))
-            ->whereIn('id', $townshipIds)
-            ->orderBy('name')
-            ->get(['id', 'name', 'name_local']);
+        return $this->supplyRequestRepository->getEligibleTownships($factory);
     }
 
     public function estimateForFactory(
@@ -62,16 +52,116 @@ class SupplyRequestService extends Common
         );
     }
 
+    public function submitForFarmer(
+        User $farmer,
+        Factory $factory,
+        array $data
+    ): SupplyRequest {
+        $this->ensureFarmer($farmer);
+        $this->ensureActiveFactory($factory);
+
+        $township = $this->supplyRequestRepository
+            ->findTownshipById((int) $data['township_id']);
+
+        $eligibleTownships = $this->eligibleTownshipsFor($farmer, $factory);
+        $estimate = $eligibleTownships->contains('id', $township->id)
+            ? $this->estimateForFactory(
+                $farmer,
+                $factory,
+                $township,
+                (float) $data['requested_quantity'],
+                (string) $data['expected_harvest_date']
+            )
+            : null;
+
+        $farm = null;
+        $farmLocation = $data['farm_location'] ?? null;
+
+        if (! empty($data['farm_id'])) {
+            $farm = $this->supplyRequestRepository
+                ->findFarmForFarmer($farmer, (int) $data['farm_id']);
+
+            abort_unless($farm, 404);
+
+            $farmAddress = $farm->addresses->first();
+            $farmTownshipId = $farmAddress?->street?->ward?->township?->id
+                ?? $farmAddress?->ward?->township?->id
+                ?? $farmAddress?->township?->id;
+
+            if ($farmTownshipId !== null && (int) $farmTownshipId !== (int) $township->id) {
+                throw ValidationException::withMessages([
+                    'farm_id' => 'The selected farm must have a saved address in the selected township.',
+                ]);
+            }
+
+            $farmLocation = $farmAddress?->address_line ?: $farm->farm_name;
+        }
+
+        $season = $this->supplyRequestRepository->getLatestProcurementSeason($factory);
+
+        if (! $season) {
+            throw ValidationException::withMessages([
+                'factory' => 'This factory has no procurement season available for supply requests.',
+            ]);
+        }
+
+        $paymentDetails = [
+            'method_type' => $data['method_type'],
+            'provider_name' => $data['provider_name'] ?? null,
+            'account_holder_name' => $data['account_holder_name'] ?? null,
+            'account_number' => $data['account_number'] ?? null,
+            'additional_information' => $data['additional_information'] ?? null,
+        ];
+
+        $attributes = array_merge(
+            $estimate['snapshot'] ?? [],
+            $data,
+            [
+                'farmer_id' => $farmer->id,
+                'factory_id' => $factory->id,
+                'procurement_season_id' => $season->id,
+                'township_id' => $township->id,
+                'farm_id' => $farm?->id,
+                'farm_name_snapshot' => $farm?->farm_name,
+                'farm_location' => $farmLocation,
+                'status_id' => $this->statusId('pending'),
+            ]
+        );
+
+        unset(
+            $attributes['method_type'],
+            $attributes['provider_name'],
+            $attributes['account_holder_name'],
+            $attributes['account_number'],
+            $attributes['additional_information']
+        );
+
+        return DB::transaction(function () use ($attributes, $paymentDetails) {
+            $supplyRequest = $this->supplyRequestRepository
+                ->create($attributes);
+
+            $this->supplyRequestRepository
+                ->createSupplyRequestPaymentDetail($supplyRequest, $paymentDetails);
+
+            return $supplyRequest;
+        });
+    }
+
     public function getIndexData(): array
     {
         $user = Auth::user();
 
-        if (! $user instanceof User || ! $this->isFactoryReviewer($user)) {
+        if (! $user instanceof User) {
+            return [];
+        }
+
+        $filters = app(SupplyRequestIndexRequest::class)->validated();
+
+        if (! $this->isFactoryReviewer($user)) {
             return [];
         }
 
         $statuses = $this->supplyRequestStatusItems();
-        $filters = app(SupplyRequestIndexRequest::class)->validated();
 
         return array_merge(
             $this->factoryRequestOverview($user, $filters),
@@ -79,15 +169,21 @@ class SupplyRequestService extends Common
         );
     }
 
+    public function getShowData(SupplyRequest $supplyRequest): array
+    {
+        return [
+            'transportTeams' => $this->supplyRequestRepository
+                ->getActiveTransportTeamsForFactory((int) $supplyRequest->factory_id),
+        ];
+    }
+
     public function cancelForFarmer(User $farmer, SupplyRequest $supplyRequest): void
     {
         $this->ensureFarmer($farmer);
 
         DB::transaction(function () use ($farmer, $supplyRequest) {
-            $lockedRequest = $this->query()
-                ->whereKey($supplyRequest->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+            $lockedRequest = $this->supplyRequestRepository
+                ->findSupplyRequestForUpdate($supplyRequest->id);
 
             abort_unless((int) $lockedRequest->farmer_id === (int) $farmer->id, 403);
 
@@ -97,7 +193,7 @@ class SupplyRequestService extends Common
                 ]);
             }
 
-            $lockedRequest->update([
+            $this->supplyRequestRepository->update($lockedRequest->id, [
                 'status_id' => $this->statusId('cancelled'),
                 'cancelled_at' => now(),
                 'cancelled_by' => $farmer->id,
@@ -108,101 +204,53 @@ class SupplyRequestService extends Common
     public function factoryRequestOverview(User $reviewer, array $filters = []): array
     {
         $factory = $this->factoryForReviewer($reviewer);
-        $factoryRequests = $this->query()->where('factory_id', $factory->id);
-        $filteredRequests = clone $factoryRequests;
+        $repositoryFilters = $filters;
 
-        if ($status = $filters['status'] ?? null) {
-            $filteredRequests->where('status_id', $this->statusId($status));
+        if (! empty($filters['status'])) {
+            $repositoryFilters['status_id'] = $this->statusId((string) $filters['status']);
         }
 
-        if ($regionId = $filters['region_id'] ?? null) {
-            $filteredRequests->whereHas(
-                'township.district',
-                fn ($query) => $query->where('region_id', $regionId)
-            );
-        }
-
-        if ($search = trim($filters['search'] ?? '')) {
-            $term = '%' . $search . '%';
-
-            $filteredRequests->where(function ($query) use ($search, $term) {
-                $query->where('request_number', 'like', $term)
-                    ->orWhereHas('farmer', function ($farmerQuery) use ($search) {
-                        foreach (preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) as $part) {
-                            $partTerm = '%' . $part . '%';
-
-                            $farmerQuery->where(function ($nameQuery) use ($partTerm) {
-                                $nameQuery->where('first_name', 'like', $partTerm)
-                                    ->orWhere('middle_name', 'like', $partTerm)
-                                    ->orWhere('last_name', 'like', $partTerm);
-                            });
-                        }
-                    });
-
-                if (ctype_digit($search)) {
-                    $query->orWhere('farmer_id', (int) $search);
-                }
-            });
-        }
-
-        $submitted = $filters['submitted'] ?? null;
-
-        if ($submitted === 'today') {
-            $filteredRequests->whereDate('created_at', today());
-        } elseif ($days = match ($submitted) {
-            '7_days' => 7,
-            '30_days' => 30,
-            '90_days' => 90,
-            default => null,
-        }) {
-            $filteredRequests->where('created_at', '>=', now()->subDays($days)->startOfDay());
-        }
-
-        return [
-            'factory' => $factory,
-            'totalCount' => (clone $factoryRequests)->count(),
-            'pendingCount' => (clone $factoryRequests)
-                ->where('status_id', $this->statusId('pending'))
-                ->count(),
-            'acceptedCount' => (clone $factoryRequests)
-                ->where('status_id', $this->statusId('accepted'))
-                ->count(),
-            'rejectedCount' => (clone $factoryRequests)
-                ->where('status_id', $this->statusId('rejected'))
-                ->count(),
-            'procurementAreas' => $factory->procurementAreas()
-                ->where('is_active', true)
-                ->with('region')
-                ->get()
-                ->pluck('region')
-                ->filter()
-                ->unique('id')
-                ->sortBy('name')
-                ->values(),
-            'filters' => $filters,
-            'supplyRequests' => $filteredRequests
-                ->addSelect('supply_requests.created_at')
-                ->with(['farmer', 'township', 'statusItem'])
-                ->latest()
-                ->paginate(15)
-                ->withQueryString(),
+        $statusIds = [
+            'pending' => $this->statusId('pending'),
+            'accepted' => $this->statusId('accepted'),
+            'rejected' => $this->statusId('rejected'),
         ];
+
+        return $this->supplyRequestRepository->getFactorySupplyRequestOverview(
+            $factory,
+            $repositoryFilters,
+            $statusIds
+        );
     }
 
     public function acceptForFactory(
         User $reviewer,
         SupplyRequest $supplyRequest,
-        float $acceptedQuantity
+        float $acceptedQuantity,
+        string $transportScheduledAt,
+        int $transportTeamId,
+        ?string $transportNote = null
     ): void {
         $factory = $this->factoryForReviewer($reviewer);
 
         abort_if($acceptedQuantity <= 0, 422, 'Accepted quantity must be greater than zero.');
 
+        $transportTeam = $this->supplyRequestRepository
+            ->getActiveTransportTeamForFactory($transportTeamId, $factory->id);
+
+        abort_unless($transportTeam, 422, 'Select an active transport team from this factory.');
+
         $this->reviewPendingRequest($reviewer, $factory, $supplyRequest, [
             'accepted_quantity' => $acceptedQuantity,
+            'transport_scheduled_at' => $transportScheduledAt,
+            'transport_team_id' => $transportTeam->id,
+            'transport_assigned_at' => now(),
+            'transport_assigned_by' => $reviewer->id,
+            'transport_note' => $transportNote,
             'status_id' => $this->statusId('accepted'),
             'rejection_reason' => null,
         ]);
+
     }
 
     public function rejectForFactory(
@@ -220,6 +268,11 @@ class SupplyRequestService extends Common
 
         $this->reviewPendingRequest($reviewer, $factory, $supplyRequest, [
             'accepted_quantity' => null,
+            'transport_scheduled_at' => null,
+            'transport_team_id' => null,
+            'transport_assigned_at' => null,
+            'transport_assigned_by' => null,
+            'transport_note' => null,
             'status_id' => $this->statusId('rejected'),
             'rejection_reason' => $reason,
         ]);
@@ -227,20 +280,13 @@ class SupplyRequestService extends Common
 
     private function supplyRequestStatusItems(): Collection
     {
-        return MasterDataCategory::query()
-            ->where('key', 'supply-request-status')
-            ->firstOrFail()
-            ->items()
-            ->orderBy('sort_order')
-            ->get();
+        return $this->supplyRequestRepository->getSupplyRequestStatusItems();
     }
 
     private function statusId(string $key): int
     {
-        return (int) MasterDataItem::query()
-            ->whereHas('category', fn ($query) => $query->where('key', 'supply-request-status'))
-            ->where('key', $key)
-            ->firstOrFail()
+        return (int) $this->supplyRequestRepository
+            ->getSupplyRequestStatus($key)
             ->getKey();
     }
 
@@ -257,17 +303,15 @@ class SupplyRequestService extends Common
         $roleName = strtolower($reviewer->role?->name ?? '');
 
         if ($roleName === 'factory_account') {
-            return $reviewer->factory()
-                ->where('is_active', true)
-                ->firstOrFail();
+            $factory = $this->supplyRequestRepository
+                ->getActiveFactoryForFactoryAccount($reviewer);
+            abort_unless($factory, 403);
+            return $factory;
         }
 
         if ($roleName === 'factory_manager') {
-            $membership = $reviewer->factoryMemberships()
-                ->where('status', FactoryMembership::STATUS_ACTIVE)
-                ->whereHas('factory', fn ($query) => $query->where('is_active', true))
-                ->with('factory')
-                ->first();
+            $membership = $this->supplyRequestRepository
+                ->getActiveFactoryMembershipForFactoryManager($reviewer);
 
             abort_unless($membership?->factory, 403);
 
@@ -304,10 +348,8 @@ class SupplyRequestService extends Common
         array $attributes
     ): void {
         DB::transaction(function () use ($reviewer, $factory, $supplyRequest, $attributes) {
-            $lockedRequest = $this->query()
-                ->whereKey($supplyRequest->id)
-                ->lockForUpdate()
-                ->firstOrFail();
+            $lockedRequest = $this->supplyRequestRepository
+                ->findSupplyRequestForUpdate($supplyRequest->id);
 
             $this->ensureFactoryOwnsRequest($lockedRequest, $factory);
 
@@ -324,7 +366,7 @@ class SupplyRequestService extends Common
                 abort(422, 'Accepted quantity cannot exceed the requested quantity.');
             }
 
-            $lockedRequest->update(array_merge($attributes, [
+            $this->supplyRequestRepository->update($lockedRequest->id, array_merge($attributes, [
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now(),
             ]));

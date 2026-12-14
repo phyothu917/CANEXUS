@@ -32,6 +32,19 @@
                 <p class="mt-1 text-xs text-slate-500">
                     Review pending applications and check previous decisions.
                 </p>
+                <form method="GET" action="{{ route('role.factory-join-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
+                    class="mt-4 flex min-w-0 items-center gap-2">
+                    <label for="staff-application-search" class="sr-only">Search staff applications</label>
+                    <input id="staff-application-search" type="search" name="search" value="{{ request('search') }}"
+                        class="form-input min-w-0 flex-1" placeholder="Search applicant, role, or status">
+                    <button type="submit" class="btn-secondary shrink-0">Search</button>
+                    @if (request()->filled('search'))
+                        <a class="shrink-0 text-sm font-medium text-slate-600 hover:text-slate-900"
+                            href="{{ route('role.factory-join-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}">
+                            Clear
+                        </a>
+                    @endif
+                </form>
             </div>
 
             @if ($factoryjoinrequestservice->isNotEmpty())

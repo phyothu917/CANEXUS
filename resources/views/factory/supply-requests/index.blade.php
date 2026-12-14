@@ -11,11 +11,6 @@
             <p class="mt-1 text-sm text-slate-600">Review requests submitted by farmers and record your decision.</p>
         </div>
 
-        @if (session('success'))
-            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                {{ session('success') }}
-            </div>
-        @endif
 
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -161,7 +156,7 @@
                     <tbody class="divide-y divide-[#F1ECE2]">
                         @forelse ($supplyRequests as $supplyRequest)
                             @php
-                                $status = $supplyRequest->statusItem->key;
+                                $status = $supplyRequest->statusItem?->key ?? 'unknown';
                                 $statusClasses = match ($status) {
                                     'pending' => 'bg-amber-50 text-amber-800 ring-amber-200',
                                     'accepted' => 'bg-emerald-50 text-emerald-800 ring-emerald-200',
@@ -230,4 +225,20 @@
             @endif
         </section>
     </div>
+
+    <script>
+        document.querySelectorAll('.bulk-request-checkbox').forEach(function (checkbox) {
+            checkbox.addEventListener('change', function () {
+                const selected = document.querySelectorAll('.bulk-request-checkbox:checked');
+                if (selected.length > 3) {
+                    this.checked = false;
+                    return;
+                }
+                const count = document.getElementById('bulk-selection-count');
+                if (count) {
+                    count.textContent = selected.length + ' of 3 requests selected';
+                }
+            });
+        });
+    </script>
 @endsection

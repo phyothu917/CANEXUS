@@ -10,6 +10,8 @@ class TransportTeamMember extends BaseModel
     protected $fillable = [
         'transport_team_id',
         'factory_membership_id',
+        'name',
+        'phone',
         'vehicle_id',
         'status_id',
     ];

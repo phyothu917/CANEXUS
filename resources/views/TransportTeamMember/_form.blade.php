@@ -19,29 +19,18 @@
     </div>
 
     <div class="space-y-1.5">
-        <label for="factory_membership_id" class="field-label">Driver</label>
-        <select id="factory_membership_id" name="factory_membership_id" class="form-input w-full" required>
-            <option value="">Select driver</option>
-            @foreach ($memberships as $membership)
-                <option value="{{ $membership->id }}" @selected(old('factory_membership_id', $member?->factory_membership_id) == $membership->id)>
-                    {{ $membership->user?->name ?: $membership->user?->email }} — {{ $membership->factory?->name }}
-                </option>
-            @endforeach
-        </select>
-        <x-input-error :messages="$errors->get('factory_membership_id')" />
+        <label for="name" class="field-label">Driver name</label>
+        <input id="name" name="name" type="text" maxlength="255"
+            value="{{ old('name', $member?->name ?? $member?->factoryMembership?->user?->name) }}"
+            class="form-input w-full" required>
+        <x-input-error :messages="$errors->get('name')" />
     </div>
 
     <div class="space-y-1.5">
-        <label for="vehicle_id" class="field-label">Vehicle (optional)</label>
-        <select id="vehicle_id" name="vehicle_id" class="form-input w-full">
-            <option value="">No vehicle assigned</option>
-            @foreach ($vehicles as $vehicle)
-                <option value="{{ $vehicle->id }}" @selected(old('vehicle_id', $member?->vehicle_id) == $vehicle->id)>
-                    {{ $vehicle->registration_number }} — {{ $vehicle->factory?->name }}
-                </option>
-            @endforeach
-        </select>
-        <x-input-error :messages="$errors->get('vehicle_id')" />
+        <label for="phone" class="field-label">Phone number</label>
+        <input id="phone" name="phone" type="tel" maxlength="20"
+            value="{{ old('phone', $member?->phone ?? $member?->factoryMembership?->user?->phone) }}"
+            class="form-input w-full" required>
+        <x-input-error :messages="$errors->get('phone')" />
     </div>
-
 </div>

@@ -13,14 +13,12 @@ class RegisterRequest extends FormRequest
         'factory_manager',
         'warehouse',
         'transport_leader',
-        'driver',
     ];
 
     private const STAFF_ROLES = [
         'factory_manager',
         'warehouse',
         'transport_leader',
-        'driver',
     ];
 
     public function authorize(): bool
