@@ -121,7 +121,7 @@ class TripAssignmentRepository extends BaseRepository implements TripAssignmentI
             ->whereHas('status', fn (Builder $query) => $query->where('key', 'active'))
             ->whereDoesntHave('tripAssignments', fn (Builder $query) => $query
                 ->whereHas('status', fn (Builder $statusQuery) => $statusQuery
-                    ->where('key', 'in_transit')))
+                    ->whereIn('key', ['in_transit', 'arrived'])))
             ->get();
 
         $vehicles = Vehicle::query()
@@ -130,7 +130,7 @@ class TripAssignmentRepository extends BaseRepository implements TripAssignmentI
             ->whereHas('status', fn (Builder $query) => $query->where('key', 'active'))
             ->whereDoesntHave('tripAssignments', fn (Builder $query) => $query
                 ->whereHas('status', fn (Builder $statusQuery) => $statusQuery
-                    ->where('key', 'in_transit')))
+                    ->whereIn('key', ['in_transit', 'arrived'])))
             ->orderBy('registration_number')
             ->get(['id', 'factory_id', 'registration_number', 'capacity_tons']);
 

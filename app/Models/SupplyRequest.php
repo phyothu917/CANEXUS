@@ -22,10 +22,9 @@ class SupplyRequest extends BaseModel
         'farm_location',
         'township_id',
         'transport_team_id',
+        'transport_scheduled_at',
         'transport_assigned_at',
         'transport_assigned_by',
-        'transport_scheduled_at',
-        'transport_note',
         'requested_quantity',
         'accepted_quantity',
         'expected_harvest_date',
@@ -71,8 +70,8 @@ class SupplyRequest extends BaseModel
             'estimated_gross_amount' => 'decimal:2',
             'estimated_net_amount' => 'decimal:2',
             'reviewed_at' => 'datetime',
-            'transport_assigned_at' => 'datetime',
             'transport_scheduled_at' => 'datetime',
+            'transport_assigned_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
     }

@@ -103,41 +103,33 @@
                 <div class="mt-5 space-y-3">
 
                     @forelse ($addresses as $savedAddress)
-                        @php
-                            $savedTownship =
-                                $savedAddress->street?->ward?->township ??
-                                ($savedAddress->ward?->township ?? $savedAddress->township);
-
-                            $savedRegion = $savedTownship?->district?->region;
-
-                            $savedLocationParts = collect([
-                                $savedAddress->street?->name,
-                                $savedAddress->ward?->name,
-                                $savedTownship?->name,
-                                $savedRegion?->name,
-                                $savedRegion?->country?->name,
-                            ])->filter();
-                        @endphp
-
                         <div class="rounded-lg border border-slate-200 p-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="font-medium text-slate-900">
-                                    {{ $savedAddress->address_line }}
+                                    {{ $savedAddress->full_address_label ?: 'Address unavailable' }}
                                 </p>
 
-                                <a href="{{ request()->fullUrlWithQuery([
-                                    'edit_address' => $savedAddress->getKey(),
-                                ]) }}#address-form"
-                                    class="btn-secondary">
-                                    Edit
-                                </a>
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ request()->fullUrlWithQuery([
+                                        'edit_address' => $savedAddress->getKey(),
+                                    ]) }}#address-form"
+                                        class="btn-secondary">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                        action="{{ route('addresses.destroy', $savedAddress) }}"
+                                        onsubmit="return confirm('Delete this saved address?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="_address_form" value="1">
+                                        <button type="submit"
+                                            class="rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
-
-                            @if ($savedLocationParts->isNotEmpty())
-                                <p class="mt-2 text-sm leading-6 text-slate-600">
-                                    {{ $savedLocationParts->implode(', ') }}
-                                </p>
-                            @endif
 
                             @if ($savedAddress->postal_code)
                                 <p class="mt-1 text-xs text-slate-500">

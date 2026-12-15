@@ -85,32 +85,6 @@
                 </div>
             @endif
 
-            @if ($status === 'accepted')
-                <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-                    <h2 class="font-bold text-emerald-800">Transportation Schedule</h2>
-                    @if ($supplyRequest->transport_scheduled_at)
-                        <p class="mt-2 text-sm leading-6 text-emerald-800">
-                            The factory scheduled transport for
-                            <strong>{{ $supplyRequest->transport_scheduled_at->format('d M Y, h:i A') }}</strong>.
-                        </p>
-                    @else
-                        <p class="mt-2 text-sm leading-6 text-emerald-800">
-                            Your request has been accepted. The factory will add the transport schedule soon.
-                        </p>
-                    @endif
-                    @if ($supplyRequest->transport_team)
-                        <p class="mt-2 text-sm text-emerald-800">
-                            Assigned transport team: <strong>{{ $supplyRequest->transport_team->name }}</strong>
-                        </p>
-                    @endif
-                    @if ($supplyRequest->transport_note)
-                        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-emerald-900">
-                            {{ $supplyRequest->transport_note }}
-                        </p>
-                    @endif
-                </div>
-            @endif
-
             {{-- Request Information --}}
             <div class="mb-6 rounded-xl border border-[#E8E0D1] bg-white p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold text-[#344054]">Request Information</h2>
@@ -191,43 +165,47 @@
                         An estimate was unavailable when this request was submitted because the factory has not configured procurement for this township.
                     </div>
                 @else
-                    <div class="mt-5 divide-y divide-[#EEE7D9]">
-                    <div class="flex justify-between gap-4 py-3 text-sm">
-                        <span class="text-[#68717D]">Estimated Gross Amount</span>
-                        <span class="font-semibold text-[#344054]">
-                            {{ number_format((float) $supplyRequest->estimated_gross_amount, 2) }} MMK
-                        </span>
+                    <div class="mt-5 overflow-hidden rounded-lg border border-[#EEE7D9]">
+                        <div class="flex items-center justify-between gap-4 bg-emerald-50 px-4 py-3">
+                            <div>
+                                <p class="text-xs font-medium text-emerald-700">Gross Cane Value</p>
+                                <p class="mt-0.5 text-xs text-emerald-600">Before deductions</p>
+                            </div>
+                            <p class="text-base font-bold text-emerald-800">
+                                {{ number_format((float) $supplyRequest->estimated_gross_amount, 2) }} MMK
+                            </p>
                         </div>
-                    @endif
-
-                    <div class="flex justify-between gap-4 py-3 text-sm">
-                        <span class="text-[#68717D]">Estimated Transport Cost</span>
-                        <span class="font-semibold text-[#344054]">
-                            − {{ number_format((float) $supplyRequest->estimated_transport_cost, 2) }} MMK
-                        </span>
+                        <div class="divide-y divide-[#EEE7D9] px-4">
+                            <div class="flex justify-between gap-4 py-3 text-sm">
+                                <span class="text-[#68717D]">Less: Transport Cost</span>
+                                <span class="font-semibold text-red-700">
+                                    − {{ number_format((float) $supplyRequest->estimated_transport_cost, 2) }} MMK
+                                </span>
+                            </div>
+                            <div class="flex justify-between gap-4 py-3 text-sm">
+                                <span class="text-[#68717D]">Less: Labor Cost</span>
+                                <span class="font-semibold text-red-700">
+                                    − {{ number_format((float) $supplyRequest->estimated_labor_cost, 2) }} MMK
+                                </span>
+                            </div>
+                            <div class="flex justify-between gap-4 py-3 text-sm">
+                                <span class="text-[#68717D]">Less: Other Deductions</span>
+                                <span class="font-semibold text-red-700">
+                                    − {{ number_format((float) $supplyRequest->estimated_other_deductions, 2) }} MMK
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col justify-between gap-2 bg-[#FBF6EA] px-4 py-4 sm:flex-row sm:items-center">
+                            <div>
+                                <p class="font-bold text-[#344054]">Net Amount to Receive</p>
+                                <p class="mt-0.5 text-xs text-[#929087]">After all deductions</p>
+                            </div>
+                            <p class="text-xl font-bold text-[#8A6727]">
+                                {{ number_format((float) $supplyRequest->estimated_net_amount, 2) }} MMK
+                            </p>
+                        </div>
                     </div>
-
-                    <div class="flex justify-between gap-4 py-3 text-sm">
-                        <span class="text-[#68717D]">Estimated Labor Cost</span>
-                        <span class="font-semibold text-[#344054]">
-                            − {{ number_format((float) $supplyRequest->estimated_labor_cost, 2) }} MMK
-                        </span>
-                    </div>
-
-                    <div class="flex justify-between gap-4 py-3 text-sm">
-                        <span class="text-[#68717D]">Other Estimated Deductions</span>
-                        <span class="font-semibold text-[#344054]">
-                            − {{ number_format((float) $supplyRequest->estimated_other_deductions, 2) }} MMK
-                        </span>
-                    </div>
-
-                    <div class="flex flex-col justify-between gap-2 bg-[#FBF6EA] px-3 py-4 sm:flex-row sm:items-center">
-                        <span class="font-bold text-[#344054]">Estimated Net Amount</span>
-                        <span class="text-xl font-bold text-[#8A6727]">
-                            {{ number_format((float) $supplyRequest->estimated_net_amount, 2) }} MMK
-                        </span>
-                    </div>
-                </div>
+                @endif
 
                 <p class="mt-4 text-xs leading-5 text-[#929087]">
                     This is not a guaranteed payment amount. Final payment is calculated from

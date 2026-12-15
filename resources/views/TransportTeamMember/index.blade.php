@@ -48,7 +48,8 @@
                         <thead>
                             <tr class="table-heading border-b border-slate-100">
                                 <th class="px-5 py-3 font-medium sm:px-6">Driver</th>
-                                <th class="px-5 py-3 font-medium">Team</th>
+                                <th class="px-5 py-3 font-medium">Driver ID</th>
+                                <th class="px-5 py-3 font-medium">Team / Leader</th>
                                 <th class="px-5 py-3 font-medium">Status</th>
                                 <th class="px-5 py-3 font-medium text-right sm:px-6">Actions</th>
                             </tr>
@@ -72,14 +73,22 @@
                                             </div>
                                         </div>
                                     </td>
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-700">
+                                        DRV-{{ str_pad((string) $member->id, 4, '0', STR_PAD_LEFT) }}
+                                    </td>
                                     <td class="px-5 py-4">
                                         <div class="flex items-center gap-2.5">
                                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                                                 <x-icon name="users-round" class="h-4 w-4" />
                                             </span>
-                                            <span class="text-sm font-medium text-slate-700">
-                                                {{ $member->transportTeam?->name ?? 'Unknown team' }}
-                                            </span>
+                                            <div>
+                                                <p class="text-sm font-medium text-slate-700">
+                                                    {{ $member->transportTeam?->name ?? 'Unknown team' }}
+                                                </p>
+                                                <p class="mt-1 text-xs text-slate-500">
+                                                    Leader: {{ $member->transportTeam?->leaderMembership?->user?->name ?? 'Not assigned' }}
+                                                </p>
+                                            </div>
                                         </div>
                                     </td>
                                     <td class="px-5 py-4">

@@ -46,10 +46,12 @@
                     <table class="w-full min-w-[52rem] text-left">
                         <thead>
                             <tr class="table-heading border-b border-slate-100">
+                                <th class="px-5 py-3 font-medium">Team ID</th>
                                 <th class="px-5 py-3 font-medium sm:px-6">Transport team</th>
-                                <th class="px-5 py-3 font-medium">Factory</th>
+                                <th class="px-5 py-3 font-medium">Drivers</th>
                                 <th class="px-5 py-3 font-medium">Team leader</th>
                                 <th class="px-5 py-3 font-medium">Status</th>
+                                <th class="px-5 py-3 font-medium">Created date</th>
                                 @unless (\App\Services\TransportManagementService::isTransportLeader(auth()->user()))
                                     <th class="px-5 py-3 text-right font-medium sm:px-6">Actions</th>
                                 @endunless
@@ -58,6 +60,9 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($transportteamservice as $team)
                                 <tr class="transition-colors hover:bg-slate-50">
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-700">
+                                        TEAM-{{ str_pad((string) $team->id, 4, '0', STR_PAD_LEFT) }}
+                                    </td>
                                     <td class="px-5 py-4 sm:px-6">
                                         <div class="flex items-center gap-3">
                                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
@@ -71,7 +76,9 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-5 py-4 text-sm text-slate-600">{{ $team->factory?->name ?? '—' }}</td>
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-700">
+                                        {{ $team->members->count() }}
+                                    </td>
                                     <td class="px-5 py-4 text-sm text-slate-600">
                                         {{ $team->leaderMembership?->user?->name ?? 'Not assigned' }}
                                     </td>
@@ -90,25 +97,30 @@
                                             {{ $team->status?->label ?? $team->status?->value ?? 'Unknown' }}
                                         </span>
                                     </td>
+                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-500">
+                                        {{ $team->created_at?->format('d M Y') ?? '—' }}
+                                    </td>
                                     @unless (\App\Services\TransportManagementService::isTransportLeader(auth()->user()))
                                         <td class="px-5 py-4 text-right sm:px-6">
                                             <div class="flex items-center justify-end gap-3">
                                                 @can('view', $team)
-                                                    <a class="text-sm font-medium text-amber-700 hover:text-amber-800"
+                                                    <a class="icon-button"
                                                         href="{{ route('role.transport-teams.show', [
                                                             'roleSlug' => request()->route('roleSlug'),
                                                             'id' => $team->id,
-                                                        ]) }}">
-                                                        View
+                                                        ]) }}"
+                                                        aria-label="View transport team">
+                                                        <x-icon name="eye" class="h-4 w-4" />
                                                     </a>
                                                 @endcan
                                                 @can('update', $team)
-                                                    <a class="text-sm font-medium text-amber-700 hover:text-amber-800"
+                                                    <a class="icon-button"
                                                         href="{{ route('role.transport-teams.edit', [
                                                             'roleSlug' => request()->route('roleSlug'),
                                                             'id' => $team->id,
-                                                        ]) }}">
-                                                        Edit
+                                                        ]) }}"
+                                                        aria-label="Edit transport team">
+                                                        <x-icon name="pencil" class="h-4 w-4" />
                                                     </a>
                                                 @endcan
                                                 @can('delete', $team)

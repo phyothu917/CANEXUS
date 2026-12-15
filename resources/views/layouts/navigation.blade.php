@@ -140,7 +140,18 @@
                             'key' => 'delivery',
                             'label' => 'Delivery & Weighing',
                             'icon' => 'clipboard-check',
-                            'children' => ['Delivery Records', 'Weighing Records'],
+                            'children' => [
+                                [
+                                    'label' => 'Delivery Records',
+                                    'route' => 'role.factory-delivery-records.index',
+                                    'active' => 'role.factory-delivery-records.*',
+                                ],
+                                [
+                                    'label' => 'Weighing Records',
+                                    'route' => 'role.factory-weighing-records.index',
+                                    'active' => 'role.factory-weighing-records.*',
+                                ],
+                            ],
                         ],
                         [
                             'key' => 'payments',
@@ -189,7 +200,8 @@
                     openMenus: {
                         capacity: {{ request()->routeIs('role.procurement.*') ? 'true' : 'false' }},
                         transportation: {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*', 'role.vehicles.*', 'role.transport-team-members.*') ? 'true' : 'false' }},
-                        delivery: false,
+                        'trip-assignments': {{ request()->routeIs('role.assigned-supply-requests.*', 'role.trip-assignments.*') ? 'true' : 'false' }},
+                        delivery: {{ request()->routeIs('role.factory-delivery-records.*', 'role.factory-weighing-records.*') ? 'true' : 'false' }},
                         payments: false,
                         records: false,
                         staff: {{ request()->routeIs('role.factory-memberships.*', 'role.factory-join-requests.*') ? 'true' : 'false' }},
@@ -458,7 +470,18 @@
                             'key' => 'delivery',
                             'label' => 'Delivery & Weighing',
                             'icon' => 'clipboard-check',
-                            'children' => ['Delivery Records', 'Weighing Records'],
+                            'children' => [
+                                [
+                                    'label' => 'Delivery Records',
+                                    'route' => 'role.factory-delivery-records.index',
+                                    'active' => 'role.factory-delivery-records.*',
+                                ],
+                                [
+                                    'label' => 'Weighing Records',
+                                    'route' => 'role.factory-weighing-records.index',
+                                    'active' => 'role.factory-weighing-records.*',
+                                ],
+                            ],
                         ],
                         [
                             'key' => 'records',
@@ -489,7 +512,8 @@
                     openMenus: {
                         capacity: {{ request()->routeIs('role.procurement.*') ? 'true' : 'false' }},
                         transportation: {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*', 'role.vehicles.*', 'role.transport-team-members.*') ? 'true' : 'false' }},
-                        delivery: false,
+                        'trip-assignments': {{ request()->routeIs('role.assigned-supply-requests.*', 'role.trip-assignments.*') ? 'true' : 'false' }},
+                        delivery: {{ request()->routeIs('role.factory-delivery-records.*', 'role.factory-weighing-records.*') ? 'true' : 'false' }},
                         records: false
                     }
                 }">
@@ -639,46 +663,36 @@
                 @php
                     $warehouseNavigation = [
                         [
-                            'key' => 'trip-assignments',
-                            'label' => 'Trip Assignments',
-                            'icon' => 'route',
-                            'children' => [
-                                [
-                                    'label' => 'Manage Trips',
-                                    'route' => 'role.trip-assignments.index',
-                                    'active' => 'role.trip-assignments.*',
-                                ],
-                            ],
-                        ],
-                        [
                             'key' => 'incoming-deliveries',
                             'label' => 'Incoming Deliveries',
                             'icon' => 'truck',
+                            'route' => 'role.incoming-deliveries.index',
+                            'active' => 'role.incoming-deliveries.*',
                             'children' => [],
                         ],
                         [
                             'key' => 'weighing',
                             'label' => 'Weighing Operations',
                             'icon' => 'scale',
-                            'children' => ['Record Weighing', 'Pending Weighing'],
-                        ],
-                        [
-                            'key' => 'delivery-records',
-                            'label' => 'Delivery Records',
-                            'icon' => 'clipboard-check',
+                            'route' => 'role.weighing.pending',
+                            'active' => 'role.weighing.pending',
                             'children' => [],
                         ],
                         [
                             'key' => 'weighing-records',
                             'label' => 'Weighing Records',
                             'icon' => 'clipboard-list',
+                            'route' => 'role.delivery-records.index',
+                            'active' => 'role.delivery-records.*',
                             'children' => [],
                         ],
                         [
-                            'key' => 'stock-out',
-                            'label' => 'Stock Out',
-                            'icon' => 'package-minus',
-                            'children' => ['Create Stock Out', 'Stock Out History'],
+                            'key' => 'stock',
+                            'label' => 'Stock In',
+                            'icon' => 'clipboard-list',
+                            'route' => 'role.stock-in.index',
+                            'active' => 'role.stock-in.*',
+                            'children' => [],
                         ],
                         [
                             'key' => 'notifications',
@@ -695,8 +709,6 @@
 
                 <nav class="space-y-1" aria-label="Warehouse Operations" x-data="{
                     openMenus: {
-                        'trip-assignments': {{ request()->routeIs('role.trip-assignments.*') ? 'true' : 'false' }},
-                        weighing: false,
                         'stock-out': false
                     }
                 }">
@@ -730,26 +742,69 @@
 
                                 <div x-cloak x-show="openMenus['{{ $module['key'] }}'] && !sidebarCollapsed"
                                     x-transition class="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-3">
+
                                     @foreach ($module['children'] as $child)
-                                        <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
-                                            title="This module has not been implemented yet">
-                                            <span>{{ $child }}</span>
-                                            <span class="shrink-0 text-[10px] text-slate-500">Soon</span>
-                                        </div>
+                                        @php
+                                            $childLabel = is_array($child) ? $child['label'] ?? '' : $child;
+                                            $childRoute = is_array($child) ? $child['route'] ?? null : null;
+                                            $childActive = is_array($child) ? $child['active'] ?? $childRoute : null;
+                                        @endphp
+
+                                        @if ($childRoute)
+                                            <a href="{{ route($childRoute, [
+                                                'roleSlug' => $roleSlugs[$activeRole->id],
+                                            ]) }}"
+                                                @click="sidebarOpen = false" @class([
+                                                    'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
+                                                    'bg-slate-800 font-medium text-white' => request()->routeIs($childActive),
+                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs(
+                                                        $childActive),
+                                                ])>
+
+                                                <span>{{ $childLabel }}</span>
+                                            </a>
+                                        @else
+                                            <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-slate-400"
+                                                title="This module has not been implemented yet">
+
+                                                <span>{{ $childLabel }}</span>
+
+                                                <span class="shrink-0 text-[10px] text-slate-500">
+                                                    Soon
+                                                </span>
+                                            </div>
+                                        @endif
                                     @endforeach
+
                                 </div>
                             </div>
                         @else
-                            <div class="sidebar-link cursor-not-allowed opacity-70"
-                                title="{{ $module['label'] }} - Coming soon">
-                                <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
-                                <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    {{ $module['label'] }}
-                                </span>
-                                <span class="text-[10px] text-slate-500" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    Soon
-                                </span>
-                            </div>
+                            @if (!empty($module['route']))
+                                <a href="{{ route($module['route'], ['roleSlug' => $roleSlugs[$activeRole->id]]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs(
+                                            $module['active'] ?? $module['route']),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
+                            @else
+                                <div class="sidebar-link cursor-not-allowed opacity-70"
+                                    title="{{ $module['label'] }} - Coming soon">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                    <span class="text-[10px] text-slate-500"
+                                        :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        Soon
+                                    </span>
+                                </div>
+                            @endif
                         @endif
                     @endforeach
                 </nav>
@@ -774,12 +829,6 @@
                                     'active' => 'role.trip-assignments.*',
                                 ],
                             ],
-                        ],
-                        [
-                            'key' => 'my-driving',
-                            'label' => 'My Driving Assignments',
-                            'icon' => 'route',
-                            'children' => ['Current Assignment', 'Assignment History'],
                         ],
                         [
                             'key' => 'vehicles',
@@ -845,7 +894,6 @@
                     openMenus: {
                         'vehicle-assignments': false,
                         'trip-assignments': {{ request()->routeIs('role.assigned-supply-requests.*', 'role.trip-assignments.*') ? 'true' : 'false' }},
-                        'my-driving': false,
                         vehicles: {{ request()->routeIs('role.vehicles.*') ? 'true' : 'false' }},
                         drivers: {{ request()->routeIs('role.transport-team-members.*') ? 'true' : 'false' }},
                         'team-management': {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*') ? 'true' : 'false' }},

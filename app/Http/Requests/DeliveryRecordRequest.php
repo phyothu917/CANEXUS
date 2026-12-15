@@ -15,11 +15,8 @@ class DeliveryRecordRequest extends FormRequest
     {
         return [
             'trip_assignment_id' => ['required', 'integer', 'exists:trip_assignments,id'],
-            'gross_weight_tons' => ['required', 'numeric', 'min:0'],
-            'tare_weight_tons' => ['required', 'numeric', 'min:0'],
-            'weighbridge_ticket_number' => ['nullable', 'string', 'max:255'],
-            'weighed_at' => ['nullable', 'date'],
-            'recorded_by' => ['nullable', 'integer', 'exists:users,id'],
+            'gross_weight_tons' => ['required', 'numeric', 'decimal:0,2', 'gt:0'],
+            'tare_weight_tons' => ['required', 'numeric', 'decimal:0,2', 'gte:0', 'lt:gross_weight_tons'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }

@@ -46,13 +46,13 @@ class TripAssignmentRequest extends FormRequest
                 ->whereKey((int) $this->input('driver_team_member_id'))
                 ->whereHas('tripAssignments', fn (Builder $query) => $query
                     ->whereHas('status', fn (Builder $statusQuery) => $statusQuery
-                        ->where('key', 'in_transit')))
+                        ->whereIn('key', ['in_transit', 'arrived'])))
                 ->exists();
 
             if ($inTransitDriver) {
                 $validator->errors()->add(
                     'driver_team_member_id',
-                    'This driver is currently assigned to an in-transit trip.'
+                    'This driver is currently assigned to an active trip.'
                 );
             }
 
@@ -60,13 +60,13 @@ class TripAssignmentRequest extends FormRequest
                 ->whereKey((int) $this->input('vehicle_id'))
                 ->whereHas('tripAssignments', fn (Builder $query) => $query
                     ->whereHas('status', fn (Builder $statusQuery) => $statusQuery
-                        ->where('key', 'in_transit')))
+                        ->whereIn('key', ['in_transit', 'arrived'])))
                 ->exists();
 
             if ($inTransitVehicle) {
                 $validator->errors()->add(
                     'vehicle_id',
-                    'This vehicle is currently assigned to an in-transit trip.'
+                    'This vehicle is currently assigned to an active trip.'
                 );
             }
 

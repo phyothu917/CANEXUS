@@ -7,7 +7,7 @@
     <section>
         <x-crud.page-heading
             title="Add Transport Team"
-            description="Choose a factory, team leader, and status."
+            description="Choose a team leader and status."
             :back-url="route('role.transport-teams.index', ['roleSlug' => request()->route('roleSlug')])"
             back-label="Back to teams"
         />

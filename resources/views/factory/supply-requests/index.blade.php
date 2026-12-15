@@ -225,20 +225,4 @@
             @endif
         </section>
     </div>
-
-    <script>
-        document.querySelectorAll('.bulk-request-checkbox').forEach(function (checkbox) {
-            checkbox.addEventListener('change', function () {
-                const selected = document.querySelectorAll('.bulk-request-checkbox:checked');
-                if (selected.length > 3) {
-                    this.checked = false;
-                    return;
-                }
-                const count = document.getElementById('bulk-selection-count');
-                if (count) {
-                    count.textContent = selected.length + ' of 3 requests selected';
-                }
-            });
-        });
-    </script>
 @endsection

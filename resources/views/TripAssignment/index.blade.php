@@ -54,6 +54,7 @@
                                     $statusClasses = match ($statusKey) {
                                         'delivered' => 'bg-emerald-50 text-emerald-700',
                                         'in_transit' => 'bg-blue-50 text-blue-700',
+                                        'arrived' => 'bg-teal-50 text-teal-700',
                                         'assigned' => 'bg-amber-50 text-amber-700',
                                         'cancelled', 'failed' => 'bg-red-50 text-red-700',
                                         default => 'bg-slate-100 text-slate-600',

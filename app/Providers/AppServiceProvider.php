@@ -38,6 +38,8 @@ use App\Contracts\VehicleInterface;
 use App\Repositories\VehicleRepository;
 use App\Contracts\TripAssignmentInterface;
 use App\Repositories\TripAssignmentRepository;
+use App\Contracts\DeliveryRecordInterface;
+use App\Repositories\DeliveryRecordRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 
@@ -111,6 +113,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TransportTeamMemberInterface::class, TransportTeamMemberRepository::class);
         $this->app->bind(VehicleInterface::class, VehicleRepository::class);
         $this->app->bind(TripAssignmentInterface::class, TripAssignmentRepository::class);
+        $this->app->bind(DeliveryRecordInterface::class, DeliveryRecordRepository::class);
     }
 
     public function boot(): void

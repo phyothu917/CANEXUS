@@ -12,6 +12,19 @@ use Illuminate\Support\Str;
 class TripAssignment extends BaseModel
 {
     public ?string $status_change_reason = null;
+    private bool $allowWeighingCancellationTransition = false;
+
+    public function returnToArrivedForReweighing(int $arrivedStatusId): void
+    {
+        $this->status_change_reason = 'Warehouse canceled the weighing; the trip is available for reweighing.';
+        $this->allowWeighingCancellationTransition = true;
+
+        try {
+            $this->update(['status_id' => $arrivedStatusId]);
+        } finally {
+            $this->allowWeighingCancellationTransition = false;
+        }
+    }
 
     public static function transitionScheduledTripsToInTransit(): int
     {
@@ -108,7 +121,8 @@ class TripAssignment extends BaseModel
             $allowed = [
                 'pending' => ['assigned', 'cancelled'],
                 'assigned' => ['in_transit', 'cancelled'],
-                'in_transit' => ['delivered', 'failed', 'cancelled'],
+                'in_transit' => ['arrived', 'failed', 'cancelled'],
+                'arrived' => ['delivered', 'failed', 'cancelled'],
                 'delivered' => [],
                 'failed' => ['assigned', 'cancelled'],
                 'cancelled' => [],
@@ -117,7 +131,27 @@ class TripAssignment extends BaseModel
             $previousKey = $previousStatus?->key;
             $newKey = $newStatus?->key;
 
-            if (!$newKey || !in_array($newKey, $allowed[$previousKey] ?? [], true)) {
+            if (
+                $previousKey === 'arrived'
+                && $newKey === 'delivered'
+                && ! $trip->deliveryRecord()->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    'status_id' => 'A trip must be weighed before it can be marked delivered.',
+                ]);
+            }
+
+            $isWeighingCancellation = $trip->allowWeighingCancellationTransition
+                && $previousKey === 'delivered'
+                && $newKey === 'arrived';
+
+            if (
+                !$newKey
+                || (
+                    !$isWeighingCancellation
+                    && !in_array($newKey, $allowed[$previousKey] ?? [], true)
+                )
+            ) {
                 throw ValidationException::withMessages([
                     'status_id' => 'This trip status transition is not allowed.',
                 ]);

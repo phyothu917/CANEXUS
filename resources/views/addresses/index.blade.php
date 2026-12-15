@@ -13,32 +13,12 @@
         </div>
 
         @forelse ($addresses as $address)
-            @php
-                $location = $address->street?->ward?->township ?? ($address->ward?->township ?? $address->township);
-
-                $region = $location?->district?->region;
-
-                $locationParts = collect([
-                    $address->street?->name,
-                    $address->ward?->name,
-                    $location?->name,
-                    $region?->name,
-                    $region?->country?->name,
-                ])->filter();
-            @endphp
-
             <section class="surface-card flex flex-wrap items-start justify-between gap-4 p-5">
 
                 <div>
                     <h2 class="font-semibold text-slate-900">
-                        {{ $address->address_line }}
+                        {{ $address->full_address_label ?: 'Address unavailable' }}
                     </h2>
-
-                    @if ($locationParts->isNotEmpty())
-                        <p class="mt-1 text-sm text-slate-600">
-                            {{ $locationParts->join(', ') }}
-                        </p>
-                    @endif
 
                     @if ($address->postal_code)
                         <p class="mt-1 text-sm text-slate-500">

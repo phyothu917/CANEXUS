@@ -37,6 +37,11 @@ class TripStatusSeeder extends Seeder
                 'label' => 'In Transit',
             ],
             [
+                'key' => 'arrived',
+                'value' => 'Arrived / Collected',
+                'label' => 'Arrived / Collected',
+            ],
+            [
                 'key' => 'delivered',
                 'value' => 'Delivered',
                 'label' => 'Delivered',

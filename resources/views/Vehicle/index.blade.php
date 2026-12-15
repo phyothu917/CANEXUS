@@ -124,6 +124,7 @@
                                 <th class="px-5 py-3 font-medium sm:px-6">Registration no.</th>
                                 <th class="px-5 py-3 font-medium">Vehicle type</th>
                                 <th class="px-5 py-3 font-medium">Capacity</th>
+                                <th class="px-5 py-3 font-medium">Vehicle status</th>
                                 <th class="px-5 py-3 font-medium">Registered date</th>
                                 <th class="px-5 py-3 font-medium">Current driver</th>
                                 <th class="px-5 py-3 font-medium">Availability</th>
@@ -148,6 +149,15 @@
                                     <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
                                         {{ number_format((float) $vehicle->capacity_tons, 2) }} tons
                                     </td>
+                                    <td class="px-5 py-4">
+                                        <span @class([
+                                            'inline-flex rounded-full px-2.5 py-1 text-xs font-medium',
+                                            'bg-emerald-100 text-emerald-800' => $isActive,
+                                            'bg-slate-100 text-slate-700' => ! $isActive,
+                                        ])>
+                                            {{ $vehicle->status?->label ?? ucfirst(str_replace('_', ' ', $vehicle->status?->key ?? 'Unknown')) }}
+                                        </span>
+                                    </td>
                                     <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-500">
                                         {{ $vehicle->created_at?->format('d M Y') ?? '—' }}
                                     </td>
@@ -171,25 +181,28 @@
                                         {{ $vehicle->updated_at?->format('d M Y') ?? '—' }}
                                     </td>
                                     <td class="px-5 py-4 text-right sm:px-6">
-                                        @can('update', $vehicle)
-                                            <a href="{{ route('role.vehicles.edit', [
-                                                'roleSlug' => request()->route('roleSlug'),
-                                                'id' => $vehicle->id,
-                                            ]) }}"
-                                                class="mr-3 inline-flex items-center gap-1 text-sm font-medium text-amber-700 hover:text-amber-800">
-                                                Edit
-                                            </a>
-                                        @endcan
-                                        @can('view', $vehicle)
-                                            <a href="{{ route('role.vehicles.show', [
-                                                'roleSlug' => request()->route('roleSlug'),
-                                                'id' => $vehicle->id,
-                                            ]) }}"
-                                                class="inline-flex items-center gap-1 text-sm font-medium text-amber-700 hover:text-amber-800">
-                                                View
-                                                <x-icon name="arrow-right" class="h-4 w-4" />
-                                            </a>
-                                        @endcan
+                                        <div class="flex items-center justify-end gap-2">
+                                            @can('update', $vehicle)
+                                                <a class="icon-button"
+                                                    href="{{ route('role.vehicles.edit', [
+                                                        'roleSlug' => request()->route('roleSlug'),
+                                                        'id' => $vehicle->id,
+                                                    ]) }}"
+                                                    aria-label="Edit vehicle">
+                                                    <x-icon name="pencil" class="h-4 w-4" />
+                                                </a>
+                                            @endcan
+                                            @can('view', $vehicle)
+                                                <a class="icon-button"
+                                                    href="{{ route('role.vehicles.show', [
+                                                        'roleSlug' => request()->route('roleSlug'),
+                                                        'id' => $vehicle->id,
+                                                    ]) }}"
+                                                    aria-label="View vehicle">
+                                                    <x-icon name="eye" class="h-4 w-4" />
+                                                </a>
+                                            @endcan
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

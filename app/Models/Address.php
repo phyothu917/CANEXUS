@@ -44,4 +44,35 @@ class Address extends BaseModel
     {
         return $this->belongsTo(Street::class);
     }
+
+    public function getLocationLabelAttribute(): string
+    {
+        $township = $this->street?->ward?->township
+            ?? $this->ward?->township
+            ?? $this->township;
+        $ward = $this->street?->ward ?? $this->ward;
+        $region = $township?->district?->region;
+
+        return collect([
+            $this->street?->name,
+            $ward?->name,
+            $township?->name,
+            $region?->name,
+            $region?->country?->name,
+        ])
+            ->filter(fn ($value) => filled($value))
+            ->unique()
+            ->implode(', ');
+    }
+
+    public function getFullAddressLabelAttribute(): string
+    {
+        return collect([
+            $this->address_line,
+            $this->location_label,
+        ])
+            ->filter(fn ($value) => filled($value))
+            ->unique()
+            ->implode(', ');
+    }
 }

@@ -4,19 +4,8 @@
 
 <div class="grid gap-5 sm:grid-cols-2">
     <input type="hidden" name="status_id" value="{{ old('status_id', $vehicle?->status_id ?? $activeStatus->id) }}">
-
-    <div class="space-y-1.5">
-        <label for="factory_id" class="field-label">Factory</label>
-        <select id="factory_id" name="factory_id" class="form-input w-full" required>
-            <option value="">Select factory</option>
-            @foreach ($factories as $factory)
-                <option value="{{ $factory->id }}" @selected(old('factory_id', $vehicle?->factory_id ?? $factoryIds->first()) == $factory->id)>
-                    {{ $factory->name }}
-                </option>
-            @endforeach
-        </select>
-        <x-input-error :messages="$errors->get('factory_id')" />
-    </div>
+    <input type="hidden" name="factory_id"
+        value="{{ old('factory_id', $vehicle?->factory_id ?? $factoryIds->first()) }}">
 
     <div class="space-y-1.5">
         <x-crud.field

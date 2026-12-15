@@ -71,6 +71,12 @@ class AddressController extends Controller
 
         $request->user()->addresses()->create($addressData);
 
+        if ($request->boolean('_address_form') || $request->has('_address_form')) {
+            return redirect()
+                ->to(route('profile.edit') . '#address-form')
+                ->with('success', 'Address saved.');
+        }
+
         return redirect()
             ->route('addresses.index')
             ->with('success', 'Address saved.');
@@ -144,6 +150,12 @@ class AddressController extends Controller
 
         $address->update($this->validatedData($request));
 
+        if ($request->boolean('_address_form') || $request->has('_address_form')) {
+            return redirect()
+                ->to(route('profile.edit') . '#address-form')
+                ->with('success', 'Address updated.');
+        }
+
         if ($this->isFactoryAccount($request)) {
             return redirect()
                 ->to(AdminDashboardAccess::profileUrlFor($request->user()) . '#factory-address')
@@ -160,6 +172,12 @@ class AddressController extends Controller
         $this->ensureOwner($request, $address);
 
         $address->delete();
+
+        if ($request->boolean('_address_form') || $request->has('_address_form')) {
+            return redirect()
+                ->to(route('profile.edit') . '#address-form')
+                ->with('success', 'Address deleted.');
+        }
 
         if ($this->isFactoryAccount($request)) {
             return redirect()

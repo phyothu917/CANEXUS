@@ -5,12 +5,14 @@ namespace App\Repositories;
 use App\Contracts\TransportManagementInterface;
 use App\Models\Factory;
 use App\Models\FactoryMembership;
+use App\Models\FactoryProcurementArea;
 use App\Models\FactoryProcurementDistance;
 use App\Models\MasterDataCategory;
 use App\Models\MasterDataItem;
 use App\Models\TransportTeam;
 use App\Models\TransportTeamArea;
 use App\Models\TransportTeamMember;
+use App\Models\Township;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Database\Eloquent\Builder;
@@ -180,6 +182,21 @@ abstract class TransportManagementRepository extends BaseRepository implements T
                 ->where('is_active', true)
                 ->get()
                 ->filter(fn($distance) => $distance->township !== null);
+            $procurementRegionIds = FactoryProcurementArea::query()
+                ->whereIn('factory_id', $factoryIds)
+                ->where('is_active', true)
+                ->pluck('region_id');
+            $areaTownships = Township::query()
+                ->whereHas('district', fn($query) => $query
+                    ->whereIn('region_id', $procurementRegionIds))
+                ->orderBy('name')
+                ->get(['id', 'name']);
+            $availableTownships = $distances
+                ->pluck('township')
+                ->merge($areaTownships)
+                ->filter()
+                ->unique('id')
+                ->sortBy('name');
             $statusData = $model
                 ? [
                     'statuses' => MasterDataCategory::query()
@@ -194,7 +211,7 @@ abstract class TransportManagementRepository extends BaseRepository implements T
 
             return array_merge($formData, $statusData, [
                 'teams' => $teams,
-                'townships' => $distances->pluck('township')->unique('id')->sortBy('name'),
+                'townships' => $availableTownships,
             ]);
         }
 
@@ -215,10 +232,7 @@ abstract class TransportManagementRepository extends BaseRepository implements T
             } elseif ($model instanceof TransportTeamArea || $model instanceof TransportTeamMember) {
                 $query->whereIn('transport_team_id', $ledTeamIds);
             } elseif ($model instanceof Vehicle) {
-                $query->whereHas(
-                    'transportTeamMembers',
-                    fn($memberQuery) => $memberQuery->whereIn('transport_team_id', $ledTeamIds)
-                );
+                $query->whereIn('factory_id', $factoryIds);
             }
         }
 
@@ -283,7 +297,9 @@ abstract class TransportManagementRepository extends BaseRepository implements T
                             ->orWhere('email', 'like', $like));
                 } elseif ($isDriverQuery) {
                     $searchQuery
-                        ->whereHas('factoryMembership.user', fn($driverQuery) => $driverQuery
+                        ->where('name', 'like', $like)
+                        ->orWhere('phone', 'like', $like)
+                        ->orWhereHas('factoryMembership.user', fn($driverQuery) => $driverQuery
                             ->where('first_name', 'like', $like)
                             ->orWhere('middle_name', 'like', $like)
                             ->orWhere('last_name', 'like', $like)

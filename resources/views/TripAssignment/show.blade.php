@@ -10,6 +10,7 @@
         $statusClasses = match ($statusKey) {
             'delivered' => 'bg-emerald-50 text-emerald-700',
             'in_transit' => 'bg-blue-50 text-blue-700',
+            'arrived' => 'bg-teal-50 text-teal-700',
             'assigned' => 'bg-amber-50 text-amber-700',
             'cancelled', 'failed' => 'bg-red-50 text-red-700',
             default => 'bg-slate-100 text-slate-600',
@@ -87,31 +88,6 @@
                 </div>
             @endif
 
-            @if (($activeRole ?? null)?->name === 'warehouse' && $statusKey === 'in_transit')
-                @php
-                    $deliveredStatus = collect($statuses)->firstWhere('key', 'delivered');
-                @endphp
-                @if ($deliveredStatus)
-                    <div class="mt-6 border-t border-slate-100 pt-5">
-                        <form method="POST"
-                            action="{{ route('role.trip-assignments.status.update', [
-                                'roleSlug' => request()->route('roleSlug'),
-                                'id' => $trip->id,
-                            ]) }}"
-                            class="flex flex-wrap items-end gap-3">
-                            @csrf
-                            @method('PUT')
-                            <input type="hidden" name="status_id" value="{{ $deliveredStatus->id }}">
-                            <div class="min-w-64 flex-1">
-                                <label for="reason" class="field-label">Collection / delivery note</label>
-                                <input id="reason" name="reason" type="text" maxlength="2000"
-                                    class="form-input w-full" placeholder="Optional note">
-                            </div>
-                            <button type="submit" class="btn-primary">Mark Delivered / Collected</button>
-                        </form>
-                    </div>
-                @endif
-            @endif
         </div>
 
         <div class="surface-card overflow-hidden">

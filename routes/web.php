@@ -33,6 +33,7 @@ use App\Http\Controllers\Web\TransportTeamAreaController;
 use App\Http\Controllers\Web\TransportTeamMemberController;
 use App\Http\Controllers\Web\VehicleController;
 use App\Http\Controllers\Web\TripAssignmentController;
+use App\Http\Controllers\Web\DeliveryRecordController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -212,6 +213,27 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
 
         Route::get('/assigned-supply-requests', [DashboardController::class, 'assignedSupplyRequests'])
             ->name('assigned-supply-requests.index');
+
+        Route::get('/incoming-deliveries', [DeliveryRecordController::class, 'incoming'])
+            ->name('incoming-deliveries.index');
+        Route::post('/incoming-deliveries/{tripAssignmentId}/arrive', [DeliveryRecordController::class, 'markArrived'])
+            ->whereNumber('tripAssignmentId')
+            ->name('incoming-deliveries.arrive');
+        Route::get('/weighing/pending', [DeliveryRecordController::class, 'pending'])
+            ->name('weighing.pending');
+        Route::post('/weighing/record', [DeliveryRecordController::class, 'record'])
+            ->name('weighing.record');
+        Route::post('/weighing/{tripAssignmentId}/cancel', [DeliveryRecordController::class, 'cancelWeighing'])
+            ->whereNumber('tripAssignmentId')
+            ->name('weighing.cancel');
+        Route::get('/stock-in', [DeliveryRecordController::class, 'stockIn'])
+            ->name('stock-in.index');
+        Route::get('/delivery-records', [DeliveryRecordController::class, 'index'])
+            ->name('delivery-records.index');
+        Route::get('/factory/delivery-records', [DeliveryRecordController::class, 'factoryDeliveryRecords'])
+            ->name('factory-delivery-records.index');
+        Route::get('/factory/weighing-records', [DeliveryRecordController::class, 'factoryWeighingRecords'])
+            ->name('factory-weighing-records.index');
 
         Route::prefix('transport-teams')
             ->name('transport-teams.')

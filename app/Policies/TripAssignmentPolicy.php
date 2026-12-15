@@ -49,8 +49,14 @@ class TripAssignmentPolicy
         $roleName = strtolower($user->role?->name ?? '');
 
         if ($roleName === 'warehouse') {
-            $currentStatus = $trip->status?->key;
-            return $currentStatus === 'in_transit' && $this->view($user, $trip);
+            return false;
+        }
+
+        if (
+            $roleName === 'transport_leader'
+            && in_array($trip->status?->key, ['in_transit', 'arrived'], true)
+        ) {
+            return false;
         }
 
         return $this->create($user) && $this->view($user, $trip);

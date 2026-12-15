@@ -89,6 +89,8 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
             ],
             $serviceName => $query
                 ->with([
+                    'factory:id,name',
+                    'status',
                     'transportTeamMembers.factoryMembership.user',
                     'transportTeamMembers.status',
                 ])
@@ -130,7 +132,7 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
         ];
         $currentAssignmentQuery = TripAssignment::query()
             ->where('vehicle_id', $vehicle->getKey())
-            ->whereHas('status', fn ($query) => $query->whereIn('key', ['assigned', 'in_transit']));
+            ->whereHas('status', fn ($query) => $query->whereIn('key', ['assigned', 'in_transit', 'arrived']));
         $assignmentHistoryQuery = TripAssignment::query()
             ->where('vehicle_id', $vehicle->getKey());
 

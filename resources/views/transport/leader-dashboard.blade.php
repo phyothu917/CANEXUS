@@ -173,7 +173,6 @@
                     <div class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 sm:p-6">
                         @foreach ([
                             ['Trip Assignments', 'Assign drivers and vehicles to transport trips.', 'route'],
-                            ['My Driving Assignments', 'View your current and previous driving assignments.', 'route'],
                             ['Vehicles', 'Manage vehicle availability and transport fleet status.', 'truck'],
                             ['Drivers', 'Review assigned drivers and their availability.', 'users'],
                             ['Transport Records', 'View trip history and completed delivery records.', 'clipboard-list'],

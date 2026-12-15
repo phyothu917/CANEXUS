@@ -35,7 +35,7 @@
                     return [
                         'id' => $farm->id,
                         'name' => $farm->farm_name,
-                        'address_line' => $address?->address_line ?: $farm->farm_name,
+                        'address_line' => trim((string) ($address?->address_line ?? '')),
                         'township' => $township,
                         'estimate_available' => $township
                             && $eligibleTownshipIds->contains((int) $township->id),
@@ -44,6 +44,18 @@
                 ->values()
             : collect();
         $requestTownships = $townships->keyBy('id');
+        $procurementRegionIds = $factory->procurementAreas()
+            ->where('is_active', true)
+            ->pluck('region_id');
+        $procurementTownships = \App\Models\Township::query()
+            ->whereHas('district', fn ($query) => $query
+                ->whereIn('region_id', $procurementRegionIds))
+            ->orderBy('name')
+            ->get(['id', 'name', 'name_local']);
+
+        foreach ($procurementTownships as $township) {
+            $requestTownships->put((int) $township->id, $township);
+        }
 
         foreach ($registeredFarms as $farm) {
             if ($farm['township']) {
@@ -98,8 +110,35 @@
                 estimateError: '',
                 estimateWarnings: [],
                 estimateTimer: null,
+
+                init() {
+                    const farmSelect = document.getElementById('farm_id');
+
+                    if (this.registeredFarmId && farmSelect) {
+                        const selectedFarm = farmSelect.selectedOptions[0];
+
+                        if (selectedFarm?.value) {
+                            document.getElementById('farm_location').value =
+                                selectedFarm.dataset.location || '';
+
+                            if (selectedFarm.dataset.townshipId) {
+                                document.getElementById('township_id').value =
+                                    selectedFarm.dataset.townshipId;
+                            }
+
+                            this.scheduleEstimate();
+                        }
+                    }
+                },
             
                 formatMoney(value) {
+                    return new Intl.NumberFormat('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }).format(Number(value || 0));
+                },
+
+                formatDecimal(value) {
                     return new Intl.NumberFormat('en-US', {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2
@@ -139,6 +178,8 @@
                     this.registeredFarmId = event.target.value;
 
                     if (!this.registeredFarmId) {
+                        document.getElementById('farm_location').value =
+                            @js(old('farm_location', ''));
                         this.scheduleEstimate();
                         return;
                     }
@@ -284,7 +325,7 @@
                                 <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                             @enderror
 
-                            @if ($townships->isEmpty())
+                            @if ($requestTownships->isEmpty())
                                 <p class="mt-2 text-xs text-amber-700">
                                     No eligible townships are currently configured for this factory.
                                 </p>
@@ -336,7 +377,7 @@
                             <input type="text" id="farm_location" name="farm_location"
                                 value="{{ old('farm_location') }}"
                                 placeholder="Enter village name, farm area or nearby landmark" maxlength="255"
-                                :required="!registeredFarmId" :readonly="Boolean(registeredFarmId)"
+                                :required="true"
                                 class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] placeholder:text-[#AAA396] focus:border-[#C49A45] focus:ring-[#C49A45]">
                             @error('farm_location')
                                 <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
@@ -360,8 +401,9 @@
                             <label for="requested_quantity" class="mb-2 block text-sm font-semibold text-[#344054]">
                                 Requested Quantity (tons) <span class="text-red-500">*</span>
                             </label>
-                            <input type="number" id="requested_quantity" name="requested_quantity"
-                                value="{{ old('requested_quantity') }}" min="0.01" max="1000000" step="0.01"
+                            <input type="text" inputmode="decimal" id="requested_quantity" name="requested_quantity"
+                                value="{{ old('requested_quantity') }}"
+                                pattern="[0-9]+([.][0-9]{1,2})?"
                                 required placeholder="e.g. 10" @input="scheduleEstimate()"
                                 class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] placeholder:text-[#AAA396] focus:border-[#C49A45] focus:ring-[#C49A45]">
                             @error('requested_quantity')
@@ -440,12 +482,12 @@
                                 <div class="rounded-lg bg-[#F7F4EC] p-3">
                                     <p class="text-xs text-[#929087]">Requested Quantity</p>
                                     <p class="mt-1 font-semibold text-[#344054]"
-                                        x-text="Number(estimate.requested_quantity).toFixed(2) + ' tons'"></p>
+                                        x-text="formatDecimal(estimate.requested_quantity) + ' tons'"></p>
                                 </div>
                                 <div class="rounded-lg bg-[#F7F4EC] p-3">
                                     <p class="text-xs text-[#929087]">Procurement Distance</p>
                                     <p class="mt-1 font-semibold text-[#344054]"
-                                        x-text="Number(estimate.distance_miles).toFixed(2) + ' miles'"></p>
+                                        x-text="formatDecimal(estimate.distance_miles) + ' miles'"></p>
                                 </div>
                                 <div class="rounded-lg bg-[#F7F4EC] p-3 sm:col-span-2">
                                     <p class="text-xs text-[#929087]">Factory Cane Price per Ton</p>
@@ -454,31 +496,39 @@
                                 </div>
                             </div>
 
-                            <div class="divide-y divide-[#EEE7D9]">
-                                <div class="flex justify-between gap-4 py-3 text-sm">
-                                    <span class="text-[#68717D]">Estimated Gross Cane Value</span>
-                                    <span class="font-semibold text-[#344054]"
-                                        x-text="formatMoney(estimate.gross_amount) + ' ' + estimate.currency"></span>
+                            <div class="overflow-hidden rounded-lg border border-[#EEE7D9]">
+                                <div class="flex items-center justify-between gap-4 bg-emerald-50 px-4 py-3">
+                                    <div>
+                                        <p class="text-xs font-medium text-emerald-700">Gross Cane Value</p>
+                                        <p class="mt-0.5 text-xs text-emerald-600">Before deductions</p>
+                                    </div>
+                                    <p class="text-base font-bold text-emerald-800"
+                                        x-text="formatMoney(estimate.gross_amount) + ' ' + estimate.currency"></p>
                                 </div>
-                                <div class="flex justify-between gap-4 py-3 text-sm">
-                                    <span class="text-[#68717D]">Estimated Transport Cost</span>
-                                    <span class="font-semibold text-[#344054]"
-                                        x-text="'− ' + formatMoney(estimate.transport_cost) + ' ' + estimate.currency"></span>
+                                <div class="divide-y divide-[#EEE7D9] px-4">
+                                    <div class="flex items-center justify-between gap-4 py-3 text-sm">
+                                        <span class="text-[#68717D]">Less: Transport Cost</span>
+                                        <span class="font-semibold text-red-700"
+                                            x-text="'− ' + formatMoney(estimate.transport_cost) + ' ' + estimate.currency"></span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-4 py-3 text-sm">
+                                        <span class="text-[#68717D]">Less: Labor Cost</span>
+                                        <span class="font-semibold text-red-700"
+                                            x-text="'− ' + formatMoney(estimate.labor_cost) + ' ' + estimate.currency"></span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-4 py-3 text-sm">
+                                        <span class="text-[#68717D]">Less: Other Deductions</span>
+                                        <span class="font-semibold text-red-700"
+                                            x-text="'− ' + formatMoney(estimate.other_deductions) + ' ' + estimate.currency"></span>
+                                    </div>
                                 </div>
-                                <div class="flex justify-between gap-4 py-3 text-sm">
-                                    <span class="text-[#68717D]">Estimated Labor Cost</span>
-                                    <span class="font-semibold text-[#344054]"
-                                        x-text="'− ' + formatMoney(estimate.labor_cost) + ' ' + estimate.currency"></span>
-                                </div>
-                                <div class="flex justify-between gap-4 py-3 text-sm">
-                                    <span class="text-[#68717D]">Other Estimated Deductions</span>
-                                    <span class="font-semibold text-[#344054]"
-                                        x-text="'− ' + formatMoney(estimate.other_deductions) + ' ' + estimate.currency"></span>
-                                </div>
-                                <div class="flex flex-col justify-between gap-2 bg-[#FBF6EA] px-3 py-4 sm:flex-row sm:items-center">
-                                    <span class="font-bold text-[#344054]">Estimated Net Amount</span>
-                                    <span class="text-xl font-bold text-[#8A6727]"
-                                        x-text="formatMoney(estimate.net_amount) + ' ' + estimate.currency"></span>
+                                <div class="flex flex-col justify-between gap-2 bg-[#FBF6EA] px-4 py-4 sm:flex-row sm:items-center">
+                                    <div>
+                                        <p class="font-bold text-[#344054]">Net Amount to Receive</p>
+                                        <p class="mt-0.5 text-xs text-[#929087]">After all deductions</p>
+                                    </div>
+                                    <p class="text-xl font-bold text-[#8A6727]"
+                                        x-text="formatMoney(estimate.net_amount) + ' ' + estimate.currency"></p>
                                 </div>
                             </div>
 

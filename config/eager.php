@@ -192,6 +192,14 @@ return [
                 'payable:id,delivery_record_id,cane_price_per_ton,net_payable,currency',
                 'stockTransaction:id,delivery_record_id,factory_id,quantity_tons,transaction_type_id',
             ],
+            'role_scope' => [
+                'cacheable' => false,
+                'column' => 'factory_id',
+                'relation' => 'tripAssignment.supplyRequest',
+                'owner_relation' => 'factory',
+                'membership_relation' => 'factoryMemberships',
+                'membership_status' => 'active',
+            ],
         ],
 
         App\Models\District::class => [
@@ -499,7 +507,8 @@ return [
             'township' => ['label' => 'name'],
             'status' => ['label' => 'label'],
             'eager_load' => [
-                'transportTeam:id,factory_id,name,status_id',
+                'transportTeam:id,factory_id,name,leader_membership_id,status_id',
+                'transportTeam.leaderMembership.user:id,first_name,middle_name,last_name,email',
                 'township:id,district_id,name,name_local',
                 'status:id,key,value,label',
             ],

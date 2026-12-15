@@ -1,0 +1,1 @@
+@extends('warehouse.delivery-records')
