@@ -32,6 +32,7 @@ class SupplyRequest extends BaseModel
 
         // Estimate snapshot
         'estimated_distance_miles',
+        'estimated_currency',
         'estimated_cane_price_per_ton',
         'estimated_transport_cost_method',
         'estimated_transport_rate',

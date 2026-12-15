@@ -34,11 +34,22 @@
 
         <header class="sticky top-0 z-50 border-b border-[#E7DECD] bg-[#EFDEBB]/95 shadow-sm backdrop-blur">
 
+            @php
+                $activeRoleName = strtolower(($activeRole ?? null)?->name ?? '');
+                $isMyActivitiesActive = request()->routeIs(
+                    'farms.*',
+                    'supply-requests.*',
+                    'my-deliveries.*',
+                    'my-payments.*',
+                    'payments.*',
+                );
+            @endphp
+
             <nav x-data="{
                 mobileOpen: false,
                 languageOpen: false,
                 profileOpen: false,
-                mobileActivitiesOpen: false,
+                mobileActivitiesOpen: @js($isMyActivitiesActive),
             
                 activeNav: @js(request()->routeIs('factories.*') ? 'factories' : (request()->routeIs('home') ? (request()->query('section') ?: 'home') : '')),
             
@@ -221,11 +232,6 @@
                                         My Profile
                                     </a>
 
-                                    <a href="#"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#F8F3E9]">
-                                        <x-icon name="layout-dashboard" class="h-4 w-4" />
-                                        My Dashboard
-                                    </a>
 
                                     <div class="my-1 border-t border-[#EEE9DF]"></div>
 
@@ -331,11 +337,13 @@
 
                         @auth
 
-                            <div x-data="{ activitiesOpen: false }" class="relative">
+                            <div x-data="{ activitiesOpen: @js($isMyActivitiesActive) }" class="relative">
 
                                 <button type="button" @click="activitiesOpen = !activitiesOpen"
                                     @click.outside="activitiesOpen = false" :aria-expanded="activitiesOpen"
-                                    :class="activitiesOpen ? 'font-bold text-[#B18B3E]' : 'font-medium text-[#596273]'"
+                                    :class="(activitiesOpen || @js($isMyActivitiesActive)) ?
+                                    'font-bold text-[#B18B3E]' :
+                                    'font-medium text-[#596273]'"
                                     class="flex items-center gap-1 py-3 text-sm no-underline transition hover:text-[#B18B3E]">
                                     My Activities
 
@@ -346,20 +354,35 @@
                                 <div x-cloak x-show="activitiesOpen" x-transition
                                     class="absolute left-0 top-full z-50 mt-1 w-52 rounded-xl border border-[#E7DECD] bg-white p-2 shadow-lg">
 
-                                    <a href="{{ route('farms.index') }}"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#596273] transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]">
+                                    <a href="{{ route('farms.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]',
+                                        'bg-[#F8F3E9] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'farms.*'),
+                                        'text-[#596273]' => !request()->routeIs('farms.*'),
+                                    ])
+                                        @if (request()->routeIs('farms.*')) aria-current="page" @endif>
                                         <x-icon name="sprout" class="h-4 w-4" />
                                         My Farms
                                     </a>
 
-                                    <a href="{{ route('supply-requests.index') }}"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#596273] transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]">
+                                    <a href="{{ route('supply-requests.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]',
+                                        'bg-[#F8F3E9] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'supply-requests.*'),
+                                        'text-[#596273]' => !request()->routeIs('supply-requests.*'),
+                                    ])
+                                        @if (request()->routeIs('supply-requests.*')) aria-current="page" @endif>
                                         <x-icon name="file-text" class="h-4 w-4" />
                                         My Requests
                                     </a>
 
-                                    <a href="#"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#596273] transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]">
+                                    <a href="{{ route('my-deliveries.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]',
+                                        'bg-[#F8F3E9] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'my-deliveries.*'),
+                                        'text-[#596273]' => !request()->routeIs('my-deliveries.*'),
+                                    ])
+                                        @if (request()->routeIs('my-deliveries.*')) aria-current="page" @endif>
                                         <x-icon name="truck" class="h-4 w-4" />
                                         My Deliveries
                                     </a>
@@ -481,7 +504,10 @@
 
                                 <button type="button" @click="mobileActivitiesOpen = !mobileActivitiesOpen"
                                     :aria-expanded="mobileActivitiesOpen"
-                                    class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#596273] transition hover:bg-[#EEE6D8]">
+                                    :class="(mobileActivitiesOpen || @js($isMyActivitiesActive)) ?
+                                    'bg-[#EEE6D8] font-semibold text-[#725A2C]' :
+                                    'font-medium text-[#596273]'"
+                                    class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-[#EEE6D8]">
 
                                     <span>My Activities</span>
 
@@ -493,20 +519,35 @@
                                 <div x-cloak x-show="mobileActivitiesOpen" x-transition
                                     class="ml-4 mt-1 space-y-1 border-l-2 border-[#C49A45] pl-3">
 
-                                    <a href="{{ route('farms.index') }}"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
+                                    <a href="{{ route('farms.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-[#EEE6D8]',
+                                        'bg-[#EEE6D8] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'farms.*'),
+                                        'text-[#596273]' => !request()->routeIs('farms.*'),
+                                    ])
+                                        @if (request()->routeIs('farms.*')) aria-current="page" @endif>
                                         <x-icon name="sprout" class="h-4 w-4" />
                                         My Farms
                                     </a>
 
-                                    <a href="{{ route('supply-requests.index') }}"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
+                                    <a href="{{ route('supply-requests.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-[#EEE6D8]',
+                                        'bg-[#EEE6D8] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'supply-requests.*'),
+                                        'text-[#596273]' => !request()->routeIs('supply-requests.*'),
+                                    ])
+                                        @if (request()->routeIs('supply-requests.*')) aria-current="page" @endif>
                                         <x-icon name="file-text" class="h-4 w-4" />
                                         My Requests
                                     </a>
 
-                                    <a href="#"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
+                                    <a href="{{ route('my-deliveries.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-[#EEE6D8]',
+                                        'bg-[#EEE6D8] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'my-deliveries.*'),
+                                        'text-[#596273]' => !request()->routeIs('my-deliveries.*'),
+                                    ])
+                                        @if (request()->routeIs('my-deliveries.*')) aria-current="page" @endif>
                                         <x-icon name="truck" class="h-4 w-4" />
                                         My Deliveries
                                     </a>
@@ -591,11 +632,13 @@
                                     My Profile
                                 </a>
 
-                                <a href="#"
-                                    class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
-                                    <x-icon name="layout-dashboard" class="h-4 w-4" />
-                                    My Dashboard
-                                </a>
+                                @if ($activeRoleName !== 'farmer')
+                                    <a href="#"
+                                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
+                                        <x-icon name="layout-dashboard" class="h-4 w-4" />
+                                        My Dashboard
+                                    </a>
+                                @endif
 
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf

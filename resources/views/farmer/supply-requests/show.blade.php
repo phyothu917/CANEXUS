@@ -172,26 +172,30 @@
                                 <p class="mt-0.5 text-xs text-emerald-600">Before deductions</p>
                             </div>
                             <p class="text-base font-bold text-emerald-800">
-                                {{ number_format((float) $supplyRequest->estimated_gross_amount, 2) }} MMK
+                                {{ number_format((float) $supplyRequest->estimated_gross_amount, 2) }}
+                                {{ $supplyRequest->estimated_currency ?? 'MMK' }}
                             </p>
                         </div>
                         <div class="divide-y divide-[#EEE7D9] px-4">
                             <div class="flex justify-between gap-4 py-3 text-sm">
                                 <span class="text-[#68717D]">Less: Transport Cost</span>
                                 <span class="font-semibold text-red-700">
-                                    − {{ number_format((float) $supplyRequest->estimated_transport_cost, 2) }} MMK
+                                    − {{ number_format((float) $supplyRequest->estimated_transport_cost, 2) }}
+                                    {{ $supplyRequest->estimated_currency ?? 'MMK' }}
                                 </span>
                             </div>
                             <div class="flex justify-between gap-4 py-3 text-sm">
                                 <span class="text-[#68717D]">Less: Labor Cost</span>
                                 <span class="font-semibold text-red-700">
-                                    − {{ number_format((float) $supplyRequest->estimated_labor_cost, 2) }} MMK
+                                    − {{ number_format((float) $supplyRequest->estimated_labor_cost, 2) }}
+                                    {{ $supplyRequest->estimated_currency ?? 'MMK' }}
                                 </span>
                             </div>
                             <div class="flex justify-between gap-4 py-3 text-sm">
                                 <span class="text-[#68717D]">Less: Other Deductions</span>
                                 <span class="font-semibold text-red-700">
-                                    − {{ number_format((float) $supplyRequest->estimated_other_deductions, 2) }} MMK
+                                    − {{ number_format((float) $supplyRequest->estimated_other_deductions, 2) }}
+                                    {{ $supplyRequest->estimated_currency ?? 'MMK' }}
                                 </span>
                             </div>
                         </div>
@@ -201,7 +205,8 @@
                                 <p class="mt-0.5 text-xs text-[#929087]">After all deductions</p>
                             </div>
                             <p class="text-xl font-bold text-[#8A6727]">
-                                {{ number_format((float) $supplyRequest->estimated_net_amount, 2) }} MMK
+                                {{ number_format((float) $supplyRequest->estimated_net_amount, 2) }}
+                                {{ $supplyRequest->estimated_currency ?? 'MMK' }}
                             </p>
                         </div>
                     </div>

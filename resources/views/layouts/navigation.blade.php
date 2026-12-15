@@ -372,6 +372,20 @@
                                         {{ $module['label'] }}
                                     </span>
                                 </a>
+                            @elseif ($module['key'] === 'cost-management')
+                                <a href="{{ route('role.cost-management.index', [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs('role.cost-management.*'),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
                             @else
                                 {{-- Module Without Submenu --}}
                                 <div class="sidebar-link cursor-not-allowed opacity-70"
@@ -488,6 +502,12 @@
                             'label' => 'Records',
                             'icon' => 'clipboard-list',
                             'children' => ['Supply Records', 'Transport Records', 'Stock Records'],
+                        ],
+                        [
+                            'key' => 'cost-management',
+                            'label' => 'Cost Management',
+                            'icon' => 'wallet',
+                            'children' => [],
                         ],
                         [
                             'key' => 'procurement-areas',
@@ -632,6 +652,20 @@
                                     @click="sidebarOpen = false" @class([
                                         'sidebar-link',
                                         'sidebar-link-active' => request()->routeIs('role.procurement-areas.*'),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
+                            @elseif ($module['key'] === 'cost-management')
+                                <a href="{{ route('role.cost-management.index', [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs('role.cost-management.*'),
                                     ])
                                     :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
                                     <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />

@@ -34,6 +34,7 @@ use App\Http\Controllers\Web\TransportTeamMemberController;
 use App\Http\Controllers\Web\VehicleController;
 use App\Http\Controllers\Web\TripAssignmentController;
 use App\Http\Controllers\Web\DeliveryRecordController;
+use App\Http\Controllers\Web\FactoryCostSettingController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -323,6 +324,21 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->name('procurement-cane-prices.update');
         Route::delete('/procurement-cane-prices/{id}', [FactoryCanePriceController::class, 'destroy'])
             ->name('procurement-cane-prices.destroy');
+        Route::get('/cost-management', [FactoryCostSettingController::class, 'index'])
+            ->name('cost-management.index');
+        Route::get('/cost-management/create', [FactoryCostSettingController::class, 'createPage'])
+            ->name('cost-management.create');
+        Route::post('/cost-management', [FactoryCostSettingController::class, 'store'])
+            ->name('cost-management.store');
+        Route::get('/cost-management/{id}/edit', [FactoryCostSettingController::class, 'editPage'])
+            ->whereNumber('id')
+            ->name('cost-management.edit');
+        Route::put('/cost-management/{id}', [FactoryCostSettingController::class, 'update'])
+            ->whereNumber('id')
+            ->name('cost-management.update');
+        Route::delete('/cost-management/{id}', [FactoryCostSettingController::class, 'destroy'])
+            ->whereNumber('id')
+            ->name('cost-management.destroy');
 
         // Factory Account: Review Staff Applications
         Route::put(
@@ -455,6 +471,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         SupplyRequestController::class,
         'submit',
     ])->name('supply-requests.store');
+
+    Route::get('/my-deliveries', [
+        SupplyRequestController::class,
+        'myDeliveries',
+    ])->name('my-deliveries.index');
 
     Route::get('/my-supply-requests', [
         SupplyRequestController::class,

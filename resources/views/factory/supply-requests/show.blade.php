@@ -28,6 +28,31 @@
             'cancelled' => 'border-slate-200 bg-slate-50 text-slate-600',
             default => 'border-slate-200 bg-slate-50 text-slate-600',
         };
+        $estimateCurrency = strtoupper($supplyRequest->estimated_currency ?? 'MMK');
+        $estimateQuantity = (float) $supplyRequest->requested_quantity;
+        $estimateDistance = (float) ($supplyRequest->estimated_distance_miles ?? 0);
+        $transportMethod = $supplyRequest->estimated_transport_cost_method;
+        $transportRate = (float) ($supplyRequest->estimated_transport_rate ?? 0);
+        $laborMethod = $supplyRequest->estimated_labor_cost_method;
+        $laborRate = (float) ($supplyRequest->estimated_labor_rate ?? 0);
+        $transportBasis = match ($transportMethod) {
+            \App\Models\FactoryCostSetting::METHOD_PER_TON =>
+                number_format($estimateQuantity, 2) . ' tons × ' . number_format($transportRate, 2) . ' ' . $estimateCurrency . ' / ton',
+            \App\Models\FactoryCostSetting::METHOD_PER_MILE =>
+                number_format($estimateDistance, 2) . ' miles × ' . number_format($transportRate, 2) . ' ' . $estimateCurrency . ' / mile',
+            \App\Models\FactoryCostSetting::METHOD_PER_TON_MILE =>
+                number_format($estimateQuantity, 2) . ' tons × ' . number_format($estimateDistance, 2) . ' miles × ' . number_format($transportRate, 2) . ' ' . $estimateCurrency . ' / ton-mile',
+            \App\Models\FactoryCostSetting::METHOD_PER_TRIP =>
+                number_format($transportRate, 2) . ' ' . $estimateCurrency . ' / trip; trip count unavailable',
+            default => 'Calculation details unavailable',
+        };
+        $laborBasis = match ($laborMethod) {
+            \App\Models\FactoryCostSetting::METHOD_PER_TON =>
+                number_format($estimateQuantity, 2) . ' tons × ' . number_format($laborRate, 2) . ' ' . $estimateCurrency . ' / ton',
+            \App\Models\FactoryCostSetting::METHOD_PER_TRIP =>
+                number_format($laborRate, 2) . ' ' . $estimateCurrency . ' / trip; trip count unavailable',
+            default => 'Calculation details unavailable',
+        };
     @endphp
 
     <div class="mx-auto max-w-5xl space-y-6">
@@ -302,8 +327,8 @@
             </section>
 
             <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h3 class="font-semibold text-slate-900">Estimated amount</h3>
-                <p class="mt-1 text-sm text-slate-500">Estimate saved when the farmer submitted the request.</p>
+                <h3 class="font-semibold text-slate-900">Estimated Amount Breakdown</h3>
+                <p class="mt-1 text-sm text-slate-500">Saved rate and calculation basis from when the farmer submitted the request.</p>
                 @if ($supplyRequest->estimated_net_amount === null)
                     <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                         No estimate was available at submission because procurement is not configured for this township.
@@ -311,24 +336,47 @@
                 @else
                 <dl class="mt-4 divide-y divide-slate-100">
                     <div class="flex justify-between gap-4 py-3 text-sm">
-                        <dt class="text-slate-600">Gross amount</dt>
-                        <dd class="font-medium text-slate-900">{{ number_format((float) $supplyRequest->estimated_gross_amount, 2) }} MMK</dd>
+                        <div>
+                            <dt class="text-slate-600">Gross cane value</dt>
+                            <dd class="mt-1 text-xs text-slate-500">
+                                {{ number_format($estimateQuantity, 2) }} tons ×
+                                {{ number_format((float) $supplyRequest->estimated_cane_price_per_ton, 2) }}
+                                {{ $estimateCurrency }} / ton
+                            </dd>
+                        </div>
+                        <dd class="font-medium text-slate-900">
+                            {{ number_format((float) $supplyRequest->estimated_gross_amount, 2) }} {{ $estimateCurrency }}
+                        </dd>
                     </div>
                     <div class="flex justify-between gap-4 py-3 text-sm">
-                        <dt class="text-slate-600">Transport cost</dt>
-                        <dd class="font-medium text-slate-900">{{ number_format((float) $supplyRequest->estimated_transport_cost, 2) }} MMK</dd>
+                        <div>
+                            <dt class="text-slate-600">Less: transport cost</dt>
+                            <dd class="mt-1 text-xs text-slate-500">{{ $transportBasis }}</dd>
+                        </div>
+                        <dd class="font-medium text-red-700">
+                            − {{ number_format((float) $supplyRequest->estimated_transport_cost, 2) }} {{ $estimateCurrency }}
+                        </dd>
                     </div>
                     <div class="flex justify-between gap-4 py-3 text-sm">
-                        <dt class="text-slate-600">Labor cost</dt>
-                        <dd class="font-medium text-slate-900">{{ number_format((float) $supplyRequest->estimated_labor_cost, 2) }} MMK</dd>
+                        <div>
+                            <dt class="text-slate-600">Less: labor cost</dt>
+                            <dd class="mt-1 text-xs text-slate-500">{{ $laborBasis }}</dd>
+                        </div>
+                        <dd class="font-medium text-red-700">
+                            − {{ number_format((float) $supplyRequest->estimated_labor_cost, 2) }} {{ $estimateCurrency }}
+                        </dd>
                     </div>
                     <div class="flex justify-between gap-4 py-3 text-sm">
                         <dt class="text-slate-600">Other deductions</dt>
-                        <dd class="font-medium text-slate-900">{{ number_format((float) $supplyRequest->estimated_other_deductions, 2) }} MMK</dd>
+                        <dd class="font-medium text-red-700">
+                            − {{ number_format((float) $supplyRequest->estimated_other_deductions, 2) }} {{ $estimateCurrency }}
+                        </dd>
                     </div>
                     <div class="flex justify-between gap-4 bg-slate-50 px-3 py-3 text-sm">
                         <dt class="font-semibold text-slate-800">Estimated net amount</dt>
-                        <dd class="font-semibold text-slate-900">{{ number_format((float) $supplyRequest->estimated_net_amount, 2) }} MMK</dd>
+                        <dd class="font-semibold text-slate-900">
+                            {{ number_format((float) $supplyRequest->estimated_net_amount, 2) }} {{ $estimateCurrency }}
+                        </dd>
                     </div>
                 </dl>
                 @endif

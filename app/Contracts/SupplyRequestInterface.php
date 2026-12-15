@@ -13,6 +13,7 @@ use App\Models\TransportTeam;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection as SupportCollection;
 
 interface SupplyRequestInterface extends BaseInterface
@@ -22,6 +23,8 @@ interface SupplyRequestInterface extends BaseInterface
     public function getActiveTransportTeamForFactory(int $transportTeamId, int $factoryId): ?TransportTeam;
 
     public function getEligibleTownships(Factory $factory): Collection;
+
+    public function getFarmerDeliveryTrips(User $farmer): LengthAwarePaginator;
 
     public function getSupplyRequestStatusItems(): Collection;
 

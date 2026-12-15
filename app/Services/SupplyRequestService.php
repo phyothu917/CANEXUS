@@ -9,6 +9,7 @@ use App\Models\Township;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -32,6 +33,13 @@ class SupplyRequestService extends Common
         $this->ensureActiveFactory($factory);
 
         return $this->supplyRequestRepository->getEligibleTownships($factory);
+    }
+
+    public function myDeliveriesFor(User $farmer): LengthAwarePaginator
+    {
+        $this->ensureFarmer($farmer);
+
+        return $this->supplyRequestRepository->getFarmerDeliveryTrips($farmer);
     }
 
     public function estimateForFactory(
@@ -64,15 +72,25 @@ class SupplyRequestService extends Common
             ->findTownshipById((int) $data['township_id']);
 
         $eligibleTownships = $this->eligibleTownshipsFor($farmer, $factory);
-        $estimate = $eligibleTownships->contains('id', $township->id)
-            ? $this->estimateForFactory(
-                $farmer,
-                $factory,
-                $township,
-                (float) $data['requested_quantity'],
-                (string) $data['expected_harvest_date']
-            )
-            : null;
+        $estimate = null;
+
+        if ($eligibleTownships->contains('id', $township->id)) {
+            try {
+                $estimate = $this->estimateForFactory(
+                    $farmer,
+                    $factory,
+                    $township,
+                    (float) $data['requested_quantity'],
+                    (string) $data['expected_harvest_date']
+                );
+            } catch (ValidationException $exception) {
+                $distanceErrors = $exception->errors()['township_id'] ?? [];
+
+                if (! in_array(SupplyRequestEstimateService::MISSING_DISTANCE_MESSAGE, $distanceErrors, true)) {
+                    throw $exception;
+                }
+            }
+        }
 
         $farm = null;
         $farmLocation = $data['farm_location'] ?? null;

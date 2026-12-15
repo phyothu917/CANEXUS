@@ -273,10 +273,20 @@ return [
 
         App\Models\FactoryCostSetting::class => [
             'factory' => ['label' => 'name'],
+            'township' => ['label' => 'name'],
             'creator' => ['label' => 'name'],
             'eager_load' => [
                 'factory:id,user_id,name',
+                'township:id,district_id,name',
                 'creator:id,first_name,middle_name,last_name,email',
+            ],
+            'role_scope' => [
+                'cacheable' => false,
+                'column' => 'factory_id',
+                'account_role' => 'factory_account',
+                'owner_relation' => 'factory',
+                'membership_relation' => 'factoryMemberships',
+                'membership_status' => 'active',
             ],
         ],
 

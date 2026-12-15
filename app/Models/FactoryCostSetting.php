@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FactoryCostSetting extends BaseModel
 {
@@ -20,6 +21,7 @@ class FactoryCostSetting extends BaseModel
 
     protected $fillable = [
         'factory_id',
+        'township_id',
         'created_by',
         'cost_type',
         'calculation_method',
@@ -46,8 +48,18 @@ class FactoryCostSetting extends BaseModel
         return $this->belongsTo(Factory::class);
     }
 
+    public function township(): BelongsTo
+    {
+        return $this->belongsTo(Township::class);
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function deliveryPayableCosts(): HasMany
+    {
+        return $this->hasMany(DeliveryPayableCost::class);
     }
 }

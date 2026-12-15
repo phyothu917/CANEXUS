@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\SupplyRequestRequest;
+use App\Models\User;
 
 class SupplyRequestController extends Controller
 {
@@ -47,6 +48,16 @@ class SupplyRequestController extends Controller
         return redirect()
             ->route('supply-requests.show', $supplyRequest)
             ->with('success', 'Your supply request was submitted successfully.');
+    }
+
+    public function myDeliveries(Request $request)
+    {
+        $farmer = $request->user();
+        abort_unless($farmer instanceof User, 403);
+
+        return view('farmer.deliveries.index', [
+            'trips' => $this->service->myDeliveriesFor($farmer),
+        ]);
     }
 
 

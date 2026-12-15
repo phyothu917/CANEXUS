@@ -12,10 +12,12 @@ use App\Models\ProcurementSeason;
 use App\Models\SupplyRequest;
 use App\Models\SupplyRequestPaymentDetail;
 use App\Models\Township;
+use App\Models\TripAssignment;
 use App\Models\TransportTeam;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection as SupportCollection;
 
 class SupplyRequestRepository extends BaseRepository implements SupplyRequestInterface
@@ -48,15 +50,31 @@ class SupplyRequestRepository extends BaseRepository implements SupplyRequestInt
         $regionIds = $factory->procurementAreas()
             ->where('is_active', true)
             ->pluck('region_id');
-        $townshipIds = $factory->procurementDistances()
-            ->where('is_active', true)
-            ->pluck('township_id');
 
         return Township::query()
             ->whereHas('district', fn ($query) => $query->whereIn('region_id', $regionIds))
-            ->whereIn('id', $townshipIds)
             ->orderBy('name')
             ->get(['id', 'name', 'name_local']);
+    }
+
+    public function getFarmerDeliveryTrips(User $farmer): LengthAwarePaginator
+    {
+        return TripAssignment::query()
+            ->whereHas('supplyRequest', fn (Builder $query) => $query
+                ->where('farmer_id', $farmer->id))
+            ->with([
+                'supplyRequest.factory',
+                'supplyRequest.township',
+                'transportTeam',
+                'driverTeamMember.factoryMembership.user',
+                'vehicle',
+                'status',
+                'deliveryRecord',
+            ])
+            ->orderByDesc('scheduled_at')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
     }
 
     public function getSupplyRequestStatusItems(): Collection

@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class SupplyRequestEstimateService
 {
+    public const MISSING_DISTANCE_MESSAGE = 'No active procurement distance is configured for this township.';
+
     /**
      * Calculate a farmer's estimated amount to receive.
      */
@@ -71,39 +73,51 @@ class SupplyRequestEstimateService
             ]);
         }
 
-        // 2. Retrieve the factory's configured township distance.
+        // 2. Retrieve the township distance when one is configured.
         $distanceSetting = FactoryProcurementDistance::query()
             ->where('factory_id', $factory->id)
             ->where('township_id', $township->id)
             ->where('is_active', true)
             ->first();
 
-        if (!$distanceSetting) {
-            throw ValidationException::withMessages([
-                'township_id' => 'No active procurement distance is configured for this township.',
-            ]);
-        }
-
-        $distanceMiles = (float) $distanceSetting->distance_miles;
+        $distanceMiles = $distanceSetting
+            ? (float) $distanceSetting->distance_miles
+            : null;
 
         // 3. Retrieve effective cost settings.
         $canePrice = $this->getEffectiveSetting(
             $factory,
+            $township,
             FactoryCostSetting::TYPE_CANE_PRICE,
             $date
         );
 
         $transport = $this->getEffectiveSetting(
             $factory,
+            $township,
             FactoryCostSetting::TYPE_TRANSPORT,
             $date
         );
 
         $labor = $this->getEffectiveSetting(
             $factory,
+            $township,
             FactoryCostSetting::TYPE_LABOR,
             $date
         );
+
+        $currency = strtoupper(trim((string) $canePrice->currency));
+        $settingCurrencies = array_unique([
+            $currency,
+            strtoupper(trim((string) $transport->currency)),
+            strtoupper(trim((string) $labor->currency)),
+        ]);
+
+        if (count($settingCurrencies) !== 1) {
+            throw ValidationException::withMessages([
+                'cost_settings' => 'The effective cane, transport, and labor settings must use the same currency to calculate an estimate.',
+            ]);
+        }
 
         // 4. Validate calculation methods.
         if ($canePrice->calculation_method !== FactoryCostSetting::METHOD_PER_TON) {
@@ -136,6 +150,20 @@ class SupplyRequestEstimateService
             ]);
         }
 
+        $distanceDependentMethods = [
+            FactoryCostSetting::METHOD_PER_MILE,
+            FactoryCostSetting::METHOD_PER_TON_MILE,
+        ];
+
+        if (
+            $distanceMiles === null
+            && in_array($transport->calculation_method, $distanceDependentMethods, true)
+        ) {
+            throw ValidationException::withMessages([
+                'township_id' => self::MISSING_DISTANCE_MESSAGE,
+            ]);
+        }
+
         // 5. Calculate gross cane amount.
         $canePriceRate = (float) $canePrice->rate;
 
@@ -147,16 +175,17 @@ class SupplyRequestEstimateService
         // 6. Calculate estimated transport cost.
         $transportRate = (float) $transport->rate;
         $transportMethod = $transport->calculation_method;
+        $distanceForCalculation = $distanceMiles ?? 0.0;
 
         $transportCost = match ($transportMethod) {
             FactoryCostSetting::METHOD_PER_TON =>
             $requestedQuantity * $transportRate,
 
             FactoryCostSetting::METHOD_PER_MILE =>
-            $distanceMiles * $transportRate,
+            $distanceForCalculation * $transportRate,
 
             FactoryCostSetting::METHOD_PER_TON_MILE =>
-            $requestedQuantity * $distanceMiles * $transportRate,
+            $requestedQuantity * $distanceForCalculation * $transportRate,
 
             FactoryCostSetting::METHOD_PER_TRIP =>
             $estimatedTrips !== null
@@ -213,7 +242,7 @@ class SupplyRequestEstimateService
 
         // 9. Return calculation results and database snapshots.
         return [
-            'currency' => $canePrice->currency,
+            'currency' => $currency,
 
             'requested_quantity' => $requestedQuantity,
 
@@ -240,6 +269,7 @@ class SupplyRequestEstimateService
 
             'snapshot' => [
                 'estimated_distance_miles' => $distanceMiles,
+                'estimated_currency' => $currency,
                 'estimated_cane_price_per_ton' => $canePriceRate,
                 'estimated_transport_cost_method' => $transportMethod,
                 'estimated_transport_rate' => $transportRate,
@@ -259,10 +289,11 @@ class SupplyRequestEstimateService
      */
     private function getEffectiveSetting(
         Factory $factory,
+        Township $township,
         string $costType,
         string $date
     ): FactoryCostSetting {
-        $setting = FactoryCostSetting::query()
+        $query = FactoryCostSetting::query()
             ->where('factory_id', $factory->id)
             ->where('cost_type', $costType)
             ->where('is_active', true)
@@ -270,14 +301,24 @@ class SupplyRequestEstimateService
             ->where(function ($query) use ($date) {
                 $query->whereNull('effective_until')
                     ->orWhereDate('effective_until', '>=', $date);
-            })
+            });
+
+        $hasTownshipSettings = FactoryCostSetting::query()
+            ->where('factory_id', $factory->id)
+            ->where('township_id', $township->id)
+            ->where('cost_type', $costType)
+            ->where('is_active', true)
+            ->exists();
+
+        $setting = (clone $query)
+            ->where('township_id', $hasTownshipSettings ? $township->id : null)
             ->orderByDesc('effective_from')
             ->orderByDesc('id')
             ->first();
 
         if (!$setting) {
             throw ValidationException::withMessages([
-                'cost_settings' => "No effective {$costType} setting is available for this factory on {$date}.",
+                'cost_settings' => "No effective {$costType} setting is available for {$township->name} on {$date}.",
             ]);
         }
 
