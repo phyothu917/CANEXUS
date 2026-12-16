@@ -1210,7 +1210,11 @@
                     @endcan
 
                     @can('manage notifications')
-                        <a href="#notifications" @click="sidebarOpen = false" class="sidebar-link"
+                        <a href="{{ route('role.system-notifications.index') }}" @click="sidebarOpen = false"
+                            @class([
+                                'sidebar-link',
+                                'sidebar-link-active' => request()->routeIs('role.system-notifications.*'),
+                            ])
                             :title="sidebarCollapsed ? 'Notifications' : null">
                             <x-icon name="bell" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Notifications</span>

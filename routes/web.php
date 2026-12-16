@@ -41,6 +41,7 @@ use App\Http\Controllers\Web\FactoryCostSettingController;
 use App\Http\Controllers\Web\FactoryReportController;
 use App\Http\Controllers\Web\FarmerNotificationController;
 use App\Http\Controllers\Web\FactoryNotificationController;
+use App\Http\Controllers\Web\SystemAdminNotificationController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -119,6 +120,22 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             FactoryNotificationController::class,
             'markAllRead',
         ])->name('notifications.read-all');
+
+        Route::prefix('system-notifications')
+            ->name('system-notifications.')
+            ->middleware('can:manage notifications')
+            ->group(function () {
+                Route::get('/', [SystemAdminNotificationController::class, 'inbox'])
+                    ->name('index');
+                Route::patch('/{notification}/read', [
+                    SystemAdminNotificationController::class,
+                    'markRead',
+                ])->whereUuid('notification')->name('read');
+                Route::patch('/read-all', [
+                    SystemAdminNotificationController::class,
+                    'markAllRead',
+                ])->name('read-all');
+            });
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

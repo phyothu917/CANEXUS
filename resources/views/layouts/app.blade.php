@@ -40,6 +40,19 @@
                     ->whereNull('read_at')
                     ->count()
                 : 0;
+            $showSystemAdminNotifications =
+                auth()->check() &&
+                $dashboardRoleName === 'super-admin' &&
+                auth()->user()->can('manage notifications');
+            $systemAdminUnreadNotificationCount = $showSystemAdminNotifications
+                ? auth()->user()
+                    ->unreadNotifications()
+                    ->where('type', \App\Notifications\SystemAdminActivityNotification::class)
+                    ->count()
+                : 0;
+            $notificationCount = $showSystemAdminNotifications
+                ? $systemAdminUnreadNotificationCount
+                : $factoryUnreadNotificationCount;
         @endphp
 
         <div class="min-h-screen transition-[padding] duration-200 lg:pl-64"
@@ -89,17 +102,17 @@
                     </div>
                 </div>
 
-                @if ($showFactoryNotifications)
-                    <a href="{{ route('role.notifications.index') }}"
-                        aria-label="Notifications{{ $factoryUnreadNotificationCount > 0 ? ', ' . $factoryUnreadNotificationCount . ' unread' : '' }}"
+                @if ($showFactoryNotifications || $showSystemAdminNotifications)
+                    <a href="{{ $showSystemAdminNotifications ? route('role.system-notifications.index') : route('role.notifications.index') }}"
+                        aria-label="Notifications{{ $notificationCount > 0 ? ', ' . $notificationCount . ' unread' : '' }}"
                         title="Notifications" class="icon-button relative">
                         <span class="relative inline-flex h-5 w-5 items-center justify-center">
                             <x-icon name="bell" class="h-5 w-5" />
-                            @if ($factoryUnreadNotificationCount > 0)
+                            @if ($notificationCount > 0)
                                 <span
                                     style="position: absolute; top: -4px; right: -6px; width: 16px; height: 16px; min-width: 16px; border-radius: 9999px; background-color: #DC2626; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1.5px #FFFFFF;"
                                     class="pointer-events-none z-10">
-                                    {{ $factoryUnreadNotificationCount > 99 ? '99+' : $factoryUnreadNotificationCount }}
+                                    {{ $notificationCount > 99 ? '99+' : $notificationCount }}
                                 </span>
                             @endif
                         </span>

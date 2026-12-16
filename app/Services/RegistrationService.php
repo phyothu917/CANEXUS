@@ -9,6 +9,7 @@ use App\Models\FactoryJoinRequest;
 use Illuminate\Support\Facades\Hash;
 use App\Contracts\UserInterface;
 use App\Events\UserRegistered;
+use App\Events\UserAccountRegistered;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\DB;
@@ -198,6 +199,8 @@ class RegistrationService extends Common
             return $user;
         });
 
+        event(new UserAccountRegistered($user));
+
         Redis::del($key);
         Redis::del($attemptKey);
 
@@ -249,7 +252,7 @@ class RegistrationService extends Common
         $firstName = $nameParts[0] ?? 'Google User';
         $lastName = $nameParts[1] ?? $firstName;
 
-        return DB::transaction(function () use (
+        $user = DB::transaction(function () use (
             $email,
             $name,
             $role,
@@ -283,6 +286,10 @@ class RegistrationService extends Common
 
             return $user;
         });
+
+        event(new UserAccountRegistered($user));
+
+        return $user;
     }
 
 
@@ -410,6 +417,8 @@ class RegistrationService extends Common
         if (! empty($data['image'])) {
             $this->handleMedia($user, $data['image']);
         }
+
+        event(new UserAccountRegistered($user));
 
         return [
             'user' => $user,
