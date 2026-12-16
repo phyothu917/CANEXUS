@@ -15,6 +15,8 @@ use App\Models\SupplyRequest;
 use App\Models\DeliveryRecord;
 use App\Models\FactoryCostSetting;
 use App\Models\FactoryReport;
+use App\Models\KnowledgePost;
+use App\Models\KnowledgeTag;
 use App\Models\Payment;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\CommonTablePolicy;
@@ -29,6 +31,8 @@ use App\Policies\SupplyRequestPolicy;
 use App\Policies\DeliveryRecordPolicy;
 use App\Policies\FactoryCostSettingPolicy;
 use App\Policies\FactoryReportPolicy;
+use App\Policies\KnowledgePostPolicy;
+use App\Policies\KnowledgeTagPolicy;
 use App\Policies\PaymentPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -50,6 +54,8 @@ class AuthServiceProvider extends ServiceProvider
         DeliveryRecord::class => DeliveryRecordPolicy::class,
         FactoryCostSetting::class => FactoryCostSettingPolicy::class,
         FactoryReport::class => FactoryReportPolicy::class,
+        KnowledgePost::class => KnowledgePostPolicy::class,
+        KnowledgeTag::class => KnowledgeTagPolicy::class,
         Payment::class => PaymentPolicy::class,
     ];
 

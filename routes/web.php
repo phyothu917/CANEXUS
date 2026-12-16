@@ -6,6 +6,9 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\MessageController;
 use App\Http\Controllers\Web\MasterDataCategoryController;
 use App\Http\Controllers\Web\MasterDataItemController;
+use App\Http\Controllers\Web\KnowledgePostController;
+use App\Http\Controllers\Web\KnowledgeTagController;
+use App\Http\Controllers\Web\PublicKnowledgePostController;
 use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\PermissionController;
 use App\Http\Controllers\Web\RoleController;
@@ -42,7 +45,16 @@ use App\Http\Controllers\Web\FactoryNotificationController;
 // Farm 
 use App\Http\Controllers\Web\FarmController;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', [PublicKnowledgePostController::class, 'home'])->name('home');
+
+Route::get('/knowledge', [PublicKnowledgePostController::class, 'index'])
+    ->name('knowledge.index');
+Route::get('/knowledge-images/{id}', [PublicKnowledgePostController::class, 'image'])
+    ->whereNumber('id')
+    ->name('knowledge.image');
+Route::get('/knowledge/{slug}', [PublicKnowledgePostController::class, 'show'])
+    ->where('slug', '.*')
+    ->name('knowledge.show');
 
 Route::get('/factories', [PublicFactoryController::class, 'directory'])
     ->name('factories.index');
@@ -177,6 +189,35 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                 Route::put('/{permission}', [PermissionController::class, 'update'])->name('update');
                 Route::delete('/{permission}', [PermissionController::class, 'destroy'])->name('destroy');
             });
+
+        // Knowledge Sharing
+        Route::prefix('knowledge-posts')
+            ->name('knowledge-posts.')
+            ->middleware('can:manage knowledge sharing')
+            ->group(function () {
+                Route::get('/', [KnowledgePostController::class, 'index'])->name('index');
+                Route::get('/create', [KnowledgePostController::class, 'createPage'])->name('create');
+                Route::post('/', [KnowledgePostController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [KnowledgePostController::class, 'editPage'])->name('edit');
+                Route::get('/{id}/image', [KnowledgePostController::class, 'image'])->name('image');
+                Route::get('/{id}', [KnowledgePostController::class, 'show'])->name('show');
+                Route::put('/{id}', [KnowledgePostController::class, 'update'])->name('update');
+                Route::delete('/{id}', [KnowledgePostController::class, 'destroy'])->name('destroy');
+            });
+
+        Route::prefix('knowledge-tags')
+            ->name('knowledge-tags.')
+            ->middleware('can:manage knowledge sharing')
+            ->group(function () {
+                Route::get('/', [KnowledgeTagController::class, 'index'])->name('index');
+                Route::get('/create', [KnowledgeTagController::class, 'createPage'])->name('create');
+                Route::post('/', [KnowledgeTagController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [KnowledgeTagController::class, 'editPage'])->name('edit');
+                Route::get('/{id}', [KnowledgeTagController::class, 'show'])->name('show');
+                Route::put('/{id}', [KnowledgeTagController::class, 'update'])->name('update');
+                Route::delete('/{id}', [KnowledgeTagController::class, 'destroy'])->name('destroy');
+            });
+
 
         // Factory Management
         Route::prefix('factories')

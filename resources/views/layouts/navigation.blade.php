@@ -1174,7 +1174,11 @@
 
 
                     @can('manage knowledge sharing')
-                        <a href="#knowledge-sharing" @click="sidebarOpen = false" class="sidebar-link"
+                        <a href="{{ route('role.knowledge-posts.index') }}" @click="sidebarOpen = false"
+                            @class([
+                                'sidebar-link',
+                                'sidebar-link-active' => request()->routeIs('role.knowledge-posts.*', 'role.knowledge-tags.*'),
+                            ])
                             :title="sidebarCollapsed ? 'Knowledge Sharing' : null">
                             <x-icon name="book" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Knowledge Sharing</span>

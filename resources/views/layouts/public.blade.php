@@ -55,7 +55,15 @@
                 profileOpen: false,
                 mobileActivitiesOpen: false,
             
-                activeNav: @js(request()->routeIs('factories.*') ? 'factories' : (request()->routeIs('home') ? (request()->query('section') ?: 'home') : '')),
+                activeNav: @js(
+                    request()->routeIs('knowledge.*')
+                        ? 'knowledge'
+                        : (request()->routeIs('factories.*')
+                            ? 'factories'
+                            : (request()->routeIs('home')
+                                ? (request()->query('section') ?: 'home')
+                                : ''))
+                ),
             
                 init() {
                     const sections = [
@@ -92,7 +100,7 @@
                     });
             
                     window.addEventListener('scroll', () => {
-                        if (window.scrollY < 200 && !window.location.hash) {
+                        if (@js(request()->routeIs('home')) && window.scrollY < 200 && !window.location.hash) {
                             this.activeNav = 'home';
                         }
                     });

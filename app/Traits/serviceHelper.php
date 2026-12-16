@@ -9,6 +9,10 @@ trait serviceHelper
 {
     protected function fetchResource($id)
     {
+        if (method_exists($this->service, 'findByRouteParameter')) {
+            return $this->service->findByRouteParameter($id);
+        }
+
         return $this->service->findById((int) $id);
     }
 

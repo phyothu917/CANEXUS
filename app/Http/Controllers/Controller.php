@@ -140,6 +140,14 @@ abstract class Controller
             $id = $id->getKey();
         }
 
+        if (method_exists($this->service, 'getShowRedirect')) {
+            $redirect = $this->service->getShowRedirect($id);
+
+            if ($redirect) {
+                return $redirect;
+            }
+        }
+
         $model = $this->fetchResource($id);
 
         $this->authorize('view', $model);

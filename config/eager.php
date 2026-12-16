@@ -96,6 +96,18 @@ return [
             ],
         ],
 
+        App\Models\KnowledgePost::class => [
+            'role_scope' => [
+                'cacheable' => false,
+            ],
+            'tags' => ['label' => 'name'],
+            'media' => ['label' => 'url'],
+            'eager_load' => [
+                'tags:id,name',
+                'media:id,mediable_id,mediable_type,url,original_filename,mime_type,size,uploaded_at',
+            ],
+        ],
+
         App\Models\Farm::class => [
             'addresses' => ['label' => 'address_line'],
             'user' => ['label' => 'name'],

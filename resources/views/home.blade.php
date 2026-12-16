@@ -379,47 +379,50 @@
                 </div>
 
 
-                <a href="#knowledge" class="text-sm font-semibold text-[#A47C2D] hover:underline">
-                    View Articles →
+                <a href="{{ route('knowledge.index') }}" class="text-sm font-semibold text-[#A47C2D] hover:underline">
+                    View all articles →
                 </a>
 
             </div>
 
 
-            <div class="grid gap-6 md:grid-cols-3">
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-                @foreach ([['category' => 'Farming Guide', 'title' => 'Sugarcane Cultivation Practices', 'description' => 'Learn about planting, crop care, and better farming practices.', 'icon' => 'sprout'], ['category' => 'Procurement Guide', 'title' => 'Understanding Procurement', 'description' => 'Understand supply requests, acceptance, and delivery procedures.', 'icon' => 'clipboard-list'], ['category' => 'Farmer Guide', 'title' => 'Harvesting and Quality Management', 'description' => 'Discover useful tips for preparing sugarcane for delivery.', 'icon' => 'wheat']] as $guide)
+                @forelse ($knowledgePosts as $post)
                     <article
-                        class="group overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                        class="group flex h-[30rem] flex-col overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
-                        <div class="flex h-36 items-center justify-center bg-[#E9E2D5]">
+                        @if ($post->media->isNotEmpty())
+                            <img src="{{ route('knowledge.image', ['id' => $post->id]) }}"
+                                alt="{{ $post->title }}" class="h-48 w-full shrink-0 object-cover">
+                        @else
+                            <div class="flex h-48 shrink-0 items-center justify-center bg-[#E9E2D5]">
+                                <x-icon name="book-open" class="h-12 w-12 text-[#A47C2D]" />
+                            </div>
+                        @endif
 
-                            <x-icon name="{{ $guide['icon'] }}" class="h-12 w-12 text-[#A47C2D]" />
 
-                        </div>
+                        <div class="flex min-h-0 flex-1 flex-col p-5">
 
-
-                        <div class="p-5">
-
-                            <span class="rounded-md bg-[#F5EBD3] px-3 py-1 text-xs font-semibold text-[#98732D]">
-                                {{ $guide['category'] }}
+                            <span class="max-w-[9rem] truncate whitespace-nowrap rounded-md bg-[#F5EBD3] px-3 py-1 text-xs font-semibold text-[#98732D]">
+                                {{ $post->tags->first()?->name ?? 'Knowledge Guide' }}
                             </span>
 
 
-                            <h3 class="mt-4 font-bold text-[#344054] group-hover:text-[#A47C2D]">
-                                {{ $guide['title'] }}
+                            <h3 class="mt-4 min-h-[3rem] line-clamp-2 font-bold text-[#344054] group-hover:text-[#A47C2D]">
+                                {{ $post->title }}
                             </h3>
 
 
-                            <p class="mt-3 text-sm leading-6 text-[#81847F]">
-                                {{ $guide['description'] }}
+                            <p class="mt-3 min-h-[4.5rem] line-clamp-3 text-sm leading-6 text-[#81847F]">
+                                {{ $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->content), 150) }}
                             </p>
 
 
-                            <a href="#knowledge"
-                                class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#A47C2D]">
+                            <a href="{{ route('knowledge.show', ['slug' => $post->canonicalSlug()]) }}"
+                                class="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#A47C2D]">
 
-                                Read Article
+                                See more
 
                                 <x-icon name="arrow-right" class="h-4 w-4" />
 
@@ -428,7 +431,11 @@
                         </div>
 
                     </article>
-                @endforeach
+                @empty
+                    <p class="rounded-xl border border-[#E8E0D1] bg-white px-6 py-10 text-center text-sm text-[#81847F] sm:col-span-2 lg:col-span-3">
+                        Knowledge articles will appear here when they are published.
+                    </p>
+                @endforelse
 
             </div>
 

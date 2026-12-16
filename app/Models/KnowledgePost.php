@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class KnowledgePost extends BaseModel
 {
@@ -26,6 +28,19 @@ class KnowledgePost extends BaseModel
         ];
     }
 
+    public static function normalizeSlug(string $slug): string
+    {
+        $path = parse_url($slug, PHP_URL_PATH);
+        $value = is_string($path) && $path !== '' ? $path : $slug;
+
+        return Str::slug(basename(rtrim(rawurldecode($value), '/')));
+    }
+
+    public function canonicalSlug(): string
+    {
+        return self::normalizeSlug((string) $this->slug);
+    }
+
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -34,5 +49,10 @@ class KnowledgePost extends BaseModel
             'knowledge_post_id',
             'knowledge_tag_id'
         )->withTimestamps();
+    }
+
+    public function media(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable');
     }
 }

@@ -6,6 +6,8 @@ use App\Contracts\ClientProfileInterface;
 use App\Contracts\CommonTableInterface;
 use App\Contracts\MasterDataCategoryInterface;
 use App\Contracts\MasterDataItemInterface;
+use App\Contracts\KnowledgePostInterface;
+use App\Contracts\KnowledgeTagInterface;
 use App\Contracts\MediaInterface;
 use App\Contracts\messageInterface;
 use App\Contracts\OrganizationInterface;
@@ -16,6 +18,8 @@ use App\Repositories\ClientProfileRepository;
 use App\Repositories\CommonTableRepository;
 use App\Repositories\MasterDataCategoryRepository;
 use App\Repositories\MasterDataItemRepository;
+use App\Repositories\KnowledgePostRepository;
+use App\Repositories\KnowledgeTagRepository;
 use App\Repositories\MediaRepository;
 use App\Repositories\messageRepository;
 use App\Repositories\OrganizationRepository;
@@ -80,6 +84,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CommonTableInterface::class, CommonTableRepository::class);
         $this->app->bind(MasterDataCategoryInterface::class, MasterDataCategoryRepository::class);
         $this->app->bind(MasterDataItemInterface::class, MasterDataItemRepository::class);
+        $this->app->bind(KnowledgePostInterface::class, KnowledgePostRepository::class);
+        $this->app->bind(KnowledgeTagInterface::class, KnowledgeTagRepository::class);
         $this->app->bind(MediaInterface::class, MediaRepository::class);
         $this->app->bind(configFiles::class);
 
