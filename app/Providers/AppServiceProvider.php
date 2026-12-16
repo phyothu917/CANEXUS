@@ -42,6 +42,8 @@ use App\Contracts\DeliveryRecordInterface;
 use App\Repositories\DeliveryRecordRepository;
 use App\Contracts\FactoryCostSettingInterface;
 use App\Repositories\FactoryCostSettingRepository;
+use App\Contracts\PaymentInterface;
+use App\Repositories\PaymentRepository;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 
@@ -117,6 +119,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TripAssignmentInterface::class, TripAssignmentRepository::class);
         $this->app->bind(DeliveryRecordInterface::class, DeliveryRecordRepository::class);
         $this->app->bind(FactoryCostSettingInterface::class, FactoryCostSettingRepository::class);
+        $this->app->bind(PaymentInterface::class, PaymentRepository::class);
     }
 
     public function boot(): void

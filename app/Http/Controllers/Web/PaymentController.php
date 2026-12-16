@@ -2,92 +2,131 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\PaymentRequest;
+use App\Http\Requests\PreparePaymentRequest;
 use App\Models\Payment;
-use App\Services\paypals;
-use App\Services\stripes;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use App\Services\PaymentService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class PaymentController
+class PaymentController extends Controller
 {
-    public function showPaymentForm()
+    private readonly PaymentService $paymentService;
+
+    public function __construct(PaymentService $paymentService)
     {
-        return view('payment.select_gateway');
+        parent::__construct($paymentService);
+        $this->paymentService = $paymentService;
+        $this->bladeFolder = 'payment';
     }
 
-    public function processPayment(Request $request)
+    public function recordPayment(PaymentRequest $request): RedirectResponse
     {
-        $gateway = $request->input('gateway');
-        $paymentDetails = [];
+        $payment = $this->paymentService->recordPayment($request->validated());
 
-        if ($gateway == 'paypal') {
-            $paymentService = new paypals();
-
-            // Charge via PayPal (example)
-            $amount = 100.00; // You can calculate this dynamically
-            $paymentDetails = $paymentService->charge($amount, $paymentDetails);
-
-            if (isset($paymentDetails['error'])) {
-                return redirect()->route('payment.select')->withErrors(['message' => $paymentDetails['error']]);
-            }
-
-            // Redirect to PayPal approval URL
-            return redirect()->away($paymentDetails['approval_url']);
-        }
-
-        if ($gateway == 'stripe') {
-            $paymentService = new stripes();
-
-            // Get the payment method ID from Stripe's form
-            $paymentDetails = [
-                'payment_method_id' => $request->input('payment_method_id'), // Replace with actual payment method ID
-                'return_url' => 'http://localhost:8000/payment-success'
-            ];
-            $amount = 100.00; // You can calculate this dynamically
-            // Charge via Stripe (example)
-            $paymentDetails = $paymentService->charge($amount, $paymentDetails);
-            if (isset($paymentDetails['error'])) {
-                return redirect()->route('payment.select')->withErrors(['message' => $paymentDetails['error']]);
-            }
-
-            // Handle successful payment (you can redirect to a success page)
-            return redirect()->route('payment.success');
-        }
-
-        return redirect()->route('payment.select')->withErrors(['message' => 'Invalid payment method selected']);
+        return redirect()
+            ->route('role.payments.show', [
+                'roleSlug' => request()->route('roleSlug'),
+                'id' => $payment->id,
+            ])
+            ->with('success', 'Payment recorded successfully.');
     }
 
-    // Method to handle successful PayPal payment
-    public function paymentSuccess(Request $request)
+    public function preparePayables(PreparePaymentRequest $request): RedirectResponse
     {
-        // Get payment details from the query parameters
-        $paymentId = $request->get('paymentId');
-        $payerId = $request->get('PayerID');
+        $supplyRequestId = (int) $request->validated('supply_request_id');
+        $createdCount = $this->paymentService->preparePayablesForSupplyRequest($supplyRequestId);
 
-        // Ensure both paymentId and payerId are present
-        if (empty($paymentId) || empty($payerId)) {
-            return redirect()->route('payment.select')->withErrors(['message' => 'Payment failed or canceled.']);
-        }
+        return redirect()
+            ->route('role.payments.index', [
+                'roleSlug' => request()->route('roleSlug'),
+                'tab' => 'outstanding',
+            ])
+            ->with('open_payment_request_id', $supplyRequestId)
+            ->with(
+                'success',
+                $createdCount > 0
+                    ? 'Delivery payable calculated using the effective factory price and cost settings.'
+                    : 'Delivery payables were already calculated.'
+            );
+    }
 
-        // You could call the PayPal service here, but since charge() already creates and executes,
-        // we just show a success message.
-        // Example: assuming 'charge' was successful earlier, you just want to confirm it.
-        // Store payment details in the database (you can modify this as needed)
-        Payment::create([
-            'payment_method' => 'paypal',
-            'transaction_id' => $paymentId,
-            'amount' => 1000, // Assuming 'amount' is returned by the service
-            'currency' => 'USD', // You can make this dynamic if needed
-            'status' => 'completed',
-            'user_id' => Auth::user()->id, // Assuming the user is authenticated
+    public function markPaid(int $id): RedirectResponse
+    {
+        $payment = $this->paymentService->findById($id);
+        abort_unless($payment instanceof Payment, 404);
+        $this->authorize('update', $payment);
+        $this->paymentService->markPendingPaymentPaid($payment);
+
+        return back()->with('success', 'Payment marked as paid.');
+    }
+
+    public function cancelPending(int $id): RedirectResponse
+    {
+        $payment = $this->paymentService->findById($id);
+        abort_unless($payment instanceof Payment, 404);
+        $this->authorize('update', $payment);
+        $this->paymentService->cancelPendingPayment($payment);
+
+        return back()->with('success', 'Pending payment cancelled.');
+    }
+
+    public function myPayments(): View
+    {
+        $farmer = request()->user();
+        abort_unless($farmer instanceof User, 403);
+
+        return view('farmer.payments.index', [
+            'payments' => $this->paymentService->myPaymentsFor($farmer),
+            'pendingPayments' => $this->paymentService->pendingFarmerPaymentsFor($farmer),
         ]);
-
-        return view('payment.success');
     }
-    // Method to handle PayPal cancel
-    public function paymentCancel(Request $request)
+
+    public function myPendingPaymentDetails(int $supplyRequestId): View
     {
-        // This will be called if the user cancels the payment
-        return view('payment.cancel');
+        $farmer = request()->user();
+        abort_unless($farmer instanceof User, 403);
+
+        return view('farmer.payments.details', [
+            'detailsType' => 'pending',
+            'pendingPayment' => $this->paymentService
+                ->pendingFarmerPaymentDetailsFor($farmer, $supplyRequestId),
+        ]);
+    }
+
+    public function myPaymentDetails(Payment $payment): View
+    {
+        $farmer = request()->user();
+        abort_unless($farmer instanceof User, 403);
+
+        return view('farmer.payments.details', [
+            'detailsType' => 'payment',
+            'paymentDetail' => $this->paymentService->farmerPaymentDetailsFor($farmer, $payment),
+        ]);
+    }
+
+    public function proof(Payment $payment): StreamedResponse
+    {
+        $this->authorize('view', $payment);
+
+        $proof = $payment->proof;
+        abort_unless(
+            $proof && Storage::disk('private')->exists($proof->url),
+            404
+        );
+
+        $response = Storage::disk('private')->response(
+            $proof->url,
+            $proof->original_filename,
+            ['Cache-Control' => 'private, no-store, no-cache, must-revalidate']
+        );
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
+
+        return $response;
     }
 }

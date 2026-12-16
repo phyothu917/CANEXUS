@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class Payment extends BaseModel
 {
@@ -61,5 +62,10 @@ class Payment extends BaseModel
     public function allocations(): HasMany
     {
         return $this->hasMany(PaymentAllocation::class);
+    }
+
+    public function proof(): MorphOne
+    {
+        return $this->morphOne(Media::class, 'mediable');
     }
 }

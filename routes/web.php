@@ -35,6 +35,7 @@ use App\Http\Controllers\Web\VehicleController;
 use App\Http\Controllers\Web\TripAssignmentController;
 use App\Http\Controllers\Web\DeliveryRecordController;
 use App\Http\Controllers\Web\FactoryCostSettingController;
+use App\Http\Controllers\Web\FactoryReportController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -69,6 +70,21 @@ Route::post('/active-role', function (Request $request) {
         'roleSlug' => AdminDashboardAccess::slugFor($role),
     ]);
 })->middleware('auth')->name('active-role.update');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/my-payments', [PaymentController::class, 'myPayments'])
+        ->name('my-payments.index');
+
+    Route::get('/my-payments/supply-requests/{supplyRequestId}', [
+        PaymentController::class,
+        'myPendingPaymentDetails',
+    ])->whereNumber('supplyRequestId')->name('my-payments.supply-requests.show');
+
+    Route::get('/my-payments/payments/{payment}', [
+        PaymentController::class,
+        'myPaymentDetails',
+    ])->whereNumber('payment')->name('my-payments.payments.show');
+});
 
 Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
     ->prefix('{roleSlug}')
@@ -340,6 +356,29 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
             ->whereNumber('id')
             ->name('cost-management.destroy');
 
+        Route::get('/reports', [FactoryReportController::class, 'index'])
+            ->name('factory-reports.index');
+        Route::get('/reports/export', [FactoryReportController::class, 'export'])
+            ->name('factory-reports.export');
+
+        Route::prefix('payments')
+            ->name('payments.')
+            ->group(function () {
+                Route::get('/', [PaymentController::class, 'index'])->name('index');
+                Route::get('/create', [PaymentController::class, 'createPage'])->name('create');
+                Route::post('/prepare', [PaymentController::class, 'preparePayables'])->name('prepare');
+                Route::post('/', [PaymentController::class, 'recordPayment'])->name('store');
+                Route::patch('/{id}/mark-paid', [PaymentController::class, 'markPaid'])
+                    ->whereNumber('id')
+                    ->name('mark-paid');
+                Route::patch('/{id}/cancel', [PaymentController::class, 'cancelPending'])
+                    ->whereNumber('id')
+                    ->name('cancel');
+                Route::get('/{id}', [PaymentController::class, 'show'])
+                    ->whereNumber('id')
+                    ->name('show');
+            });
+
         // Factory Account: Review Staff Applications
         Route::put(
             '/factories/{factory}/join-requests/{id}/review',
@@ -426,13 +465,10 @@ Route::prefix('messages')
     });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/payment/select', [PaymentController::class, 'showPaymentForm'])->name('payment.select');
-    Route::post('/payment/process', [PaymentController::class, 'processPayment'])->name('payment.process');
-    Route::get('/payment/success', [PaymentController::class, 'paymentSuccess'])->name('payment.success');
-    Route::get('/payment/cancel', [PaymentController::class, 'paymentCancel'])->name('payment.cancel');
-});
+    Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])
+        ->whereNumber('payment')
+        ->name('payments.proof');
 
-Route::middleware('auth')->group(function () {
     Route::resource('addresses', AddressController::class)
         ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 

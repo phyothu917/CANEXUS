@@ -49,7 +49,7 @@
                 mobileOpen: false,
                 languageOpen: false,
                 profileOpen: false,
-                mobileActivitiesOpen: @js($isMyActivitiesActive),
+                mobileActivitiesOpen: false,
             
                 activeNav: @js(request()->routeIs('factories.*') ? 'factories' : (request()->routeIs('home') ? (request()->query('section') ?: 'home') : '')),
             
@@ -337,7 +337,7 @@
 
                         @auth
 
-                            <div x-data="{ activitiesOpen: @js($isMyActivitiesActive) }" class="relative">
+                            <div x-data="{ activitiesOpen: false }" class="relative">
 
                                 <button type="button" @click="activitiesOpen = !activitiesOpen"
                                     @click.outside="activitiesOpen = false" :aria-expanded="activitiesOpen"
@@ -387,8 +387,13 @@
                                         My Deliveries
                                     </a>
 
-                                    <a href="#"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-[#596273] transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]">
+                                    <a href="{{ route('my-payments.index') }}"
+                                        @class([
+                                            'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]',
+                                            'bg-[#F8F3E9] font-semibold text-[#725A2C]' => request()->routeIs('my-payments.*'),
+                                            'text-[#596273]' => !request()->routeIs('my-payments.*'),
+                                        ])
+                                        @if (request()->routeIs('my-payments.*')) aria-current="page" @endif>
                                         <x-icon name="wallet" class="h-4 w-4" />
                                         My Payments
                                     </a>
@@ -552,8 +557,13 @@
                                         My Deliveries
                                     </a>
 
-                                    <a href="#"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#EEE6D8]">
+                                    <a href="{{ route('my-payments.index') }}"
+                                        @class([
+                                            'flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-[#EEE6D8]',
+                                            'bg-[#EEE6D8] font-semibold text-[#725A2C]' => request()->routeIs('my-payments.*'),
+                                            'text-[#596273]' => !request()->routeIs('my-payments.*'),
+                                        ])
+                                        @if (request()->routeIs('my-payments.*')) aria-current="page" @endif>
                                         <x-icon name="wallet" class="h-4 w-4" />
                                         My Payments
                                     </a>

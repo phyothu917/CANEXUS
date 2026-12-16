@@ -157,19 +157,16 @@
                             'key' => 'payments',
                             'label' => 'Payments',
                             'icon' => 'wallet',
-                            'children' => ['Payment Records', 'Outstanding Payments'],
-                        ],
-                        [
-                            'key' => 'records',
-                            'label' => 'Records',
-                            'icon' => 'clipboard-list',
-                            'children' => ['Supply Records', 'Transport Records', 'Stock Records'],
+                            'route' => 'role.payments.index',
+                            'tab' => 'outstanding',
+                            'children' => [],
                         ],
                         [
                             'key' => 'reports',
                             'label' => 'Reports & Analytics',
                             'icon' => 'chart-no-axes-combined',
-                            'children' => ['Procurement Reports', 'Transport Reports', 'Payment Reports'],
+                            'route' => 'role.factory-reports.index',
+                            'children' => [],
                         ],
                         [
                             'key' => 'cost-management',
@@ -202,10 +199,7 @@
                         transportation: {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*', 'role.vehicles.*', 'role.transport-team-members.*') ? 'true' : 'false' }},
                         'trip-assignments': {{ request()->routeIs('role.assigned-supply-requests.*', 'role.trip-assignments.*') ? 'true' : 'false' }},
                         delivery: {{ request()->routeIs('role.factory-delivery-records.*', 'role.factory-weighing-records.*') ? 'true' : 'false' }},
-                        payments: false,
-                        records: false,
                         staff: {{ request()->routeIs('role.factory-memberships.*', 'role.factory-join-requests.*') ? 'true' : 'false' }},
-                        reports: false
                     }
                 }">
 
@@ -285,32 +279,44 @@
                                                 ])>
                                                 <span>{{ $childLabel }}</span>
                                             </a>
-                                        @elseif ($childRoute === 'role.procurement.index')
-                                            <a href="{{ route('role.procurement.index', [
+                                        @elseif (in_array($childRoute, ['role.procurement.index', 'role.payments.index'], true))
+                                            @php
+                                                $defaultTab = $childRoute === 'role.procurement.index'
+                                                    ? 'seasons'
+                                                    : 'outstanding';
+                                                $childActiveRoute = $child['active']
+                                                    ?? ($childRoute === 'role.procurement.index'
+                                                        ? 'role.procurement.*'
+                                                        : $childRoute);
+                                                $childTab = $child['tab'] ?? null;
+                                            @endphp
+                                            <a href="{{ route($childRoute, [
                                                 'roleSlug' => $roleSlugs[$activeRole->id],
-                                                'tab' => $child['tab'] ?? null,
+                                                'tab' => $child['tab'] ?? $defaultTab,
                                             ]) }}"
                                                 @click="sidebarOpen = false" @class([
                                                     'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
                                                     'bg-slate-800 font-medium text-white' =>
-                                                        request()->routeIs('role.procurement.*') &&
-                                                        request('tab', 'seasons') === ($child['tab'] ?? null),
+                                                        request()->routeIs($childActiveRoute) &&
+                                                        ($childTab === null || request('tab', $defaultTab) === $childTab),
                                                     'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' =>
-                                                        !request()->routeIs('role.procurement.*') ||
-                                                        request('tab', 'seasons') !== ($child['tab'] ?? null),
+                                                        !request()->routeIs($childActiveRoute) ||
+                                                        ($childTab !== null && request('tab', $defaultTab) !== $childTab),
                                                 ])>
                                                 <span>{{ $childLabel }}</span>
                                             </a>
                                         @elseif ($childRoute)
-                                            <a href="{{ route($childRoute, [
-                                                'roleSlug' => $roleSlugs[$activeRole->id],
-                                            ]) }}"
+                                            @php
+                                                $childUrl = route($childRoute, [
+                                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                                ]);
+                                                $childIsActive = request()->routeIs($child['active'] ?? $childRoute);
+                                            @endphp
+                                            <a href="{{ $childUrl }}"
                                                 @click="sidebarOpen = false" @class([
                                                     'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
-                                                    'bg-slate-800 font-medium text-white' => request()->routeIs(
-                                                        $child['active'] ?? $childRoute),
-                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !request()->routeIs(
-                                                        $child['active'] ?? $childRoute),
+                                                    'bg-slate-800 font-medium text-white' => $childIsActive,
+                                                    'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !$childIsActive,
                                                 ])>
                                                 <span>{{ $childLabel }}</span>
                                             </a>
@@ -329,7 +335,36 @@
                                 </div>
                             </div>
                         @else
-                            @if ($module['key'] === 'capacity')
+                            @if ($module['key'] === 'payments')
+                                <a href="{{ route($module['route'], [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                    'tab' => $module['tab'],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs($module['route']),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
+                            @elseif ($module['key'] === 'reports')
+                                <a href="{{ route($module['route'], [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs('role.factory-reports.*'),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
+                            @elseif ($module['key'] === 'capacity')
                                 <a href="{{ route('role.procurement.index', [
                                     'roleSlug' => $roleSlugs[$activeRole->id],
                                 ]) }}"
@@ -498,15 +533,16 @@
                             ],
                         ],
                         [
-                            'key' => 'records',
-                            'label' => 'Records',
-                            'icon' => 'clipboard-list',
-                            'children' => ['Supply Records', 'Transport Records', 'Stock Records'],
-                        ],
-                        [
                             'key' => 'cost-management',
                             'label' => 'Cost Management',
                             'icon' => 'wallet',
+                            'children' => [],
+                        ],
+                        [
+                            'key' => 'reports',
+                            'label' => 'Reports & Analytics',
+                            'icon' => 'chart-no-axes-combined',
+                            'route' => 'role.factory-reports.index',
                             'children' => [],
                         ],
                         [
@@ -534,7 +570,6 @@
                         transportation: {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*', 'role.vehicles.*', 'role.transport-team-members.*') ? 'true' : 'false' }},
                         'trip-assignments': {{ request()->routeIs('role.assigned-supply-requests.*', 'role.trip-assignments.*') ? 'true' : 'false' }},
                         delivery: {{ request()->routeIs('role.factory-delivery-records.*', 'role.factory-weighing-records.*') ? 'true' : 'false' }},
-                        records: false
                     }
                 }">
                     <a href="{{ route('role.dashboard', ['roleSlug' => $roleSlugs[$activeRole->id]]) }}"
@@ -616,7 +651,21 @@
                                 </div>
                             </div>
                         @else
-                            @if ($module['key'] === 'capacity')
+                            @if ($module['key'] === 'reports')
+                                <a href="{{ route($module['route'], [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs('role.factory-reports.*'),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
+                            @elseif ($module['key'] === 'capacity')
                                 <a href="{{ route('role.procurement.index', [
                                     'roleSlug' => $roleSlugs[$activeRole->id],
                                 ]) }}"

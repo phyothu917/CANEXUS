@@ -2,33 +2,53 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Payment;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PaymentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Payment::class) ?? false;
     }
 
     public function rules(): array
     {
         return [
-            'factory_id' => ['required', 'integer', 'exists:factories,id'],
-            'farmer_id' => ['required', 'integer', 'exists:users,id'],
-            'payment_method_id' => ['nullable', 'integer'],
-            'payment_status_id' => ['nullable', 'integer'],
-            'payment_method_snapshot' => ['nullable', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'currency' => ['required', 'string', 'max:10'],
-            'transaction_reference' => ['nullable', 'string', 'max:255'],
-            'paid_at' => ['nullable', 'date'],
-            'recorded_by' => ['nullable', 'integer', 'exists:users,id'],
-            'provider_name' => ['nullable', 'string', 'max:255'],
-            'account_holder_name' => ['nullable', 'string', 'max:255'],
-            'account_number' => ['nullable', 'string', 'max:255'],
-            'destination_information' => ['nullable', 'array'],
+            'payment_method_key' => [
+                'required',
+                'string',
+                Rule::in(['cash', 'bank-transfer', 'mobile-wallet']),
+            ],
+            'payment_status_key' => [
+                'required',
+                'string',
+                Rule::in(['pending', 'paid']),
+            ],
+            'selected_payables' => ['required', 'array', 'min:1'],
+            'selected_payables.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:delivery_payables,id',
+            ],
+            'allocated_amounts' => ['required', 'array'],
+            'allocated_amounts.*' => [
+                'nullable',
+                'numeric',
+                'regex:/^\\d+(\\.\\d{1,2})?$/',
+            ],
+            'transaction_reference' => ['nullable', 'string', 'max:150'],
+            'paid_at' => ['nullable', 'date', 'before_or_equal:now'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'proof' => [
+                'nullable',
+                'file',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
         ];
     }
 }

@@ -121,6 +121,11 @@
             <path d="M19 12H5M12 19l-7-7 7-7" />
         @break
 
+        @case('download')
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m7 10 5 5 5-5M12 15V3" />
+        @break
+
         @case('filter')
             <path d="M4 7h16M7 12h10m-7 5h4" />
         @break

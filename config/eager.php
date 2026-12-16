@@ -2,6 +2,12 @@
 
 return [
     'models' => [
+        App\Models\FactoryReport::class => [
+            'role_scope' => [
+                'cacheable' => false,
+            ],
+        ],
+
         App\Models\User::class => [
             'role' => ['label' => 'name'],
             'permissions' => ['label' => 'name'],
@@ -361,6 +367,18 @@ return [
                 'paymentStatus:id,key,value,label',
                 'recorder:id,first_name,middle_name,last_name,email',
                 'allocations:id,payment_id,delivery_payable_id,allocated_amount',
+                'allocations.deliveryPayable.deliveryRecord.tripAssignment.supplyRequest',
+            ],
+            'role_scope' => [
+                'column' => 'factory_id',
+                'account_role' => 'factory_account',
+                'owner_relation' => 'factory',
+                'membership_relation' => 'factoryMemberships',
+                'membership_status' => App\Models\FactoryMembership::STATUS_ACTIVE,
+                'order_column' => 'created_at',
+                'order_direction' => 'desc',
+                'per_page' => 15,
+                'cacheable' => false,
             ],
         ],
 
