@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\FactoryJoinRequestSubmitted;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FactoryJoinRequest extends BaseModel
@@ -25,6 +26,15 @@ class FactoryJoinRequest extends BaseModel
         return [
             'reviewed_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        parent::booted();
+
+        static::created(function (FactoryJoinRequest $joinRequest) {
+            event(new FactoryJoinRequestSubmitted($joinRequest));
+        });
     }
 
     public function factory(): BelongsTo

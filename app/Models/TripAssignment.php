@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Events\TripAssigned;
+use App\Events\TripStatusChanged;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -94,6 +96,7 @@ class TripAssignment extends BaseModel
                 'changed_by' => Auth::id(),
                 'reason' => $trip->notes ?: 'Trip assigned.',
             ]);
+            event(new TripAssigned($trip));
         });
 
         static::updated(function (TripAssignment $trip) {
@@ -108,6 +111,10 @@ class TripAssignment extends BaseModel
                 'reason' => $trip->status_change_reason
                     ?? request()->input('reason'),
             ]);
+            event(new TripStatusChanged(
+                $trip,
+                (string) $trip->status()->value('key')
+            ));
         });
 
         static::updating(function (TripAssignment $trip) {

@@ -174,6 +174,7 @@
                     method="POST" class="mt-5 space-y-5">
 
                     @csrf
+                    @method('PUT')
 
                     {{-- Decision --}}
                     <div>

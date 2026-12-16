@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\DeliveryRecordInterface;
+use App\Events\DeliveryRecorded;
 use App\Models\DeliveryRecord;
 use App\Models\FactoryMembership;
 use App\Models\MasterDataItem;
@@ -135,11 +136,14 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
 
             $deliveryRecord->refresh();
 
-            return $deliveryRecord->load([
+            $deliveryRecord->load([
                 'tripAssignment.supplyRequest',
                 'recorder',
                 'stockTransaction',
             ]);
+            event(new DeliveryRecorded($deliveryRecord));
+
+            return $deliveryRecord;
         });
     }
 

@@ -36,6 +36,8 @@ use App\Http\Controllers\Web\TripAssignmentController;
 use App\Http\Controllers\Web\DeliveryRecordController;
 use App\Http\Controllers\Web\FactoryCostSettingController;
 use App\Http\Controllers\Web\FactoryReportController;
+use App\Http\Controllers\Web\FarmerNotificationController;
+use App\Http\Controllers\Web\FactoryNotificationController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -94,6 +96,17 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         Route::get('/dashboard', DashboardController::class)
             ->middleware('verified')
             ->name('dashboard');
+
+        Route::get('/notifications', [FactoryNotificationController::class, 'inbox'])
+            ->name('notifications.index');
+        Route::patch('/notifications/{notification}/read', [
+            FactoryNotificationController::class,
+            'markRead',
+        ])->whereUuid('notification')->name('notifications.read');
+        Route::patch('/notifications/read-all', [
+            FactoryNotificationController::class,
+            'markAllRead',
+        ])->name('notifications.read-all');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -527,6 +540,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         SupplyRequestController::class,
         'cancelRequest',
     ])->name('supply-requests.cancel');
+
+    Route::get('/my-notifications', [FarmerNotificationController::class, 'inbox'])
+        ->name('farmer.notifications.index');
+    Route::post('/my-notifications/read-all', [FarmerNotificationController::class, 'markAllRead'])
+        ->name('farmer.notifications.read-all');
+    Route::patch('/my-notifications/{notification}/read', [
+        FarmerNotificationController::class,
+        'markRead',
+    ])->whereUuid('notification')->name('farmer.notifications.read');
 });
 
 Route::middleware(['auth', 'verified'])

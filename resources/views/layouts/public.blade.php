@@ -36,6 +36,10 @@
 
             @php
                 $activeRoleName = strtolower(($activeRole ?? null)?->name ?? '');
+                $showFarmerNotifications = auth()->check() && strtolower(auth()->user()->role?->name ?? '') === 'user';
+                $unreadFarmerNotificationCount = $showFarmerNotifications
+                    ? auth()->user()->unreadNotifications()->count()
+                    : 0;
                 $isMyActivitiesActive = request()->routeIs(
                     'farms.*',
                     'supply-requests.*',
@@ -134,6 +138,27 @@
 
                     <div class="hidden shrink-0 items-center gap-3 lg:flex">
 
+                        @if ($showFarmerNotifications)
+                            <a href="{{ route('farmer.notifications.index') }}"
+                                aria-label="Notifications{{ $unreadFarmerNotificationCount > 0 ? ', ' . $unreadFarmerNotificationCount . ' unread' : '' }}"
+                                title="Notifications" @class([
+                                    'relative flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-[#EEE6D8] hover:text-[#A47C2D]',
+                                    'bg-[#EEE6D8] text-[#A47C2D]' => request()->routeIs(
+                                        'farmer.notifications.*'),
+                                    'text-[#596273]' => !request()->routeIs('farmer.notifications.*'),
+                                ])>
+                                <span class="relative inline-flex h-5 w-5 items-center justify-center">
+                                    <x-icon name="bell" class="h-5 w-5" />
+                                    @if ($unreadFarmerNotificationCount > 0)
+                                        <span
+                                            style="position: absolute; top: -4px; right: -6px; width: 16px; height: 16px; min-width: 16px; border-radius: 9999px; background-color: #DC2626; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1.5px #EFDEBB;"
+                                            class="pointer-events-none z-10">
+                                            {{ $unreadFarmerNotificationCount > 99 ? '99+' : $unreadFarmerNotificationCount }}
+                                        </span>
+                                    @endif
+                                </span>
+                            </a>
+                        @endif
                         {{-- LANGUAGE DROPDOWN --}}
 
                         <div class="relative">
@@ -387,12 +412,12 @@
                                         My Deliveries
                                     </a>
 
-                                    <a href="{{ route('my-payments.index') }}"
-                                        @class([
-                                            'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]',
-                                            'bg-[#F8F3E9] font-semibold text-[#725A2C]' => request()->routeIs('my-payments.*'),
-                                            'text-[#596273]' => !request()->routeIs('my-payments.*'),
-                                        ])
+                                    <a href="{{ route('my-payments.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition hover:bg-[#F8F3E9] hover:text-[#A47C2D]',
+                                        'bg-[#F8F3E9] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'my-payments.*'),
+                                        'text-[#596273]' => !request()->routeIs('my-payments.*'),
+                                    ])
                                         @if (request()->routeIs('my-payments.*')) aria-current="page" @endif>
                                         <x-icon name="wallet" class="h-4 w-4" />
                                         My Payments
@@ -557,12 +582,12 @@
                                         My Deliveries
                                     </a>
 
-                                    <a href="{{ route('my-payments.index') }}"
-                                        @class([
-                                            'flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-[#EEE6D8]',
-                                            'bg-[#EEE6D8] font-semibold text-[#725A2C]' => request()->routeIs('my-payments.*'),
-                                            'text-[#596273]' => !request()->routeIs('my-payments.*'),
-                                        ])
+                                    <a href="{{ route('my-payments.index') }}" @class([
+                                        'flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-[#EEE6D8]',
+                                        'bg-[#EEE6D8] font-semibold text-[#725A2C]' => request()->routeIs(
+                                            'my-payments.*'),
+                                        'text-[#596273]' => !request()->routeIs('my-payments.*'),
+                                    ])
                                         @if (request()->routeIs('my-payments.*')) aria-current="page" @endif>
                                         <x-icon name="wallet" class="h-4 w-4" />
                                         My Payments
@@ -584,6 +609,26 @@
                         {{-- MOBILE LANGUAGE --}}
 
                         <div class="mb-4 flex items-center gap-3 px-3">
+                            @if ($showFarmerNotifications)
+                                <a href="{{ route('farmer.notifications.index') }}"
+                                    aria-label="Notifications{{ $unreadFarmerNotificationCount > 0 ? ', ' . $unreadFarmerNotificationCount . ' unread' : '' }}"
+                                    title="Notifications" @class([
+                                        'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:bg-[#EEE6D8] hover:text-[#A47C2D]',
+                                        'bg-[#EEE6D8] text-[#A47C2D]' => request()->routeIs(
+                                            'farmer.notifications.*'),
+                                        'text-[#596273]' => !request()->routeIs('farmer.notifications.*'),
+                                    ])>
+                                    <span class="relative inline-flex">
+                                        <x-icon name="bell" class="h-4 w-4" />
+                                        @if ($unreadFarmerNotificationCount > 0)
+                                            <span
+                                                class="absolute -right-1 -top-1 z-10 flex h-3 min-w-3 items-center justify-center rounded-full bg-red-600 px-0.5 text-[8px] font-bold leading-none text-white">
+                                                {{ $unreadFarmerNotificationCount > 99 ? '99+' : $unreadFarmerNotificationCount }}
+                                            </span>
+                                        @endif
+                                    </span>
+                                </a>
+                            @endif
 
                             <span class="text-sm font-medium text-[#596273]">
                                 Language:

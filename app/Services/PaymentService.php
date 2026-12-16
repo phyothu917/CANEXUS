@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Contracts\PaymentInterface;
+use App\Events\FarmerPaymentRecorded;
+use App\Events\FarmerPaymentStatusChanged;
 use App\Models\MasterDataItem;
 use App\Models\Payment;
 use App\Models\DeliveryRecord;
@@ -396,6 +398,8 @@ class PaymentService extends Common
                     ]);
                 }
 
+                event(new FarmerPaymentRecorded($payment));
+
                 return $payment;
             });
         } catch (Throwable $exception) {
@@ -756,6 +760,7 @@ class PaymentService extends Common
                 'payment_status_id' => $status->id,
                 'paid_at' => $statusKey === 'paid' ? now() : null,
             ]);
+            event(new FarmerPaymentStatusChanged($lockedPayment, $statusKey));
 
             return $lockedPayment->load([
                 'factory:id,name',

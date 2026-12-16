@@ -3,6 +3,9 @@
 namespace App\Services;
 
 use App\Contracts\SupplyRequestInterface;
+use App\Events\SupplyRequestCancelled;
+use App\Events\SupplyRequestSubmitted;
+use App\Events\SupplyRequestReviewed;
 use App\Models\Factory;
 use App\Models\SupplyRequest;
 use App\Models\Township;
@@ -154,7 +157,7 @@ class SupplyRequestService extends Common
             $attributes['additional_information']
         );
 
-        return DB::transaction(function () use ($attributes, $paymentDetails) {
+        $supplyRequest = DB::transaction(function () use ($attributes, $paymentDetails) {
             $supplyRequest = $this->supplyRequestRepository
                 ->create($attributes);
 
@@ -163,6 +166,10 @@ class SupplyRequestService extends Common
 
             return $supplyRequest;
         });
+
+        event(new SupplyRequestSubmitted($supplyRequest));
+
+        return $supplyRequest;
     }
 
     public function getIndexData(): array
@@ -199,7 +206,7 @@ class SupplyRequestService extends Common
     {
         $this->ensureFarmer($farmer);
 
-        DB::transaction(function () use ($farmer, $supplyRequest) {
+        $cancelledRequest = DB::transaction(function () use ($farmer, $supplyRequest) {
             $lockedRequest = $this->supplyRequestRepository
                 ->findSupplyRequestForUpdate($supplyRequest->id);
 
@@ -216,7 +223,11 @@ class SupplyRequestService extends Common
                 'cancelled_at' => now(),
                 'cancelled_by' => $farmer->id,
             ]);
+
+            return $lockedRequest->refresh();
         });
+
+        event(new SupplyRequestCancelled($cancelledRequest));
     }
 
     public function factoryRequestOverview(User $reviewer, array $filters = []): array
@@ -388,6 +399,8 @@ class SupplyRequestService extends Common
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now(),
             ]));
+            $lockedRequest->refresh();
+            event(new SupplyRequestReviewed($lockedRequest));
         });
     }
 }
