@@ -4,7 +4,7 @@
 
 @section('content')
     <section class="min-h-screen bg-[#F8F3E9]">
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div class="mx-auto px-4 py-10 sm:px-6 sm:py-14 lg:px-8" style="max-width: 1436px;">
 
             {{-- Top Navigation Breadcrumb --}}
             <div class="mb-6">

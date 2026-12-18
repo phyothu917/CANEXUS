@@ -4,7 +4,7 @@
 
 @section('content')
     <section class="bg-[#F8F3E9]">
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div class="mx-auto px-4 py-10 sm:px-6 sm:py-14 lg:px-8" style="max-width: 1436px;">
             <div class="flex flex-wrap items-end justify-between gap-6">
                 <div class="max-w-3xl">
                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#A47C2D]">
@@ -105,7 +105,7 @@
             </div>
 
             @if ($factories->isNotEmpty())
-                <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     @foreach ($factories as $factory)
                         @php
                             $season = $factory->procurementSeasons->sortByDesc('starting_date')->first();

@@ -21,9 +21,9 @@ class PublicKnowledgePostController extends Controller
     {
         return view('home', [
             'knowledgePosts' => $this->service->publishedPosts()
-                ->limit(3)
+                ->limit(4)
                 ->get(),
-            'sugarMarketPrices' => $sugarMarketPriceService->getLatestPrices()->take(3),
+            'sugarMarketPrices' => $sugarMarketPriceService->getLatestPrices()->take(4),
         ]);
     }
 

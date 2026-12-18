@@ -23,6 +23,121 @@
 
     <link rel="icon" type="image/png" href="{{ asset('rbac-logo.png') }}?v=1">
 
+    <style>
+        .public-header-actions {
+            display: block;
+            border-bottom: 1px solid #E4D8BF;
+            background: #F7F0E1;
+        }
+
+        .public-header-actions-inner {
+            display: flex;
+            min-height: 2.75rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin: 0 auto;
+            padding: 0 1rem;
+            color: #514B3E;
+            font-size: 0.75rem;
+        }
+
+        .public-header-contact,
+        .public-header-action-controls {
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+        }
+
+        .public-header-contact {
+            gap: 0.75rem;
+        }
+
+        .public-header-contact a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            white-space: nowrap;
+            transition: color 150ms ease;
+        }
+
+        .public-header-contact a:hover {
+            color: #A47C2D;
+        }
+
+        .public-header-contact-label {
+            display: none;
+        }
+
+        .public-header-action-controls {
+            gap: 0.75rem;
+        }
+
+        .public-header-language {
+            position: relative;
+            display: block;
+        }
+
+        .public-header-profile-name {
+            display: none;
+        }
+
+        .public-header-profile-chevron {
+            display: none;
+        }
+
+        .public-header-contact a {
+            gap: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .public-header-actions-inner {
+                padding-right: 1.5rem;
+                padding-left: 1.5rem;
+            }
+
+            .public-header-contact-label {
+                display: inline;
+            }
+
+            .public-header-profile-name {
+                display: inline;
+            }
+
+            .public-header-profile-chevron {
+                display: block;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .public-header-actions {
+                display: block;
+                height: 3rem;
+                min-height: 3rem;
+            }
+
+            .public-header-actions-inner {
+                height: 100%;
+                min-height: 0;
+            }
+
+            .public-header-contact {
+                gap: 1.25rem;
+            }
+
+            .public-header-action-controls {
+                gap: 1rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .public-header-actions-inner {
+                padding-right: 2rem;
+                padding-left: 2rem;
+            }
+        }
+    </style>
+
     @stack('styles')
 </head>
 
@@ -54,30 +169,32 @@
 {{-- ================= FIRST ROW: CONTACT & USER ACTIONS ================= --}}
 
 <div x-data="{ languageOpen: false, profileOpen: false }"
-    class="hidden h-12 shrink-0 border-b border-[#E4D8BF] bg-[#F7F0E1] md:block">
+    class="public-header-actions">
 
-    <div class="mx-auto flex h-full max-w-7xl items-center justify-between px-4 text-xs text-[#514B3E] sm:px-6 lg:px-8">
+    <div class="public-header-actions-inner" style="max-width: 1436px;">
 
         {{-- CONTACT INFORMATION --}}
-        <div class="flex items-center gap-5">
-            <a href="tel:+959981692696"
+        <div class="public-header-contact">
+            <a href="tel:+959981692696" aria-label="Call CANEXUS at +95 9 981692696"
+                title="+95 9 981692696"
                 class="inline-flex items-center gap-2 transition hover:text-[#A47C2D]">
                 <x-icon name="phone" class="h-3.5 w-3.5 text-[#8C7648]" />
-                +95 9 981692696
+                <span class="public-header-contact-label">+95 9 981692696</span>
             </a>
 
-            <a href="mailto:phyo223@canexus.com"
+            <a href="mailto:phyo223@canexus.com" aria-label="Email CANEXUS at phyo223@canexus.com"
+                title="phyo223@canexus.com"
                 class="inline-flex items-center gap-2 transition hover:text-[#A47C2D]">
                 <x-icon name="mail" class="h-3.5 w-3.5 text-[#8C7648]" />
-                phyo223@canexus.com
+                <span class="public-header-contact-label">phyo223@canexus.com</span>
             </a>
         </div>
 
         {{-- RIGHT SIDE ACTIONS --}}
-        <div class="flex items-center gap-4">
+        <div class="public-header-action-controls">
 
             {{-- LANGUAGE --}}
-            <div class="relative hidden sm:block">
+            <div class="public-header-language">
                 <button type="button"
                     @click="languageOpen = !languageOpen"
                     @click.outside="languageOpen = false"
@@ -115,7 +232,7 @@
                 </a>
 
                 <a href="{{ route('register') }}"
-                    class="rounded-full bg-[#1F2D3A] px-4 py-1.5 font-semibold text-white transition hover:bg-[#A47C2D]">
+                    class="rounded-full bg-[#344054] px-4 py-1.5 font-semibold text-white transition hover:bg-[#A47C2D]">
                     Register
                 </a>
 
@@ -159,11 +276,11 @@
                             {{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}
                         </span>
 
-                        <span class="max-w-28 truncate">
+                        <span class="public-header-profile-name max-w-28 truncate">
                             {{ auth()->user()->name }}
                         </span>
 
-                        <x-icon name="chevron-down" class="h-4 w-4" />
+                        <x-icon name="chevron-down" class="public-header-profile-chevron h-4 w-4" />
                     </button>
 
                     <div x-cloak x-show="profileOpen" x-transition
@@ -255,7 +372,8 @@
                         }
                     });
                 }
-            }" class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+            }" class="relative mx-auto px-4 sm:px-6 lg:px-8" style="max-width: 1436px;"
+            aria-label="Main navigation">
 
                
 {{-- ================= TOP ROW ================= --}}
@@ -264,7 +382,7 @@
 
     {{-- LOGO --}}
     <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2">
-        <span class="text-lg font-bold tracking-[0.08em] text-[#263443] sm:text-xl">
+        <span class="text-lg font-bold tracking-[0.08em] text-[#344054] sm:text-xl">
             CANEXUS
         </span>
     </a>
@@ -278,7 +396,7 @@
             class="h-full min-w-0 flex-1 border-0 bg-transparent py-2 pl-3 pr-2 text-xs text-[#344054] outline-none ring-0 placeholder:text-[#9A958A] focus:border-0 focus:ring-0">
 
         <button type="submit" aria-label="Submit search"
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#1F2D3A] text-white transition hover:bg-[#A47C2D] active:scale-95">
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#344054] text-white transition hover:bg-[#A47C2D] active:scale-95">
 
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5"
                 viewBox="0 0 24 24" fill="none"
@@ -293,7 +411,7 @@
 
     {{-- MOBILE MENU BUTTON --}}
     <button type="button" @click="mobileOpen = !mobileOpen"
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#344054] hover:bg-[#EEE6D8] lg:hidden"
+        class="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#344054] hover:bg-[#EEE6D8] lg:hidden"
         aria-label="Toggle navigation">
 
         <x-icon name="menu" x-show="!mobileOpen" class="h-6 w-6" />
@@ -348,7 +466,7 @@
                                 'font-medium text-[#596273]'"
                             :aria-current="activeNav === 'knowledge' ? 'page' : null"
                             class="py-3 text-sm no-underline transition hover:text-[#B18B3E] hover:no-underline">
-                            Knowledge Hub
+                            Knowledge
                         </a>
 
                         <a href="{{ route('about') }}" @click="activeNav = 'about'"
@@ -517,7 +635,7 @@
                                 'text-[#596273]'"
                             :aria-current="activeNav === 'knowledge' ? 'page' : null"
                             class="rounded-lg px-3 py-2.5 text-sm no-underline transition hover:bg-[#EEE6D8] hover:text-[#B18B3E] hover:no-underline">
-                            Knowledge Hub
+                            Knowledge
                         </a>
 
                         <a href="{{ route('about') }}" @click="activeNav = 'about'; mobileOpen = false"
@@ -617,71 +735,9 @@
                     </div>
 
 
-                    {{-- MOBILE LANGUAGE AND AUTHENTICATION --}}
-
-                    <div class="mt-4 border-t border-[#E7DECD] pt-4">
-
-                        {{-- MOBILE LANGUAGE --}}
-
-                        <div class="mb-4 flex items-center gap-3 px-3">
-                            @if ($showFarmerNotifications)
-                                <a href="{{ route('farmer.notifications.index') }}"
-                                    aria-label="Notifications{{ $unreadFarmerNotificationCount > 0 ? ', ' . $unreadFarmerNotificationCount . ' unread' : '' }}"
-                                    title="Notifications" @class([
-                                        'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:bg-[#EEE6D8] hover:text-[#A47C2D]',
-                                        'bg-[#EEE6D8] text-[#A47C2D]' => request()->routeIs(
-                                            'farmer.notifications.*'),
-                                        'text-[#596273]' => !request()->routeIs('farmer.notifications.*'),
-                                    ])>
-                                    <span class="relative inline-flex">
-                                        <x-icon name="bell" class="h-4 w-4" />
-                                        @if ($unreadFarmerNotificationCount > 0)
-                                            <span
-                                                class="absolute -right-1 -top-1 z-10 flex h-3 min-w-3 items-center justify-center rounded-full bg-red-600 px-0.5 text-[8px] font-bold leading-none text-white">
-                                                {{ $unreadFarmerNotificationCount > 99 ? '99+' : $unreadFarmerNotificationCount }}
-                                            </span>
-                                        @endif
-                                    </span>
-                                </a>
-                            @endif
-
-                            <span class="text-sm font-medium text-[#596273]">
-                                Language:
-                            </span>
-
-                            <a href="{{ request()->fullUrlWithQuery(['locale' => 'en']) }}"
-                                class="text-sm font-medium {{ app()->getLocale() === 'en' ? 'text-[#A47C2D] font-bold' : 'text-[#596273]' }}">
-                                English
-                            </a>
-
-                            <span class="text-[#B8AA91]">|</span>
-
-                            <a href="{{ request()->fullUrlWithQuery(['locale' => 'my']) }}"
-                                class="text-sm font-medium {{ app()->getLocale() === 'my' ? 'text-[#A47C2D] font-bold' : 'text-[#596273]' }}">
-                                မြန်မာ
-                            </a>
-
-                        </div>
-
-
-                        {{-- MOBILE AUTHENTICATION --}}
-
-                        @guest
-
-                            <div class="flex gap-3">
-
-                                <a href="{{ route('login') }}"
-                                    class="flex-1 rounded-lg border border-[#C49A45] px-4 py-2.5 text-center text-sm font-semibold text-[#A47C2D]">
-                                    Login
-                                </a>
-
-                                <a href="{{ route('register') }}"
-                                    class="flex-1 rounded-lg bg-[#C49A45] px-4 py-2.5 text-center text-sm font-semibold text-white">
-                                    Register
-                                </a>
-
-                            </div>
-                        @else
+                    {{-- MOBILE ACCOUNT MENU --}}
+                    @auth
+                        <div class="mt-4 border-t border-[#E7DECD] pt-4">
                             <div class="flex flex-col gap-1">
 
                                 <div class="mb-2 border-b border-[#E7DECD] px-3 pb-3">
@@ -721,10 +777,8 @@
                                 </form>
 
                             </div>
-
-                        @endguest
-
-                    </div>
+                        </div>
+                    @endauth
 
                 </div>
 
@@ -767,7 +821,7 @@
 
         <footer class="bg-[#263443] text-white">
 
-            <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div class="mx-auto px-4 py-12 sm:px-6 lg:px-8" style="max-width: 1436px;">
 
                 <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
 

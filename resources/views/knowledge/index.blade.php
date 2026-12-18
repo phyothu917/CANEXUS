@@ -6,7 +6,7 @@
     @php($knowledgePosts = $knowledgeposts)
 
     <section class="bg-[#F8F3E9]">
-        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="mx-auto px-4 py-12 sm:px-6 lg:px-8" style="max-width: 1436px;">
             <a href="{{ route('home') }}" class="text-sm font-semibold text-[#A47C2D] hover:underline">
                 ← Back to home
             </a>
@@ -19,18 +19,21 @@
                 </p>
             </div>
 
-            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 @forelse ($knowledgePosts as $post)
-                    <article class="group flex h-[30rem] flex-col overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                    <article class="group flex flex-col overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                        style="height: 24rem;">
                         @if ($post->media->isNotEmpty())
                             <img src="{{ route('knowledge.image', ['id' => $post->id]) }}"
-                                alt="{{ $post->title }}" class="h-48 w-full shrink-0 object-cover">
+                                alt="{{ $post->title }}" class="h-48 w-full shrink-0 object-cover"
+                                style="height: 10rem;">
                         @else
-                            <div class="flex h-48 shrink-0 items-center justify-center bg-[#E9E2D5]">
+                            <div class="flex h-48 shrink-0 items-center justify-center bg-[#E9E2D5]"
+                                style="height: 10rem;">
                                 <x-icon name="book-open" class="h-12 w-12 text-[#A47C2D]" />
                             </div>
                         @endif
-                        <div class="flex min-h-0 flex-1 flex-col p-5">
+                        <div class="flex min-h-0 flex-1 flex-col p-4">
                             <div class="flex min-h-6 items-center justify-between gap-3">
                                 <span class="max-w-[9rem] truncate whitespace-nowrap rounded-md bg-[#F5EBD3] px-3 py-1 text-xs font-semibold text-[#98732D]">
                                     {{ $post->tags->first()?->name ?? 'Knowledge Guide' }}
@@ -44,11 +47,11 @@
                             <h2 class="mt-3 min-h-[3rem] line-clamp-2 font-bold text-[#344054] group-hover:text-[#A47C2D]">
                                 {{ $post->title }}
                             </h2>
-                            <p class="mt-2 min-h-[4.5rem] line-clamp-3 text-sm leading-6 text-[#81847F]">
+                            <p class="mt-2 line-clamp-2 text-sm leading-6 text-[#81847F]">
                                 {{ $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->content), 150) }}
                             </p>
                             <a href="{{ route('knowledge.show', ['slug' => $post->canonicalSlug()]) }}"
-                                class="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold text-[#A47C2D]">
+                                class="mt-auto inline-flex items-center gap-2 pt-3 text-sm font-semibold text-[#A47C2D]">
                                 See more <x-icon name="arrow-right" class="h-4 w-4" />
                             </a>
                         </div>
