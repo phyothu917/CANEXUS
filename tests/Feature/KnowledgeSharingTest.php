@@ -110,7 +110,7 @@ class KnowledgeSharingTest extends TestCase
         $this->get(route('knowledge.show', 'scheduled-guide'))->assertNotFound();
     }
 
-    public function test_public_article_pages_show_six_posts_per_page(): void
+    public function test_home_shows_latest_three_articles_and_knowledge_center_shows_six_per_page(): void
     {
         foreach (range(1, 7) as $number) {
             KnowledgePost::create([
@@ -125,8 +125,9 @@ class KnowledgeSharingTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Public guide 7')
-            ->assertSee('Public guide 2')
-            ->assertDontSee('Public guide 1');
+            ->assertSee('Public guide 6')
+            ->assertSee('Public guide 5')
+            ->assertDontSee('Public guide 4');
 
         $this->get(route('knowledge.index'))
             ->assertOk()

@@ -180,12 +180,6 @@
                             'icon' => 'map-pin',
                             'children' => [],
                         ],
-                        [
-                            'key' => 'notifications',
-                            'label' => 'Notifications',
-                            'icon' => 'bell',
-                            'children' => [],
-                        ],
                     ];
                 @endphp
 
@@ -281,11 +275,13 @@
                                             </a>
                                         @elseif (in_array($childRoute, ['role.procurement.index', 'role.payments.index'], true))
                                             @php
-                                                $defaultTab = $childRoute === 'role.procurement.index'
-                                                    ? 'seasons'
-                                                    : 'outstanding';
-                                                $childActiveRoute = $child['active']
-                                                    ?? ($childRoute === 'role.procurement.index'
+                                                $defaultTab =
+                                                    $childRoute === 'role.procurement.index'
+                                                        ? 'seasons'
+                                                        : 'outstanding';
+                                                $childActiveRoute =
+                                                    $child['active'] ??
+                                                    ($childRoute === 'role.procurement.index'
                                                         ? 'role.procurement.*'
                                                         : $childRoute);
                                                 $childTab = $child['tab'] ?? null;
@@ -312,8 +308,8 @@
                                                 ]);
                                                 $childIsActive = request()->routeIs($child['active'] ?? $childRoute);
                                             @endphp
-                                            <a href="{{ $childUrl }}"
-                                                @click="sidebarOpen = false" @class([
+                                            <a href="{{ $childUrl }}" @click="sidebarOpen = false"
+                                                @class([
                                                     'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition',
                                                     'bg-slate-800 font-medium text-white' => $childIsActive,
                                                     'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200' => !$childIsActive,
@@ -551,12 +547,6 @@
                             'icon' => 'map-pin',
                             'children' => [],
                         ],
-                        [
-                            'key' => 'notifications',
-                            'label' => 'Notifications',
-                            'icon' => 'bell',
-                            'children' => [],
-                        ],
                     ];
                 @endphp
 
@@ -777,12 +767,6 @@
                             'active' => 'role.stock-in.*',
                             'children' => [],
                         ],
-                        [
-                            'key' => 'notifications',
-                            'label' => 'Notifications',
-                            'icon' => 'bell',
-                            'children' => [],
-                        ],
                     ];
                 @endphp
 
@@ -959,12 +943,6 @@
                             'label' => 'Transport Records',
                             'icon' => 'clipboard-list',
                             'children' => ['Trip Records', 'Delivery Trips'],
-                        ],
-                        [
-                            'key' => 'notifications',
-                            'label' => 'Notifications',
-                            'icon' => 'bell',
-                            'children' => [],
                         ],
                     ];
                 @endphp
@@ -1177,21 +1155,28 @@
                         <a href="{{ route('role.knowledge-posts.index') }}" @click="sidebarOpen = false"
                             @class([
                                 'sidebar-link',
-                                'sidebar-link-active' => request()->routeIs('role.knowledge-posts.*', 'role.knowledge-tags.*'),
-                            ])
-                            :title="sidebarCollapsed ? 'Knowledge Sharing' : null">
+                                'sidebar-link-active' => request()->routeIs(
+                                    'role.knowledge-posts.*',
+                                    'role.knowledge-tags.*'),
+                            ]) :title="sidebarCollapsed ? 'Knowledge Sharing' : null">
                             <x-icon name="book" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Knowledge Sharing</span>
                         </a>
                     @endcan
 
-                    @can('view reports analytics')
-                        <a href="#reports-analytics" @click="sidebarOpen = false" class="sidebar-link"
-                            :title="sidebarCollapsed ? 'Reports and Analytics' : null">
-                            <x-icon name="chart-no-axes-combined" class="h-[18px] w-[18px] shrink-0" />
-                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Reports and Analytics</span>
-                        </a>
-                    @endcan
+                    @if (strtolower($activeRole?->name ?? '') === 'super-admin')
+                        @can('view reports analytics')
+                            <a href="{{ route('role.system-reports.index', ['roleSlug' => request()->route('roleSlug') ?? 'super-admin']) }}"
+                                @click="sidebarOpen = false" @class([
+                                    'sidebar-link',
+                                    'sidebar-link-active' => request()->routeIs('role.system-reports.*'),
+                                ])
+                                :title="sidebarCollapsed ? 'Reports and Analytics' : null">
+                                <x-icon name="chart-no-axes-combined" class="h-[18px] w-[18px] shrink-0" />
+                                <span :class="{ 'lg:hidden': sidebarCollapsed }">Reports and Analytics</span>
+                            </a>
+                        @endcan
+                    @endif
 
                     @can('manage platform settings')
                         <a href="#platform-settings" @click="sidebarOpen = false" class="sidebar-link"
@@ -1214,8 +1199,7 @@
                             @class([
                                 'sidebar-link',
                                 'sidebar-link-active' => request()->routeIs('role.system-notifications.*'),
-                            ])
-                            :title="sidebarCollapsed ? 'Notifications' : null">
+                            ]) :title="sidebarCollapsed ? 'Notifications' : null">
                             <x-icon name="bell" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Notifications</span>
                         </a>

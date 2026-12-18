@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\MasterDataItemController;
 use App\Http\Controllers\Web\KnowledgePostController;
 use App\Http\Controllers\Web\KnowledgeTagController;
 use App\Http\Controllers\Web\PublicKnowledgePostController;
+use App\Http\Controllers\Web\PublicSugarMarketPriceController;
 use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\PermissionController;
 use App\Http\Controllers\Web\RoleController;
@@ -42,11 +43,17 @@ use App\Http\Controllers\Web\FactoryReportController;
 use App\Http\Controllers\Web\FarmerNotificationController;
 use App\Http\Controllers\Web\FactoryNotificationController;
 use App\Http\Controllers\Web\SystemAdminNotificationController;
+use App\Http\Controllers\Web\SystemReportController;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
 
 Route::get('/', [PublicKnowledgePostController::class, 'home'])->name('home');
+
+Route::view('/about', 'about')->name('about');
+
+Route::get('/market-prices', [PublicSugarMarketPriceController::class, 'index'])
+    ->name('market-prices.index');
 
 Route::get('/knowledge', [PublicKnowledgePostController::class, 'index'])
     ->name('knowledge.index');
@@ -136,6 +143,10 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
                     'markAllRead',
                 ])->name('read-all');
             });
+
+        Route::get('/system-reports', [SystemReportController::class, 'index'])
+            ->middleware('can:view reports analytics')
+            ->name('system-reports.index');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

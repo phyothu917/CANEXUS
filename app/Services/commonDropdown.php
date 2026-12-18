@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Repositories\dropdownRepository;
+use App\Repositories\DropdownRepository;
 
-class commonDropdown
+class CommonDropdown
 {
     protected $dropdownRepository;
 

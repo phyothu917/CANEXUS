@@ -32,6 +32,10 @@ use App\Contracts\FactoryProcurementAreaInterface;
 use App\Repositories\FactoryProcurementAreaRepository;
 use App\Contracts\SupplyRequestInterface;
 use App\Repositories\SupplyRequestRepository;
+use App\Contracts\SugarMarketPriceInterface;
+use App\Repositories\SugarMarketPriceRepository;
+use App\Contracts\SystemReportInterface;
+use App\Repositories\SystemReportRepository;
 use App\Contracts\TransportTeamInterface;
 use App\Repositories\TransportTeamRepository;
 use App\Contracts\TransportTeamAreaInterface;
@@ -118,6 +122,11 @@ class AppServiceProvider extends ServiceProvider
             FactoryProcurementAreaRepository::class
         );
         $this->app->bind(SupplyRequestInterface::class, SupplyRequestRepository::class);
+        $this->app->bind(
+            SugarMarketPriceInterface::class,
+            SugarMarketPriceRepository::class
+        );
+        $this->app->bind(SystemReportInterface::class, SystemReportRepository::class);
         $this->app->bind(TransportTeamInterface::class, TransportTeamRepository::class);
         $this->app->bind(TransportTeamAreaInterface::class, TransportTeamAreaRepository::class);
         $this->app->bind(TransportTeamMemberInterface::class, TransportTeamMemberRepository::class);

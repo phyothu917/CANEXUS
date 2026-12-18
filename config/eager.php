@@ -7,6 +7,11 @@ return [
                 'cacheable' => false,
             ],
         ],
+        App\Models\SystemReport::class => [
+            'role_scope' => [
+                'cacheable' => false,
+            ],
+        ],
 
         App\Models\User::class => [
             'role' => ['label' => 'name'],

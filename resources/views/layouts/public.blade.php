@@ -32,7 +32,7 @@
 
         {{-- ================= NAVBAR ================= --}}
 
-        <header class="sticky top-0 z-50 border-b border-[#E7DECD] bg-[#EFDEBB]/95 shadow-sm backdrop-blur">
+        <header class="sticky top-0 z-50 border-b border-[#E7DECD] bg-[#F4E9D2]/95 shadow-sm backdrop-blur">
 
             @php
                 $activeRoleName = strtolower(($activeRole ?? null)?->name ?? '');
@@ -49,6 +49,162 @@
                 );
             @endphp
 
+            
+
+{{-- ================= FIRST ROW: CONTACT & USER ACTIONS ================= --}}
+
+<div x-data="{ languageOpen: false, profileOpen: false }"
+    class="hidden h-12 shrink-0 border-b border-[#E4D8BF] bg-[#F7F0E1] md:block">
+
+    <div class="mx-auto flex h-full max-w-7xl items-center justify-between px-4 text-xs text-[#514B3E] sm:px-6 lg:px-8">
+
+        {{-- CONTACT INFORMATION --}}
+        <div class="flex items-center gap-5">
+            <a href="tel:+959981692696"
+                class="inline-flex items-center gap-2 transition hover:text-[#A47C2D]">
+                <x-icon name="phone" class="h-3.5 w-3.5 text-[#8C7648]" />
+                +95 9 981692696
+            </a>
+
+            <a href="mailto:phyo223@canexus.com"
+                class="inline-flex items-center gap-2 transition hover:text-[#A47C2D]">
+                <x-icon name="mail" class="h-3.5 w-3.5 text-[#8C7648]" />
+                phyo223@canexus.com
+            </a>
+        </div>
+
+        {{-- RIGHT SIDE ACTIONS --}}
+        <div class="flex items-center gap-4">
+
+            {{-- LANGUAGE --}}
+            <div class="relative hidden sm:block">
+                <button type="button"
+                    @click="languageOpen = !languageOpen"
+                    @click.outside="languageOpen = false"
+                    :aria-expanded="languageOpen"
+                    class="inline-flex items-center gap-1.5 transition hover:text-[#A47C2D]">
+
+                    <x-icon name="globe" class="h-3.5 w-3.5 text-[#8C7648]" />
+
+                    {{ app()->getLocale() === 'my' ? 'MM' : 'EN' }}
+
+                    <x-icon name="chevron-down" class="h-3.5 w-3.5" />
+                </button>
+
+                <div x-cloak x-show="languageOpen" x-transition
+                    class="absolute right-0 top-full z-50 mt-2 w-36 rounded-lg border border-[#E4D8BF] bg-white p-1 shadow-lg">
+
+                    <a href="{{ request()->fullUrlWithQuery(['locale' => 'en']) }}"
+                        class="block rounded px-3 py-2 text-sm hover:bg-[#F8F3E9]">
+                        English
+                    </a>
+
+                    <a href="{{ request()->fullUrlWithQuery(['locale' => 'my']) }}"
+                        class="block rounded px-3 py-2 text-sm hover:bg-[#F8F3E9]">
+                        မြန်မာ
+                    </a>
+                </div>
+            </div>
+
+            @guest
+
+                {{-- GUEST AUTHENTICATION --}}
+                <a href="{{ route('login') }}"
+                    class="font-medium transition hover:text-[#A47C2D]">
+                    Login
+                </a>
+
+                <a href="{{ route('register') }}"
+                    class="rounded-full bg-[#1F2D3A] px-4 py-1.5 font-semibold text-white transition hover:bg-[#A47C2D]">
+                    Register
+                </a>
+
+            @else
+
+                {{-- NOTIFICATIONS --}}
+@if ($showFarmerNotifications)
+    <a href="{{ route('farmer.notifications.index') }}"
+        aria-label="Notifications{{ $unreadFarmerNotificationCount > 0 ? ', ' . $unreadFarmerNotificationCount . ' unread' : '' }}"
+        title="Notifications"
+        @class([
+            'relative flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-[#EEE6D8] hover:text-[#A47C2D]',
+            'bg-[#EEE6D8] text-[#A47C2D]' => request()->routeIs('farmer.notifications.*'),
+            'text-[#596273]' => !request()->routeIs('farmer.notifications.*'),
+        ])>
+
+        <span class="relative inline-flex h-5 w-5 items-center justify-center">
+            <x-icon name="bell" class="h-5 w-5" />
+
+            @if ($unreadFarmerNotificationCount > 0)
+                <span
+                    style="position: absolute; top: -4px; right: -6px; width: 16px; height: 16px; min-width: 16px; border-radius: 9999px; background-color: #DC2626; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1.5px #EFDEBB;"
+                    class="pointer-events-none z-10">
+                    {{ $unreadFarmerNotificationCount > 99 ? '99+' : $unreadFarmerNotificationCount }}
+                </span>
+            @endif
+        </span>
+    </a>
+@endif
+
+                {{-- PROFILE DROPDOWN --}}
+                <div class="relative">
+
+                    <button type="button"
+                        @click="profileOpen = !profileOpen"
+                        @click.outside="profileOpen = false"
+                        :aria-expanded="profileOpen"
+                        class="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 font-medium transition hover:bg-[#EEE6D8]">
+
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#E9D8B1] font-bold text-[#795B27]">
+                            {{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}
+                        </span>
+
+                        <span class="max-w-28 truncate">
+                            {{ auth()->user()->name }}
+                        </span>
+
+                        <x-icon name="chevron-down" class="h-4 w-4" />
+                    </button>
+
+                    <div x-cloak x-show="profileOpen" x-transition
+                        class="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-[#E7DECD] bg-white p-2 shadow-lg">
+
+                        <div class="border-b border-[#EEE9DF] px-3 py-2">
+                            <p class="truncate text-sm font-semibold text-[#344054]">
+                                {{ auth()->user()->name }}
+                            </p>
+
+                            <p class="truncate text-xs text-[#8A8F98]">
+                                {{ auth()->user()->email }}
+                            </p>
+                        </div>
+
+                        <a href="{{ route('profile.edit') }}"
+                            class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#F8F3E9]">
+                            <x-icon name="user-round" class="h-4 w-4" />
+                            My Profile
+                        </a>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+
+                            <button type="submit"
+                                class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
+                                <x-icon name="log-out" class="h-4 w-4" />
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            @endguest
+
+        </div>
+    </div>
+</div>
+
+
+
             <nav x-data="{
                 mobileOpen: false,
                 languageOpen: false,
@@ -56,44 +212,38 @@
                 mobileActivitiesOpen: false,
             
                 activeNav: @js(
-                    request()->routeIs('knowledge.*')
-                        ? 'knowledge'
-                        : (request()->routeIs('factories.*')
-                            ? 'factories'
-                            : (request()->routeIs('home')
-                                ? (request()->query('section') ?: 'home')
-                                : ''))
+                    request()->routeIs('about')
+                        ? 'about'
+                        : (request()->routeIs('market-prices.*')
+                            ? 'market-price'
+                            : (request()->routeIs('knowledge.*')
+                                ? 'knowledge'
+                                : (request()->routeIs('factories.*')
+                                    ? 'factories'
+                                    : (request()->routeIs('home')
+                                        ? (request()->query('section') ?: 'home')
+                                        : ''))))
                 ),
             
                 init() {
-                    const sections = [
-                        'factories',
-                        'market-price',
-                        'knowledge',
-                        'about',
-                        'contact'
-                    ];
-            
-                    const observer = new IntersectionObserver((entries) => {
-                        const visible = entries
-                            .filter(entry => entry.isIntersecting)
-                            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-            
-                        if (visible.length) {
-                            this.activeNav = visible[0].target.id;
-                        }
-                    }, {
-                        rootMargin: '-20% 0px -65% 0px',
-                        threshold: 0
-                    });
-            
-                    sections.forEach(id => {
-                        const section = document.getElementById(id);
-            
-                        if (section) {
-                            observer.observe(section);
-                        }
-                    });
+                    const contactSection = document.getElementById('contact');
+
+                    if (contactSection) {
+                        const observer = new IntersectionObserver((entries) => {
+                            if (entries.some(entry => entry.isIntersecting)) {
+                                this.activeNav = 'contact';
+                            }
+                        }, {
+                            rootMargin: '-20% 0px -65% 0px',
+                            threshold: 0
+                        });
+
+                        observer.observe(contactSection);
+                    }
+
+                    if (window.location.hash === '#contact') {
+                        this.activeNav = 'contact';
+                    }
             
                     window.addEventListener('hashchange', () => {
                         this.activeNav = window.location.hash.replace('#', '') || 'home';
@@ -105,205 +255,61 @@
                         }
                     });
                 }
-            }" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+            }" class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
 
-                {{-- ================= TOP ROW ================= --}}
+               
+{{-- ================= TOP ROW ================= --}}
 
-                <div class="flex min-h-[72px] items-center justify-between gap-4">
+<div class="relative z-10 flex min-h-[62px] items-center gap-4">
 
-                    {{-- LOGO --}}
+    {{-- LOGO --}}
+    <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2">
+        <span class="text-lg font-bold tracking-[0.08em] text-[#263443] sm:text-xl">
+            CANEXUS
+        </span>
+    </a>
 
-                    <a href="{{ route('home') }}" class="flex shrink-0 items-center">
-                        <span class="text-xl font-bold tracking-[0.12em] text-[#344054] sm:text-2xl">
-                            CANEXUS
-                        </span>
-                    </a>
+    {{-- DESKTOP SEARCH --}}
+    <form action="{{ route('home') }}" method="GET"
+        class="ml-auto hidden h-10 w-full max-w-[300px] flex-1 items-center overflow-hidden rounded-lg border border-[#D9CBAF] bg-[#F8F3E9] p-1 transition-all duration-300 focus-within:border-[#A47C2D] lg:flex">
 
+        <input type="search" name="search" value="{{ request('search') }}"
+            placeholder="Search factories..." aria-label="Search factories"
+            class="h-full min-w-0 flex-1 border-0 bg-transparent py-2 pl-3 pr-2 text-xs text-[#344054] outline-none ring-0 placeholder:text-[#9A958A] focus:border-0 focus:ring-0">
 
-                    {{-- DESKTOP SEARCH --}}
+        <button type="submit" aria-label="Submit search"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#1F2D3A] text-white transition hover:bg-[#A47C2D] active:scale-95">
 
-                    <form action="{{ route('home') }}" method="GET"
-                        class="relative hidden h-10 w-full max-w-sm items-center rounded-lg bg-[#F1EADB] p-1.5 transition-all duration-300 focus-within:bg-[#EDE3D1] lg:flex">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5"
+                viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5" />
+                <path d="m16.5 16.5 4 4" />
+            </svg>
+        </button>
+    </form>
 
-                        <input type="search" name="search" value="{{ request('search') }}"
-                            placeholder="Search factories..." aria-label="Search factories"
-                            class="h-9 w-full border-0 bg-transparent py-2 pl-3 pr-12 text-sm text-[#344054] outline-none ring-0 placeholder:text-[#9A958A] focus:border-0 focus:ring-0">
+    {{-- MOBILE MENU BUTTON --}}
+    <button type="button" @click="mobileOpen = !mobileOpen"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#344054] hover:bg-[#EEE6D8] lg:hidden"
+        aria-label="Toggle navigation">
 
-                        <button type="submit" aria-label="Submit search"
-                            class="absolute right-[5px] top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md bg-[#344054] text-white transition hover:bg-[#A47C2D] active:scale-95">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                                aria-hidden="true">
-                                <circle cx="11" cy="11" r="7.5" />
-                                <path d="m16.5 16.5 4 4" />
-                            </svg>
-                        </button>
+        <x-icon name="menu" x-show="!mobileOpen" class="h-6 w-6" />
+        <x-icon name="x" x-show="mobileOpen" class="h-6 w-6" />
+    </button>
 
-                    </form>
+</div>
 
-
-                    {{-- RIGHT SIDE ACTIONS --}}
-
-                    <div class="hidden shrink-0 items-center gap-3 lg:flex">
-
-                        @if ($showFarmerNotifications)
-                            <a href="{{ route('farmer.notifications.index') }}"
-                                aria-label="Notifications{{ $unreadFarmerNotificationCount > 0 ? ', ' . $unreadFarmerNotificationCount . ' unread' : '' }}"
-                                title="Notifications" @class([
-                                    'relative flex h-9 w-9 items-center justify-center rounded-lg transition hover:bg-[#EEE6D8] hover:text-[#A47C2D]',
-                                    'bg-[#EEE6D8] text-[#A47C2D]' => request()->routeIs(
-                                        'farmer.notifications.*'),
-                                    'text-[#596273]' => !request()->routeIs('farmer.notifications.*'),
-                                ])>
-                                <span class="relative inline-flex h-5 w-5 items-center justify-center">
-                                    <x-icon name="bell" class="h-5 w-5" />
-                                    @if ($unreadFarmerNotificationCount > 0)
-                                        <span
-                                            style="position: absolute; top: -4px; right: -6px; width: 16px; height: 16px; min-width: 16px; border-radius: 9999px; background-color: #DC2626; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1.5px #EFDEBB;"
-                                            class="pointer-events-none z-10">
-                                            {{ $unreadFarmerNotificationCount > 99 ? '99+' : $unreadFarmerNotificationCount }}
-                                        </span>
-                                    @endif
-                                </span>
-                            </a>
-                        @endif
-                        {{-- LANGUAGE DROPDOWN --}}
-
-                        <div class="relative">
-
-                            <button type="button" @click="languageOpen = !languageOpen"
-                                @click.outside="languageOpen = false" :aria-expanded="languageOpen"
-                                class="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-[#344054] transition hover:bg-[#EEE6D8]">
-
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-[#A47C2D]"
-                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <path d="M2 12h20" />
-                                    <path
-                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                                </svg>
-
-                                {{ app()->getLocale() === 'my' ? 'MM' : 'EN' }}
-
-                                <x-icon name="chevron-down" class="h-4 w-4" />
-
-                            </button>
-
-                            <div x-cloak x-show="languageOpen" x-transition
-                                class="absolute right-0 mt-2 w-40 rounded-xl border border-[#E7DECD] bg-white p-1.5 shadow-lg">
-
-                                <a href="{{ request()->fullUrlWithQuery(['locale' => 'en']) }}"
-                                    class="block rounded-lg px-3 py-2 text-sm text-[#344054] hover:bg-[#F8F3E9]">
-                                    English
-                                </a>
-
-                                <a href="{{ request()->fullUrlWithQuery(['locale' => 'my']) }}"
-                                    class="block rounded-lg px-3 py-2 text-sm text-[#344054] hover:bg-[#F8F3E9]">
-                                    မြန်မာ
-                                </a>
-
-                            </div>
-
-                        </div>
-
-
-                        {{-- AUTHENTICATION / PROFILE --}}
-
-                        @guest
-
-                            <a href="{{ route('login') }}"
-                                class="rounded-lg px-3 py-2 text-sm font-semibold text-[#344054] transition hover:text-[#B18B3E]">
-                                Login
-                            </a>
-
-                            <a href="{{ route('register') }}"
-                                class="flex h-10 items-center justify-center rounded-lg bg-[#344054] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#AD8438]">
-                                Register
-                            </a>
-                        @else
-                            <div class="relative">
-
-                                <button type="button" @click="profileOpen = !profileOpen"
-                                    @click.outside="profileOpen = false" :aria-expanded="profileOpen"
-                                    class="flex items-center gap-2 rounded-lg px-3 py-2 transition hover:bg-[#EEE6D8]">
-
-                                    <span
-                                        class="flex h-9 w-9 items-center justify-center rounded-full bg-[#E9D8B1] text-sm font-bold text-[#795B27]">
-                                        {{ strtoupper(substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}
-                                    </span>
-
-                                    <span class="max-w-28 truncate text-sm font-semibold text-[#344054]">
-                                        {{ auth()->user()->name }}
-                                    </span>
-
-                                    <x-icon name="chevron-down" class="h-4 w-4" />
-
-                                </button>
-
-
-                                {{-- PROFILE DROPDOWN --}}
-
-                                <div x-cloak x-show="profileOpen" x-transition
-                                    class="absolute right-0 mt-2 w-56 rounded-xl border border-[#E7DECD] bg-white p-2 shadow-lg">
-
-                                    <div class="border-b border-[#EEE9DF] px-3 py-2">
-
-                                        <p class="truncate text-sm font-semibold text-[#344054]">
-                                            {{ auth()->user()->name }}
-                                        </p>
-
-                                        <p class="truncate text-xs text-[#8A8F98]">
-                                            {{ auth()->user()->email }}
-                                        </p>
-
-                                    </div>
-
-                                    <a href="{{ route('profile.edit') }}"
-                                        class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#596273] hover:bg-[#F8F3E9]">
-                                        <x-icon name="user-round" class="h-4 w-4" />
-                                        My Profile
-                                    </a>
-
-
-                                    <div class="my-1 border-t border-[#EEE9DF]"></div>
-
-                                    <form method="POST" action="{{ route('logout') }}">
-                                        @csrf
-
-                                        <button type="submit"
-                                            class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
-                                            <x-icon name="log-out" class="h-4 w-4" />
-                                            Logout
-                                        </button>
-                                    </form>
-
-                                </div>
-
-                            </div>
-
-                        @endguest
-
-                    </div>
-
-
-                    {{-- MOBILE MENU BUTTON --}}
-
-                    <button type="button" @click="mobileOpen = !mobileOpen"
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#344054] hover:bg-[#EEE6D8] lg:hidden"
-                        aria-label="Toggle navigation">
-                        <x-icon name="menu" x-show="!mobileOpen" class="h-6 w-6" />
-                        <x-icon name="x" x-show="mobileOpen" class="h-6 w-6" />
-                    </button>
-
-                </div>
 
 
                 {{-- ================= DESKTOP SECOND ROW ================= --}}
 
-                <div class="hidden border-t border-[#E2D3B6] md:block">
+                <div class="absolute left-[180px] right-[320px] top-0 hidden h-[62px] items-center lg:flex"
+                    style="z-index: 20;">
 
-                    <div class="flex min-h-[52px] gap-6 xl:gap-8">
+                    <div class="flex h-full min-w-0 items-center gap-3 xl:gap-5">
 
                         <a href="{{ route('home') }}" @click="activeNav = 'home'"
                             :class="activeNav === 'home'
@@ -315,17 +321,17 @@
                             Home
                         </a>
 
-                        <a href="{{ route('home') }}#factories" @click="activeNav = 'factories'"
+                        <a href="{{ route('factories.index') }}" @click="activeNav = 'factories'"
                             :class="activeNav === 'factories'
                                 ?
                                 'font-bold text-[#B18B3E]' :
                                 'font-medium text-[#596273]'"
                             :aria-current="activeNav === 'factories' ? 'page' : null"
-                            class="py-3 text-sm no-underline transition hover:text-[#B18B3E] hover:no-underline">
-                            Factories
+                            class="flex items-center gap-1 py-3 text-sm no-underline transition hover:text-[#B18B3E] hover:no-underline">
+                            Factories                       
                         </a>
 
-                        <a href="{{ route('home') }}#market-price" @click="activeNav = 'market-price'"
+                        <a href="{{ route('market-prices.index') }}" @click="activeNav = 'market-price'"
                             :class="activeNav === 'market-price'
                                 ?
                                 'font-bold text-[#B18B3E]' :
@@ -335,24 +341,24 @@
                             Market Price
                         </a>
 
-                        <a href="{{ route('home') }}#knowledge" @click="activeNav = 'knowledge'"
+                        <a href="{{ route('knowledge.index') }}" @click="activeNav = 'knowledge'"
                             :class="activeNav === 'knowledge'
                                 ?
                                 'font-bold text-[#B18B3E]' :
                                 'font-medium text-[#596273]'"
                             :aria-current="activeNav === 'knowledge' ? 'page' : null"
                             class="py-3 text-sm no-underline transition hover:text-[#B18B3E] hover:no-underline">
-                            Knowledge
+                            Knowledge Hub
                         </a>
 
-                        <a href="{{ route('home') }}#about" @click="activeNav = 'about'"
+                        <a href="{{ route('about') }}" @click="activeNav = 'about'"
                             :class="activeNav === 'about'
                                 ?
                                 'font-bold text-[#B18B3E]' :
                                 'font-medium text-[#596273]'"
                             :aria-current="activeNav === 'about' ? 'page' : null"
                             class="py-3 text-sm no-underline transition hover:text-[#B18B3E] hover:no-underline">
-                            About
+                            {{ __('About Us') }}
                         </a>
 
                         <a href="{{ route('home') }}#contact" @click="activeNav = 'contact'"
@@ -482,7 +488,7 @@
                             Home
                         </a>
 
-                        <a href="{{ route('home') }}#factories" @click="activeNav = 'factories'; mobileOpen = false"
+                        <a href="{{ route('factories.index') }}" @click="activeNav = 'factories'; mobileOpen = false"
                             :class="activeNav === 'factories'
                                 ?
                                 'bg-[#EEE6D8] font-bold text-[#B18B3E]' :
@@ -491,8 +497,9 @@
                             class="rounded-lg px-3 py-2.5 text-sm no-underline transition hover:bg-[#EEE6D8] hover:text-[#B18B3E] hover:no-underline">
                             Factories
                         </a>
+                        
 
-                        <a href="{{ route('home') }}#market-price"
+                        <a href="{{ route('market-prices.index') }}"
                             @click="activeNav = 'market-price'; mobileOpen = false"
                             :class="activeNav === 'market-price'
                                 ?
@@ -503,24 +510,24 @@
                             Market Price
                         </a>
 
-                        <a href="{{ route('home') }}#knowledge" @click="activeNav = 'knowledge'; mobileOpen = false"
+                        <a href="{{ route('knowledge.index') }}" @click="activeNav = 'knowledge'; mobileOpen = false"
                             :class="activeNav === 'knowledge'
                                 ?
                                 'bg-[#EEE6D8] font-bold text-[#B18B3E]' :
                                 'text-[#596273]'"
                             :aria-current="activeNav === 'knowledge' ? 'page' : null"
                             class="rounded-lg px-3 py-2.5 text-sm no-underline transition hover:bg-[#EEE6D8] hover:text-[#B18B3E] hover:no-underline">
-                            Knowledge
+                            Knowledge Hub
                         </a>
 
-                        <a href="{{ route('home') }}#about" @click="activeNav = 'about'; mobileOpen = false"
+                        <a href="{{ route('about') }}" @click="activeNav = 'about'; mobileOpen = false"
                             :class="activeNav === 'about'
                                 ?
                                 'bg-[#EEE6D8] font-bold text-[#B18B3E]' :
                                 'text-[#596273]'"
                             :aria-current="activeNav === 'about' ? 'page' : null"
                             class="rounded-lg px-3 py-2.5 text-sm no-underline transition hover:bg-[#EEE6D8] hover:text-[#B18B3E] hover:no-underline">
-                            About
+                            {{ __('About Us') }}
                         </a>
 
                         <a href="{{ route('home') }}#contact" @click="activeNav = 'contact'; mobileOpen = false"
@@ -801,19 +808,19 @@
                             </li>
 
                             <li>
-                                <a href="{{ route('home') }}#factories" class="transition hover:text-white">
+                                <a href="{{ route('factories.index') }}" class="transition hover:text-white">
                                     Factories
                                 </a>
                             </li>
 
                             <li>
-                                <a href="{{ route('home') }}#market-price" class="transition hover:text-white">
+                                <a href="{{ route('market-prices.index') }}" class="transition hover:text-white">
                                     Market Price
                                 </a>
                             </li>
 
                             <li>
-                                <a href="{{ route('home') }}#knowledge" class="transition hover:text-white">
+                                <a href="{{ route('knowledge.index') }}" class="transition hover:text-white">
                                     Knowledge
                                 </a>
                             </li>
@@ -834,7 +841,7 @@
                         <ul class="mt-4 space-y-3 text-sm text-slate-300">
 
                             <li>
-                                <a href="{{ route('home') }}#about" class="transition hover:text-white">
+                                <a href="{{ route('about') }}" class="transition hover:text-white">
                                     About Canexus
                                 </a>
                             </li>

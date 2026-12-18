@@ -2,7 +2,7 @@
 
 namespace App\Contracts;
 
-interface orderInterface extends baseInterface
+interface OrderInterface extends BaseInterface
 {
     function getByOrderId($orderId);
 }

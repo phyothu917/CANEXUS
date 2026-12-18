@@ -223,7 +223,7 @@
 
                     {{-- Reports and Analytics --}}
                     @can('view reports analytics')
-                        <a href="#reports-analytics"
+                        <a href="{{ route('role.system-reports.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                             class="flex items-center justify-between px-5 py-4 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800">
 
                             <span class="flex items-center gap-3">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\KnowledgePost;
 use App\Services\KnowledgePosts;
+use App\Services\SugarMarketPriceService;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
@@ -16,12 +17,13 @@ class PublicKnowledgePostController extends Controller
         parent::__construct($knowledgePosts);
     }
 
-    public function home(): View
+    public function home(SugarMarketPriceService $sugarMarketPriceService): View
     {
         return view('home', [
             'knowledgePosts' => $this->service->publishedPosts()
-                ->limit(6)
+                ->limit(3)
                 ->get(),
+            'sugarMarketPrices' => $sugarMarketPriceService->getLatestPrices()->take(3),
         ]);
     }
 

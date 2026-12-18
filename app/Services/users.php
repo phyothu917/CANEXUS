@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class users extends Common
+class Users extends Common
 {
     protected UserRepository $userRepository;
 

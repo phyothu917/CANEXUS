@@ -3,9 +3,9 @@
 namespace App\Repositories;
 
 use App\Models\Role;
-use App\Contracts\roleInterface;
+use App\Contracts\RoleInterface;
 
-class roleRepository extends baseRepository implements roleInterface
+class RoleRepository extends BaseRepository implements RoleInterface
 {
     public function __construct()
     {

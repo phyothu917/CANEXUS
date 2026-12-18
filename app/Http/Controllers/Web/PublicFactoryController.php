@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Services\FactoryService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -78,9 +79,17 @@ class PublicFactoryController extends Controller
             ->sort()
             ->values();
 
+        $filteredFactories = $factories->values();
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $factories = (new LengthAwarePaginator(
+            $filteredFactories->forPage($currentPage, 6)->values(),
+            $filteredFactories->count(),
+            6,
+            $currentPage
+        ))->withQueryString();
+
         return view('public.factories.index', [
-            'factories' => $factories->values(),
-            'totalFactories' => $allFactories->count(),
+            'factories' => $factories,
             'regions' => $regions,
             'locations' => $locations,
             'search' => $search,

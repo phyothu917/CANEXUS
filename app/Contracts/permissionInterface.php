@@ -2,10 +2,10 @@
 
 namespace App\Contracts;
 
-use App\Contracts\baseInterface;
+use App\Contracts\BaseInterface;
 use Illuminate\Support\Collection;
 
-interface permissionInterface extends baseInterface
+interface PermissionInterface extends BaseInterface
 {
     function getPermissionbyId($roleId);
 }

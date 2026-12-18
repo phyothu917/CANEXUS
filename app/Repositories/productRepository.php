@@ -2,10 +2,10 @@
 
 namespace App\Repositories;
 
-use App\Contracts\productInterface;
+use App\Contracts\ProductInterface;
 
 
-class productRepository extends baseRepository implements productInterface
+class ProductRepository extends BaseRepository implements ProductInterface
 {
     public function __construct()
     {

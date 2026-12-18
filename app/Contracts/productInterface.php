@@ -3,7 +3,7 @@
 namespace App\Contracts;
 
 
-interface productInterface extends baseInterface
+interface ProductInterface extends BaseInterface
 {
     public function getByProductId(int $productId);
 }

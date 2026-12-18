@@ -5,7 +5,7 @@ namespace App\Repositories;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
-class dropdownRepository
+class DropdownRepository
 {
     /**
      * Get the dropdown options for a given model.

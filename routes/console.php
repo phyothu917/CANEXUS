@@ -10,3 +10,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote')->hourly();
 
 Schedule::command('trips:update-scheduled-status')->everyMinute();
+
+Schedule::command('sugar-market-prices:sync')
+    ->daily()
+    ->onOneServer()
+    ->withoutOverlapping();

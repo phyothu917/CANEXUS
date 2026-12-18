@@ -36,8 +36,9 @@
                     </p>
                 </div>
 
-                <form action="{{ route('factories.index') }}" method="GET" class="grid gap-4 md:grid-cols-4">
-                    <div class="md:col-span-2">
+                <form action="{{ route('factories.index') }}" method="GET"
+                    style="display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 12px; width: 100%;">
+                    <div style="flex: 1 1 auto; min-width: 220px;">
                         <label for="search" class="mb-2 block text-sm font-semibold text-[#344054]">
                             Search factories
                         </label>
@@ -46,7 +47,7 @@
                             class="w-full rounded-lg border border-[#DED3BF] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-2 focus:ring-[#C49A45]/20">
                     </div>
 
-                    <div>
+                    <div style="flex: 0 0 180px;">
                         <label for="region" class="mb-2 block text-sm font-semibold text-[#344054]">Region</label>
                         <select id="region" name="region"
                             class="w-full rounded-lg border border-[#DED3BF] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] outline-none transition focus:border-[#C49A45] focus:ring-2 focus:ring-[#C49A45]/20">
@@ -59,7 +60,7 @@
                         </select>
                     </div>
 
-                    <div>
+                    <div style="flex: 0 0 180px;">
                         <label for="location" class="mb-2 block text-sm font-semibold text-[#344054]">Location</label>
                         <select id="location" name="location"
                             class="w-full rounded-lg border border-[#DED3BF] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] outline-none transition focus:border-[#C49A45] focus:ring-2 focus:ring-[#C49A45]/20">
@@ -72,28 +73,32 @@
                         </select>
                     </div>
 
-                    <div class="flex flex-wrap gap-3 md:col-span-4">
+                    <div style="display: flex; flex: 0 0 auto; gap: 8px;">
                         <button type="submit"
-                            class="inline-flex items-center gap-2 rounded-lg bg-[#344054] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A47C2D]">
+                            class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#344054] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A47C2D]">
                             <x-icon name="search" class="h-4 w-4" />
                             Search factories
                         </button>
                         <a href="{{ route('factories.index') }}"
-                            class="inline-flex items-center rounded-lg border border-[#DED3BF] px-5 py-3 text-sm font-semibold text-[#596273] no-underline transition hover:bg-[#F8F3E9] hover:no-underline">
+                            class="inline-flex items-center whitespace-nowrap rounded-lg border border-[#DED3BF] px-5 py-3 text-sm font-semibold text-[#596273] no-underline transition hover:bg-[#F8F3E9] hover:no-underline">
                             Clear filters
                         </a>
                     </div>
                 </form>
+
+
             </div>
 
             <div class="mt-10 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-bold text-[#344054]">Participating Factories</h2>
                     <p class="mt-1 text-sm text-[#81847F]">
-                        Showing {{ $factories->count() }} of {{ $totalFactories }} registered factories
+                        Showing {{ $factories->firstItem() ?? 0 }}-{{ $factories->lastItem() ?? 0 }}
+                        of {{ $factories->total() }} registered factories
                     </p>
                 </div>
-                <span class="inline-flex items-center gap-2 rounded-full bg-[#EFDEBB] px-3 py-1.5 text-xs font-semibold text-[#795B27]">
+                <span
+                    class="inline-flex items-center gap-2 rounded-full bg-[#EFDEBB] px-3 py-1.5 text-xs font-semibold text-[#795B27]">
                     <x-icon name="factory" class="h-4 w-4" />
                     Factory profiles
                 </span>
@@ -104,25 +109,26 @@
                     @foreach ($factories as $factory)
                         @php
                             $season = $factory->procurementSeasons->sortByDesc('starting_date')->first();
-                            $price = $season
-                                ? $season->canePrices->sortByDesc('effective_from')->first()
-                                : null;
-                            $price = $price && $price->effective_from?->toDateString() <= now()->toDateString()
-                                && (! $price->effective_until || $price->effective_until->toDateString() >= now()->toDateString())
-                                ? $price
-                                : null;
+                            $price = $season ? $season->canePrices->sortByDesc('effective_from')->first() : null;
+                            $price =
+                                $price &&
+                                $price->effective_from?->toDateString() <= now()->toDateString() &&
+                                (!$price->effective_until ||
+                                    $price->effective_until->toDateString() >= now()->toDateString())
+                                    ? $price
+                                    : null;
                             $capacity = (int) ($season?->total_capacity_tons ?? 0);
                             $procurementArea = $factory->procurementAreas->firstWhere('is_active', true);
                             $regionName = $procurementArea?->region?->name ?? 'Myanmar';
-                            $township = $factory->address?->street?->ward?->township
-                                ?? $factory->address?->ward?->township
-                                ?? $factory->address?->township;
+                            $township =
+                                $factory->address?->street?->ward?->township ??
+                                ($factory->address?->ward?->township ?? $factory->address?->township);
                             $locationName = $township?->name
                                 ? $township->name . ' Township, ' . $regionName
                                 : $regionName;
                             $profileMedia = $factory->user?->profileImage();
-                            $seasonStatus = $season?->procurementStatus()
-                                ?? \App\Models\ProcurementSeason::STATUS_NOT_ANNOUNCED;
+                            $seasonStatus =
+                                $season?->procurementStatus() ?? \App\Models\ProcurementSeason::STATUS_NOT_ANNOUNCED;
                             $status = match ($seasonStatus) {
                                 \App\Models\ProcurementSeason::STATUS_OPEN => 'Procurement Open',
                                 \App\Models\ProcurementSeason::STATUS_UPCOMING => 'Coming Soon',
@@ -142,17 +148,19 @@
                             $slug = \Illuminate\Support\Str::slug($factory->name);
                         @endphp
 
-                        <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8E0D1] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#344054]/10">
+                        <article
+                            class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8E0D1] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#344054]/10">
                             <a href="{{ route('factories.show', $slug) }}"
                                 class="relative block h-48 overflow-hidden bg-[#E5E0D6] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#C49A45]"
                                 aria-label="View {{ $factory->name }} details">
-                                <img src="{{ $profileMedia
-                                    ? route('factories.profile-image', ['factory' => $factory])
-                                    : asset('images/canexus-hero.jpg') }}"
+                                <img src="{{ $profileMedia ? route('factories.profile-image', ['factory' => $factory]) : asset('images/canexus-hero.jpg') }}"
                                     alt="{{ $factory->name }}"
                                     class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#1E293B]/65 via-transparent to-[#1E293B]/10"></div>
-                                <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold {{ $statusClasses }}">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-[#1E293B]/65 via-transparent to-[#1E293B]/10">
+                                </div>
+                                <span
+                                    class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold {{ $statusClasses }}">
                                     <span class="h-1.5 w-1.5 rounded-full {{ $statusDotClasses }}"></span>
                                     {{ $status }}
                                 </span>
@@ -162,7 +170,8 @@
                             </a>
 
                             <div class="flex flex-1 flex-col p-5">
-                                <h3 class="text-lg font-bold leading-snug text-[#344054] transition group-hover:text-[#A47C2D]">
+                                <h3
+                                    class="text-lg font-bold leading-snug text-[#344054] transition group-hover:text-[#A47C2D]">
                                     {{ $factory->name }}
                                 </h3>
                                 <p class="mt-2 flex items-start gap-2 text-sm leading-5 text-[#81847F]">
@@ -205,7 +214,8 @@
                 </div>
             @else
                 <div class="mt-8 rounded-2xl border border-dashed border-[#DED3BF] bg-white px-6 py-16 text-center">
-                    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F8F3E9] text-[#A47C2D]">
+                    <span
+                        class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F8F3E9] text-[#A47C2D]">
                         <x-icon name="search" class="h-5 w-5" />
                     </span>
                     <h3 class="mt-4 font-bold text-[#344054]">No factories found</h3>
@@ -217,6 +227,12 @@
                         View all factories
                         <x-icon name="arrow-right" class="h-4 w-4" />
                     </a>
+                </div>
+            @endif
+
+            @if ($factories->hasPages())
+                <div class="mt-8">
+                    {{ $factories->links() }}
                 </div>
             @endif
         </div>

@@ -2,10 +2,10 @@
 
 namespace App\Repositories;
 
-use App\Contracts\permissionInterface;
+use App\Contracts\PermissionInterface;
 use App\Models\Permission;
 
-class permissionRepository extends baseRepository implements permissionInterface
+class PermissionRepository extends baseRepository implements PermissionInterface
 {
     public function __construct()
     {

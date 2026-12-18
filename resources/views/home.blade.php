@@ -58,7 +58,7 @@
 
                 <div class="mt-9 flex flex-wrap gap-4">
 
-                    <a href="#factories"
+                    <a href="{{ route('factories.index') }}"
                         class="inline-flex items-center gap-2 rounded-full bg-[#D6B94F] px-6 py-3 text-sm font-bold text-[#263323] shadow-md transition hover:-translate-y-0.5 hover:bg-[#E5CE70]">
 
                         Explore Factories
@@ -68,7 +68,7 @@
                     </a>
 
 
-                    <a href="#about"
+                    <a href="{{ route('about') }}"
                         class="inline-flex items-center gap-2 rounded-full border border-white/60 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
 
                         Explore Canexus
@@ -161,18 +161,23 @@
                 @foreach (\App\Models\Factory::query()->where('is_active', true)->with('user.media')->latest()->limit(3)->get() as $factory)
                     @php
                         $season = $factory->procurementSeasons()->latest('starting_date')->first();
-                        $canePrice = $season
-                            ? $season->canePrices()->latest('effective_from')->first()
-                            : null;
-                        $canePrice = $canePrice
-                            && $canePrice->effective_from?->toDateString() <= now()->toDateString()
-                            && (! $canePrice->effective_until || $canePrice->effective_until->toDateString() >= now()->toDateString())
-                            ? $canePrice
-                            : null;
-                        $procurementArea = $factory->procurementAreas()->where('is_active', true)->with('region')->first();
-                        $procurementOpen = $season
-                            && $season->starting_date?->lessThanOrEqualTo(now())
-                            && $season->ending_date?->greaterThanOrEqualTo(now());
+                        $canePrice = $season ? $season->canePrices()->latest('effective_from')->first() : null;
+                        $canePrice =
+                            $canePrice &&
+                            $canePrice->effective_from?->toDateString() <= now()->toDateString() &&
+                            (!$canePrice->effective_until ||
+                                $canePrice->effective_until->toDateString() >= now()->toDateString())
+                                ? $canePrice
+                                : null;
+                        $procurementArea = $factory
+                            ->procurementAreas()
+                            ->where('is_active', true)
+                            ->with('region')
+                            ->first();
+                        $procurementOpen =
+                            $season &&
+                            $season->starting_date?->lessThanOrEqualTo(now()) &&
+                            $season->ending_date?->greaterThanOrEqualTo(now());
                         $status = $procurementOpen ? 'Procurement Open' : 'Coming Soon';
                         $regionName = $procurementArea?->region?->name ?? 'Myanmar';
                         $factorySlug = \Illuminate\Support\Str::slug($factory->name);
@@ -184,13 +189,14 @@
                         <a href="{{ route('factories.show', $factorySlug) }}"
                             class="relative block h-52 overflow-hidden bg-[#E5E0D6] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#C49A45]"
                             aria-label="View {{ $factory->name }} details">
-                            <img src="{{ $profileMedia
-                                ? route('factories.profile-image', ['factory' => $factory])
-                                : asset('images/canexus-hero.jpg') }}"
+                            <img src="{{ $profileMedia ? route('factories.profile-image', ['factory' => $factory]) : asset('images/canexus-hero.jpg') }}"
                                 alt="{{ $factory->name }}"
                                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#1E293B]/65 via-transparent to-[#1E293B]/10"></div>
-                            <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#344054]">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-[#1E293B]/65 via-transparent to-[#1E293B]/10">
+                            </div>
+                            <span
+                                class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/50 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#344054]">
                                 <span @class([
                                     'h-1.5 w-1.5 rounded-full',
                                     'bg-emerald-500' => $procurementOpen,
@@ -198,7 +204,8 @@
                                 ])></span>
                                 {{ $status }}
                             </span>
-                            <span class="absolute bottom-4 left-4 inline-flex items-center gap-2 text-sm font-semibold text-white">
+                            <span
+                                class="absolute bottom-4 left-4 inline-flex items-center gap-2 text-sm font-semibold text-white">
                                 <x-icon name="factory" class="h-4 w-4" />
                                 Canexus Factory Network
                             </span>
@@ -209,7 +216,8 @@
                                 <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#A47C2D]">
                                     {{ $regionName }}
                                 </p>
-                                <h3 class="mt-2 text-lg font-bold leading-snug text-[#344054] transition group-hover:text-[#A47C2D]">
+                                <h3
+                                    class="mt-2 text-lg font-bold leading-snug text-[#344054] transition group-hover:text-[#A47C2D]">
                                     {{ $factory->name }}
                                 </h3>
                                 <p class="mt-2 flex items-start gap-2 text-sm leading-5 text-[#81847F]">
@@ -269,24 +277,24 @@
                 <div>
 
                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#B18B3E]">
-                        MARKET INFORMATION
+                        {{ __('MARKET INFORMATION') }}
                     </p>
 
                     <h2 class="mt-2 text-2xl font-bold tracking-tight text-[#344054] sm:text-3xl">
-                        Latest Sugarcane Market Prices
+                        {{ __('Latest Sugar Market Prices') }}
                     </h2>
 
                     <p class="mt-3 text-sm text-[#7B7D78]">
-                        Stay informed about published sugar market information.
+                        {{ __('Stay informed about published sugar market information.') }}
                     </p>
 
                 </div>
 
 
-                <a href="#market-price"
+                <a href="{{ route('market-prices.index') }}"
                     class="inline-flex items-center gap-2 text-sm font-semibold text-[#A47C2D] hover:underline">
 
-                    View Market Prices
+                    {{ __('View Market Prices') }}
 
                     <x-icon name="arrow-right" class="h-4 w-4" />
 
@@ -297,14 +305,14 @@
 
             <div class="grid gap-6 md:grid-cols-3">
 
-                @foreach ([['location' => 'Market Area One', 'price' => '185,000'], ['location' => 'Market Area Two', 'price' => '188,000'], ['location' => 'Market Area Three', 'price' => '192,000']] as $market)
+                @forelse ($sugarMarketPrices as $market)
                     <article
                         class="rounded-xl border border-[#E6DDCE] border-t-4 border-t-[#C49A45] bg-white p-6 shadow-sm transition hover:shadow-md">
 
                         <div class="flex items-center justify-between">
 
                             <h3 class="text-sm font-semibold text-[#344054]">
-                                {{ $market['location'] }}
+                                {{ __($market->market_label) }}
                             </h3>
 
                             <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5EBD3] text-[#A47C2D]">
@@ -313,35 +321,44 @@
 
                         </div>
 
+                        <p class="mt-3 text-sm font-medium text-[#68717D]">
+                            {{ __($market->product_name) }}
+                        </p>
 
                         <div class="mt-6">
 
-                            <p class="text-3xl font-bold tracking-tight text-[#344054]">
-                                {{ $market['price'] }}
+                            <p class="text-xs font-medium text-[#81847F]">
+                                {{ __('Current week') }}
+                            </p>
+
+                            <p class="mt-1 text-2xl font-bold tracking-tight text-[#344054]">
+                                {{ $market->current_week_price }}
                             </p>
 
                             <p class="mt-1 text-sm text-[#81847F]">
-                                MMK / Ton
+                                {{ __($market->unit_label) }}
                             </p>
 
                         </div>
 
-
                         <div class="mt-5 border-t border-[#EEE9DF] pt-4">
-
-                            <span
-                                class="inline-flex rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                                Sample Price
-                            </span>
-
-                            <p class="mt-3 text-xs text-[#96958F]">
-                                Illustrative data only. Actual published prices will be displayed here.
+                            <p class="text-xs text-[#81847F]">
+                                {{ __('Previous week:') }}
+                                <span class="font-semibold text-[#344054]">
+                                    {{ $market->previous_week_price }} {{ __($market->unit_label) }}
+                                </span>
                             </p>
-
+                            <p class="mt-2 text-xs text-[#96958F]">
+                                {{ __('Report date:') }} {{ $market->report_date?->format('Y-m-d') }}
+                            </p>
                         </div>
 
                     </article>
-                @endforeach
+                @empty
+                    <p class="rounded-xl border border-dashed border-[#DED3BF] bg-white px-6 py-10 text-center text-sm text-[#81847F] md:col-span-3">
+                        {{ __('No sugar market prices are available yet.') }}
+                    </p>
+                @endforelse
 
             </div>
 
@@ -393,8 +410,8 @@
                         class="group flex h-[30rem] flex-col overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
                         @if ($post->media->isNotEmpty())
-                            <img src="{{ route('knowledge.image', ['id' => $post->id]) }}"
-                                alt="{{ $post->title }}" class="h-48 w-full shrink-0 object-cover">
+                            <img src="{{ route('knowledge.image', ['id' => $post->id]) }}" alt="{{ $post->title }}"
+                                class="h-48 w-full shrink-0 object-cover">
                         @else
                             <div class="flex h-48 shrink-0 items-center justify-center bg-[#E9E2D5]">
                                 <x-icon name="book-open" class="h-12 w-12 text-[#A47C2D]" />
@@ -404,7 +421,8 @@
 
                         <div class="flex min-h-0 flex-1 flex-col p-5">
 
-                            <span class="max-w-[9rem] truncate whitespace-nowrap rounded-md bg-[#F5EBD3] px-3 py-1 text-xs font-semibold text-[#98732D]">
+                            <span
+                                class="max-w-[9rem] truncate whitespace-nowrap rounded-md bg-[#F5EBD3] px-3 py-1 text-xs font-semibold text-[#98732D]">
                                 {{ $post->tags->first()?->name ?? 'Knowledge Guide' }}
                             </span>
 
@@ -432,7 +450,8 @@
 
                     </article>
                 @empty
-                    <p class="rounded-xl border border-[#E8E0D1] bg-white px-6 py-10 text-center text-sm text-[#81847F] sm:col-span-2 lg:col-span-3">
+                    <p
+                        class="rounded-xl border border-[#E8E0D1] bg-white px-6 py-10 text-center text-sm text-[#81847F] sm:col-span-2 lg:col-span-3">
                         Knowledge articles will appear here when they are published.
                     </p>
                 @endforelse
@@ -638,165 +657,194 @@
 
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
 
-            <div class="grid gap-12 lg:grid-cols-2">
-
+            <div class="space-y-16">
 
                 {{-- ABOUT CANEXUS --}}
 
-                <div>
+                <div class="grid items-center gap-10 lg:grid-cols-2">
 
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#B18B3E]">
-                        ABOUT CANEXUS
-                    </p>
+                    <div>
 
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#B18B3E]">
+                            ABOUT CANEXUS
+                        </p>
 
-                    <h2 class="mt-2 text-2xl font-bold tracking-tight text-[#344054] sm:text-3xl">
-                        Connecting the Sugarcane Supply Chain
-                    </h2>
+                        <h2 class="mt-2 text-2xl font-bold tracking-tight text-[#344054] sm:text-3xl">
+                            Connecting the Sugarcane Supply Chain
+                        </h2>
 
+                        <p class="mt-5 text-sm leading-7 text-[#737B84]">
+                            Canexus is an integrated sugarcane procurement and supply chain
+                            management platform designed to connect sugarcane farmers,
+                            sugar factories, and transport teams.
+                        </p>
 
-                    <p class="mt-5 text-sm leading-7 text-[#737B84]">
+                        <p class="mt-4 text-sm leading-7 text-[#737B84]">
+                            The platform aims to make procurement activities more organized
+                            by bringing supply requests, transportation, delivery records,
+                            and payment information into one place.
+                        </p>
 
-                        Canexus is an integrated sugarcane procurement and supply chain
-                        management platform designed to connect sugarcane farmers,
-                        sugar factories, and transport teams.
-
-                    </p>
-
-
-                    <p class="mt-4 text-sm leading-7 text-[#737B84]">
-
-                        The platform aims to make procurement activities more organized
-                        by bringing supply requests, transportation, delivery records,
-                        and payment information into one place.
-
-                    </p>
-
-
-                    <div class="mt-7 space-y-4">
-
-                        @foreach ([['icon' => 'clipboard-check', 'title' => 'Organized Procurement', 'description' => 'Connect farmers with participating factories.'], ['icon' => 'chart-no-axes-combined', 'title' => 'Transparent Information', 'description' => 'Make procurement and delivery information easier to follow.'], ['icon' => 'users', 'title' => 'Connected Community', 'description' => 'Bring farmers, factories, and transport teams together.']] as $benefit)
-                            <div class="flex gap-4 rounded-xl border border-[#E8E0D1] bg-white p-4">
-
-                                <span
-                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5EBD3] text-[#A47C2D]">
-
-                                    <x-icon name="{{ $benefit['icon'] }}" class="h-5 w-5" />
-
-                                </span>
-
-
-                                <div>
-
-                                    <h3 class="text-sm font-bold text-[#344054]">
-                                        {{ $benefit['title'] }}
-                                    </h3>
-
-
-                                    <p class="mt-1 text-sm text-[#81847F]">
-                                        {{ $benefit['description'] }}
-                                    </p>
-
+                        <div class="mt-7 space-y-4">
+                            @foreach ([['icon' => 'clipboard-check', 'title' => 'Organized Procurement', 'description' => 'Connect farmers with participating factories.'], ['icon' => 'chart-no-axes-combined', 'title' => 'Transparent Information', 'description' => 'Make procurement and delivery information easier to follow.'], ['icon' => 'users', 'title' => 'Connected Community', 'description' => 'Bring farmers, factories, and transport teams together.']] as $benefit)
+                                <div class="flex gap-4 rounded-xl border border-[#E8E0D1] bg-white p-4">
+                                    <span
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5EBD3] text-[#A47C2D]">
+                                        <x-icon name="{{ $benefit['icon'] }}" class="h-5 w-5" />
+                                    </span>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-[#344054]">
+                                            {{ $benefit['title'] }}
+                                        </h3>
+                                        <p class="mt-1 text-sm text-[#81847F]">
+                                            {{ $benefit['description'] }}
+                                        </p>
+                                    </div>
                                 </div>
-
-                            </div>
-                        @endforeach
+                            @endforeach
+                        </div>
 
                     </div>
 
+                    <figure class="overflow-hidden rounded-2xl border border-[#E8E0D1] bg-white shadow-sm">
+                        <img src="{{ asset('images/canexus-company.jpeg') }}"
+                            alt="CANEXUS company office building"
+                            class="h-full min-h-[22rem] w-full object-cover" loading="lazy">
+                    </figure>
+
                 </div>
 
-
-
-                {{-- CONTACT FORM --}}
+                {{-- CONTACT DETAILS AND FORM --}}
 
                 <div id="contact" class="scroll-mt-24">
 
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#B18B3E]">
-                        GET IN TOUCH
-                    </p>
+                    <div class="grid items-start gap-8 lg:grid-cols-2">
 
+                        <div>
 
-                    <h2 class="mt-2 text-2xl font-bold tracking-tight text-[#344054] sm:text-3xl">
-                        Contact Canexus
-                    </h2>
+                            <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#B18B3E]">
+                                GET IN TOUCH
+                            </p>
 
+                            <h2 class="mt-2 text-2xl font-bold tracking-tight text-[#344054] sm:text-3xl">
+                                Contact Canexus
+                            </h2>
 
-                    <p class="mt-3 text-sm leading-6 text-[#81847F]">
-                        Have a question or want to learn more about Canexus?
-                        We'd be happy to hear from you.
-                    </p>
+                            <p class="mt-3 text-sm leading-6 text-[#81847F]">
+                                Have a question or want to learn more about Canexus?
+                                We'd be happy to hear from you.
+                            </p>
 
+                            <p class="mt-2 text-xs leading-5 text-[#81847F]">
+                                Sample contact details - replace these with official CANEXUS information.
+                            </p>
 
-                    <div class="mt-6 rounded-xl border border-[#E8E0D1] bg-white p-6 shadow-sm">
+                            <div class="mt-6 space-y-3">
+                                <div class="flex gap-4 rounded-xl border border-[#E8E0D1] bg-white p-4">
+                                    <span
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5EBD3] text-[#A47C2D]">
+                                        <x-icon name="map-pin" class="h-5 w-5" />
+                                    </span>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-[#344054]">Our Address</h3>
+                                        <p class="mt-1 text-sm leading-6 text-[#81847F]">
+                                            CANEXUS Sample Office, Yangon, Myanmar
+                                        </p>
+                                    </div>
+                                </div>
 
-                        {{-- Visual placeholder: connect to a real POST route later --}}
+                                <div class="flex gap-4 rounded-xl border border-[#E8E0D1] bg-white p-4">
+                                    <span
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5EBD3] text-[#A47C2D]">
+                                        <x-icon name="phone" class="h-5 w-5" />
+                                    </span>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-[#344054]">Phone</h3>
+                                        <p class="mt-1 text-sm text-[#81847F]">+95 9 XXX XXX XXX</p>
+                                    </div>
+                                </div>
 
-                        <form action="#" method="POST" class="space-y-5">
+                                <div class="flex gap-4 rounded-xl border border-[#E8E0D1] bg-white p-4">
+                                    <span
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5EBD3] text-[#A47C2D]">
+                                        <x-icon name="mail" class="h-5 w-5" />
+                                    </span>
+                                    <div>
+                                        <h3 class="text-sm font-bold text-[#344054]">Email</h3>
+                                        <p class="mt-1 text-sm text-[#81847F]">contact@example.com</p>
+                                    </div>
+                                </div>
+                            </div>
 
-                            <div class="grid gap-4 sm:grid-cols-2">
+                        </div>
+
+                        <div class="rounded-xl border border-[#E8E0D1] bg-white p-6 shadow-sm">
+
+                            {{-- Visual placeholder: connect to a real POST route later --}}
+
+                            <form action="#" method="POST" class="space-y-5">
+
+                                <div class="grid gap-4 sm:grid-cols-2">
+
+                                    <div>
+
+                                        <label for="contact-name" class="mb-2 block text-sm font-semibold text-[#344054]">
+                                            Your Name
+                                        </label>
+
+                                        <input id="contact-name" type="text" name="name" placeholder="Enter your name"
+                                            class="w-full rounded-lg border border-[#DED3BF] bg-[#FFFEFC] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-1 focus:ring-[#C49A45]">
+
+                                    </div>
+
+                                    <div>
+
+                                        <label for="contact-email" class="mb-2 block text-sm font-semibold text-[#344054]">
+                                            Email Address
+                                        </label>
+
+                                        <input id="contact-email" type="email" name="email"
+                                            placeholder="Enter your email"
+                                            class="w-full rounded-lg border border-[#DED3BF] bg-[#FFFEFC] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-1 focus:ring-[#C49A45]">
+
+                                    </div>
+
+                                </div>
 
                                 <div>
 
-                                    <label for="contact-name" class="mb-2 block text-sm font-semibold text-[#344054]">
-                                        Your Name
+                                    <label for="contact-subject" class="mb-2 block text-sm font-semibold text-[#344054]">
+                                        Subject
                                     </label>
 
-                                    <input id="contact-name" type="text" name="name" placeholder="Enter your name"
+                                    <input id="contact-subject" type="text" name="subject" placeholder="Enter subject"
                                         class="w-full rounded-lg border border-[#DED3BF] bg-[#FFFEFC] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-1 focus:ring-[#C49A45]">
 
                                 </div>
 
-
                                 <div>
 
-                                    <label for="contact-email" class="mb-2 block text-sm font-semibold text-[#344054]">
-                                        Email Address
+                                    <label for="contact-message" class="mb-2 block text-sm font-semibold text-[#344054]">
+                                        Message
                                     </label>
 
-                                    <input id="contact-email" type="email" name="email"
-                                        placeholder="Enter your email"
-                                        class="w-full rounded-lg border border-[#DED3BF] bg-[#FFFEFC] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-1 focus:ring-[#C49A45]">
+                                    <textarea id="contact-message" name="message" rows="4" placeholder="Write your message..."
+                                        class="w-full resize-none rounded-lg border border-[#DED3BF] bg-[#FFFEFC] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-1 focus:ring-[#C49A45]"></textarea>
 
                                 </div>
 
-                            </div>
+                                <button type="button"
+                                    class="inline-flex items-center gap-2 rounded-lg bg-[#344054] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#263443]">
 
+                                    Send Message
 
-                            <div>
+                                    <x-icon name="send" class="h-4 w-4" />
 
-                                <label for="contact-subject" class="mb-2 block text-sm font-semibold text-[#344054]">
-                                    Subject
-                                </label>
+                                </button>
 
-                                <input id="contact-subject" type="text" name="subject" placeholder="Enter subject"
-                                    class="w-full rounded-lg border border-[#DED3BF] bg-[#FFFEFC] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-1 focus:ring-[#C49A45]">
+                            </form>
 
-                            </div>
-
-
-                            <div>
-
-                                <label for="contact-message" class="mb-2 block text-sm font-semibold text-[#344054]">
-                                    Message
-                                </label>
-
-                                <textarea id="contact-message" name="message" rows="4" placeholder="Write your message..."
-                                    class="w-full resize-none rounded-lg border border-[#DED3BF] bg-[#FFFEFC] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-1 focus:ring-[#C49A45]"></textarea>
-
-                            </div>
-
-
-                            <button type="button"
-                                class="inline-flex items-center gap-2 rounded-lg bg-[#344054] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#263443]">
-
-                                Send Message
-
-                                <x-icon name="send" class="h-4 w-4" />
-
-                            </button>
-
-                        </form>
+                        </div>
 
                     </div>
 

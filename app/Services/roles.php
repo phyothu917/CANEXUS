@@ -10,11 +10,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class roles extends Common
+class Roles extends Common
 {
     protected $roleRepository;
 
-    public function __construct(roleRepository $roleRepository)
+    public function __construct(RoleRepository $roleRepository)
     {
         parent::__construct($roleRepository);
 

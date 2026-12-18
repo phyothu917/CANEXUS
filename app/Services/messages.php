@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Repositories\messageRepository;
+use App\Repositories\MessageRepository;
 
-class messages extends Common
+class Messages extends Common
 {
     public $mesgRepo;
-    public function __construct(messageRepository $messageRepository)
+    public function __construct(MessageRepository $messageRepository)
     {
         parent::__construct($messageRepository);
         $this->mesgRepo = $messageRepository;

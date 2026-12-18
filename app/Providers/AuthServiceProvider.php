@@ -18,6 +18,7 @@ use App\Models\FactoryReport;
 use App\Models\KnowledgePost;
 use App\Models\KnowledgeTag;
 use App\Models\Payment;
+use App\Models\SystemReport;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\CommonTablePolicy;
 use App\Policies\MasterDataCategoryPolicy;
@@ -34,6 +35,7 @@ use App\Policies\FactoryReportPolicy;
 use App\Policies\KnowledgePostPolicy;
 use App\Policies\KnowledgeTagPolicy;
 use App\Policies\PaymentPolicy;
+use App\Policies\SystemReportPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -57,6 +59,7 @@ class AuthServiceProvider extends ServiceProvider
         KnowledgePost::class => KnowledgePostPolicy::class,
         KnowledgeTag::class => KnowledgeTagPolicy::class,
         Payment::class => PaymentPolicy::class,
+        SystemReport::class => SystemReportPolicy::class,
     ];
 
     public function boot(): void

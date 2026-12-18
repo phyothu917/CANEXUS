@@ -2,7 +2,7 @@
 
 namespace App\Contracts;
 
-use App\Contracts\baseInterface;
+use App\Contracts\BaseInterface;
 use App\Models\Role;
 
-interface RoleInterface extends baseInterface {}
+interface RoleInterface extends BaseInterface {}

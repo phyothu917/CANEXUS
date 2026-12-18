@@ -2,10 +2,19 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
 
 class PublicFactoryDirectoryTest extends TestCase
 {
+    public function test_directory_shows_six_factories_per_page(): void
+    {
+        $response = $this->get(route('factories.index'))->assertOk();
+
+        $this->assertInstanceOf(LengthAwarePaginator::class, $response->viewData('factories'));
+        $this->assertSame(6, $response->viewData('factories')->perPage());
+    }
+
     public function test_directory_exposes_all_factory_locations_and_filters_by_selected_location(): void
     {
         $this->get(route('factories.index'))

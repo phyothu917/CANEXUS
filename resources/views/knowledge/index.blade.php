@@ -7,7 +7,7 @@
 
     <section class="bg-[#F8F3E9]">
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}#knowledge" class="text-sm font-semibold text-[#A47C2D] hover:underline">
+            <a href="{{ route('home') }}" class="text-sm font-semibold text-[#A47C2D] hover:underline">
                 ← Back to home
             </a>
 
