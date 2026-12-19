@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Services\AuthService;
 use App\Support\AdminDashboardAccess;
+use App\Support\RegistrationFactoryOptions;
 use App\Support\ReCaptcha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,10 @@ class AuthenticatedSessionController extends Controller
 
     public function create(): View
     {
-        return view('auth.login');
+        return view('auth.register', [
+            'authMode' => 'login',
+            'factories' => RegistrationFactoryOptions::active(),
+        ]);
     }
 
     public function store(LoginRequest $request): RedirectResponse

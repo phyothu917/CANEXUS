@@ -113,6 +113,65 @@ class AdminDashboardTest extends TestCase
         ]);
     }
 
+    public function test_factory_account_can_approve_staff_join_request_from_details_page(): void
+    {
+        $factoryAccountRole = Role::create([
+            'name' => 'factory_account',
+            'guard_name' => 'web',
+        ]);
+        $staffRole = Role::create([
+            'name' => 'factory_manager',
+            'guard_name' => 'web',
+        ]);
+        $factoryAccount = User::factory()->create([
+            'role_id' => $factoryAccountRole->id,
+        ]);
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Approval Test Factory',
+            'is_active' => true,
+        ]);
+        $staff = User::factory()->create(['role_id' => $staffRole->id]);
+        $application = FactoryJoinRequest::create([
+            'factory_id' => $factory->id,
+            'user_id' => $staff->id,
+            'requested_role_id' => $staffRole->id,
+            'status' => FactoryJoinRequest::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($factoryAccount)
+            ->get(route('role.factory-join-requests.show', [
+                'roleSlug' => 'factory-account',
+                'id' => $application->id,
+            ]))
+            ->assertOk()
+            ->assertSee(route('role.factory-join-requests.review', [
+                'roleSlug' => 'factory-account',
+                'factory' => $factory->id,
+                'id' => $application->id,
+            ]), false);
+
+        $this->put(route('role.factory-join-requests.review', [
+            'roleSlug' => 'factory-account',
+            'factory' => $factory->id,
+            'id' => $application->id,
+        ]), [
+            'status' => FactoryJoinRequest::STATUS_APPROVED,
+        ])->assertRedirect(route('role.dashboard', [
+            'roleSlug' => 'factory-account',
+        ]));
+
+        $this->assertDatabaseHas('factory_join_requests', [
+            'id' => $application->id,
+            'status' => FactoryJoinRequest::STATUS_APPROVED,
+        ]);
+        $this->assertDatabaseHas('factory_memberships', [
+            'factory_id' => $factory->id,
+            'user_id' => $staff->id,
+            'status' => FactoryMembership::STATUS_ACTIVE,
+        ]);
+    }
+
     public function test_driver_without_factory_can_choose_a_factory_and_apply(): void
     {
         $role = Role::create(['name' => 'Driver', 'guard_name' => 'web']);

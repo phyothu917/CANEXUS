@@ -21,7 +21,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <link rel="icon" type="image/png" href="{{ asset('rbac-logo.png') }}?v=1">
+    <link rel="icon" type="image/png" href="{{ asset('images/canexus-favicon.png') }}?v=2">
 
     <style>
         .public-header-actions {
@@ -381,7 +381,9 @@
 <div class="relative z-10 flex min-h-[62px] items-center gap-4">
 
     {{-- LOGO --}}
-    <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2">
+    <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-1">
+        <img src="{{ asset('images/canexus-favicon.png') }}" alt="" aria-hidden="true"
+            class="h-12 w-12 shrink-0 object-contain">
         <span class="text-lg font-bold tracking-[0.08em] text-[#344054] sm:text-xl">
             CANEXUS
         </span>
@@ -424,8 +426,8 @@
 
                 {{-- ================= DESKTOP SECOND ROW ================= --}}
 
-                <div class="absolute left-[180px] right-[320px] top-0 hidden h-[62px] items-center lg:flex"
-                    style="z-index: 20;">
+                <div class="absolute top-0 hidden h-[62px] items-center lg:flex"
+                    style="z-index: 20; left: 210px; right: 350px;">
 
                     <div class="flex h-full min-w-0 items-center gap-3 xl:gap-5">
 

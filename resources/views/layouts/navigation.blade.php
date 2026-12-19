@@ -7,14 +7,14 @@
     aria-label="Main navigation">
 
     {{-- Sidebar Header --}}
-    <div class="flex h-[4.5rem] items-center gap-3 border-b border-slate-800 px-5">
-        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500 text-white">
-            <x-icon name="layers" class="h-[18px] w-[18px]" />
-        </span>
+    <div class="flex h-[4.5rem] items-center gap-1 border-b border-slate-800 px-5">
+        <img src="{{ asset('images/canexus-favicon.png') }}" alt="" aria-hidden="true"
+            class="h-12 w-12 shrink-0 object-contain"
+            style="filter: brightness(0) invert(1) drop-shadow(0 1px 4px rgb(0 0 0 / 70%));">
 
         <span class="truncate text-sm font-semibold tracking-wide text-white"
             :class="{ 'lg:hidden': sidebarCollapsed }">
-            {{ config('app.name', 'Workspace') }}
+            {{ strtoupper(config('app.name', 'CANEXUS')) }}
         </span>
     </div>
 

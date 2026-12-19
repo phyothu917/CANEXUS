@@ -20,7 +20,9 @@
                 </p>
             </div>
 
-            <a href="{{ route('role.factory-join-requests.index') }}"
+            <a href="{{ route('role.factory-join-requests.index', [
+                'roleSlug' => request()->route('roleSlug'),
+            ]) }}"
                 class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
                 Back to Applications
             </a>
@@ -168,6 +170,7 @@
 
                 <form
                     action="{{ route('role.factory-join-requests.review', [
+                        'roleSlug' => request()->route('roleSlug'),
                         'factory' => $data->factory_id,
                         'id' => $data->id,
                     ]) }}"

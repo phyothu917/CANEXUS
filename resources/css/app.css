@@ -357,23 +357,23 @@ html:not([data-theme="dark"]) [class~="text-slate-300"] {
     color: #64748b;
 }
 
-html:not([data-theme="dark"]) aside {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] {
     color: #cbd5e1;
 }
 
-html:not([data-theme="dark"]) aside[class~="text-slate-300"] {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"][class~="text-slate-300"] {
     color: #cbd5e1;
 }
 
-html:not([data-theme="dark"]) aside .sidebar-link,
-html:not([data-theme="dark"]) aside .sidebar-label,
-html:not([data-theme="dark"]) aside [class~="text-slate-400"],
-html:not([data-theme="dark"]) aside [class~="text-slate-500"],
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] .sidebar-link,
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] .sidebar-label,
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] [class~="text-slate-400"],
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] [class~="text-slate-500"],
 html:not([data-theme="dark"]) .bg-slate-950 [class~="text-slate-400"] {
     color: #94a3b8;
 }
 
-html:not([data-theme="dark"]) aside .sidebar-link-active {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] .sidebar-link-active {
     color: #ffffff;
 }
 
@@ -453,50 +453,45 @@ html:not([data-theme="dark"]) .table-heading {
     background-color: #F1EADB;
 }
 
-html:not([data-theme="dark"]) aside {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] {
     background-color: #344054;
     border-color: #475467;
     color: #D0D5DD;
 }
 
-html:not([data-theme="dark"]) aside .sidebar-label {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] .sidebar-label {
     color: #E5CE70;
 }
 
-html:not([data-theme="dark"]) aside .sidebar-link,
-html:not([data-theme="dark"]) aside [class~="text-slate-100"],
-html:not([data-theme="dark"]) aside [class~="text-slate-200"] {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] .sidebar-link,
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] [class~="text-slate-100"],
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] [class~="text-slate-200"] {
     color: #D0D5DD;
 }
 
-html:not([data-theme="dark"]) aside .sidebar-link:hover {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] .sidebar-link:hover {
     background-color: #475467;
     color: #FFFFFF;
 }
 
-html:not([data-theme="dark"]) aside .sidebar-link-active {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] .sidebar-link-active {
     background-color: #D6B94F;
     color: #263323;
 }
 
-html:not([data-theme="dark"]) aside [class~="border-slate-800"] {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] [class~="border-slate-800"] {
     border-color: #475467;
 }
 
-html:not([data-theme="dark"]) aside [class~="bg-slate-800"] {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] [class~="bg-slate-800"] {
     background-color: #475467;
     color: #F9FAFB;
 }
 
-html:not([data-theme="dark"]) aside select {
+html:not([data-theme="dark"]) aside[aria-label="Main navigation"] select {
     background-color: #263443;
     border-color: #667085;
     color: #F9FAFB;
-}
-
-html:not([data-theme="dark"]) body > div > div > header {
-    background-color: #EFDEBB;
-    border-color: #E7DECD;
 }
 
 html:not([data-theme="dark"]) [class~="bg-indigo-500"],

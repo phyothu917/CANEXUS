@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\RegisterUserRequest;
-use App\Models\Factory;
 use App\Services\RegistrationService;
+use App\Support\RegistrationFactoryOptions;
 use App\Support\ReCaptcha;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -24,12 +24,10 @@ class RegisteredUserController extends Controller
 
     public function showRegistrationForm(): View
     {
-        $factories = Factory::query()
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get(['id', 'name']);
-
-        return view('auth.register', compact('factories'));
+        return view('auth.register', [
+            'authMode' => 'register',
+            'factories' => RegistrationFactoryOptions::active(),
+        ]);
     }
 
     /**

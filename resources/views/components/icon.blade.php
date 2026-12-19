@@ -33,13 +33,26 @@
             <path d="m15.5 7.5 3 3L22 7l-3-3" />
         @break
 
+        @case('lock')
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        @break
+
         @case('user-round')
             <circle cx="12" cy="8" r="5" />
             <path d="M20 21a8 8 0 0 0-16 0" />
         @break
 
+        @case('chevron-left')
+            <path d="m15 18-6-6 6-6" />
+        @break
+
         @case('chevron-down')
             <path d="m6 9 6 6 6-6" />
+        @break
+
+        @case('chevron-right')
+            <path d="m9 18 6-6-6-6" />
         @break
 
         @case('globe')
@@ -164,6 +177,12 @@
             <path d="M16 4V2h4v2" />
         @break
 
+        @case('building-2')
+            <rect x="3" y="3" width="13" height="18" rx="2" />
+            <path d="M16 9h3a2 2 0 0 1 2 2v10h-5" />
+            <path d="M7 7h.01M12 7h.01M7 11h.01M12 11h.01M7 15h.01M12 15h.01M10 21v-4h2v4" />
+        @break
+
         @case('map-pin')
             <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
             <circle cx="12" cy="10" r="2.5" />
@@ -201,6 +220,13 @@
             <path d="M16 8h4l3 4v4h-7z" />
             <circle cx="5.5" cy="18.5" r="2.5" />
             <circle cx="18.5" cy="18.5" r="2.5" />
+        @break
+
+        @case('car-front')
+            <path d="M5 18h14a2 2 0 0 0 2-2v-3l-2-2-1.5-5A3 3 0 0 0 14.6 4H9.4a3 3 0 0 0-2.9 2L5 11l-2 2v3a2 2 0 0 0 2 2Z" />
+            <path d="M6 11h12M3 14h3m12 0h3M6 18v2m12-2v2" />
+            <circle cx="7.5" cy="14.5" r=".75" />
+            <circle cx="16.5" cy="14.5" r=".75" />
         @break
 
         @case('wallet')
