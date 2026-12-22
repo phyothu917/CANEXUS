@@ -65,7 +65,6 @@ class LocalRbacSeeder extends Seeder
             'driver' => [],
         ];
         $roles = [];
-        $createdRoles = [];
 
         foreach ($roleDefinitions as $name => $permissionNames) {
             $role = Role::query()->firstOrCreate([
@@ -73,9 +72,7 @@ class LocalRbacSeeder extends Seeder
                 'guard_name' => 'web',
             ]);
 
-            $createdRoles[$name] = $role->wasRecentlyCreated;
-
-            if ($createdRoles[$name] || $name === 'super-admin') {
+            if ($role->wasRecentlyCreated) {
                 foreach ($permissionNames as $permissionName) {
                     $role->givePermissionTo($permissions[$permissionName]);
                 }

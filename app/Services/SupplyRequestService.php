@@ -4,19 +4,18 @@ namespace App\Services;
 
 use App\Contracts\SupplyRequestInterface;
 use App\Events\SupplyRequestCancelled;
-use App\Events\SupplyRequestSubmitted;
 use App\Events\SupplyRequestReviewed;
+use App\Events\SupplyRequestSubmitted;
+use App\Http\Requests\SupplyRequestIndexRequest;
 use App\Models\Factory;
 use App\Models\SupplyRequest;
 use App\Models\Township;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Http\Requests\SupplyRequestIndexRequest;
 
 class SupplyRequestService extends Common
 {
@@ -198,7 +197,7 @@ class SupplyRequestService extends Common
     {
         return [
             'transportTeams' => $this->supplyRequestRepository
-                ->getActiveTransportTeamsForFactory((int) $supplyRequest->factory_id),
+                ->getEligibleTransportTeamsForSupplyRequest($supplyRequest),
         ];
     }
 
@@ -265,9 +264,9 @@ class SupplyRequestService extends Common
         abort_if($acceptedQuantity <= 0, 422, 'Accepted quantity must be greater than zero.');
 
         $transportTeam = $this->supplyRequestRepository
-            ->getActiveTransportTeamForFactory($transportTeamId, $factory->id);
+            ->getEligibleTransportTeamForSupplyRequest($transportTeamId, $supplyRequest);
 
-        abort_unless($transportTeam, 422, 'Select an active transport team from this factory.');
+        abort_unless($transportTeam, 422, 'Select an active transport team assigned to this township.');
 
         $this->reviewPendingRequest($reviewer, $factory, $supplyRequest, [
             'accepted_quantity' => $acceptedQuantity,
@@ -335,6 +334,7 @@ class SupplyRequestService extends Common
             $factory = $this->supplyRequestRepository
                 ->getActiveFactoryForFactoryAccount($reviewer);
             abort_unless($factory, 403);
+
             return $factory;
         }
 

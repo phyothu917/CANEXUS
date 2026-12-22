@@ -87,7 +87,9 @@ abstract class Controller
 
         $page = request()->get('page', 1);
 
-        $filters = request()->only(['search', 'sort', 'direction']);
+        $filters = request()->query();
+        unset($filters['page']);
+        ksort($filters);
 
         $cacheKey = $role
             . '_user_' . (string) Auth::id()
@@ -96,15 +98,18 @@ abstract class Controller
 
         $roleScope = config('eager.models.' . $modelClass . '.role_scope', []);
         $cacheable = ($roleScope['cacheable'] ?? true) !== false;
+        $loadItems = method_exists($this->service, 'getIndexItems')
+            ? fn() => $this->service->getIndexItems($role)
+            : fn() => $this->service->allByRole($role);
 
         $items = $cacheable
             ? $this->rememberCache(
                 $modelClass,
-                fn() => $this->service->allByRole($role),
+                $loadItems,
                 $cacheKey,
                 60
             )
-            : $this->service->allByRole($role);
+            : $loadItems();
 
         // Extra data from service (like stats, statuses)
         $extraData = method_exists($this->service, 'getIndexData')

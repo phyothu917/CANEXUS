@@ -237,7 +237,7 @@
 
                     {{-- Platform Settings --}}
                     @can('manage platform settings')
-                        <a href="#platform-settings"
+                        <a href="{{ route('role.platform-settings.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                             class="flex items-center justify-between px-5 py-4 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800">
 
                             <span class="flex items-center gap-3">
@@ -251,7 +251,7 @@
 
                     {{-- Activity Log --}}
                     @can('view activity logs')
-                        <a href="#activity-log"
+                        <a href="{{ route('role.activity-logs.index', ['roleSlug' => request()->route('roleSlug')]) }}"
                             class="flex items-center justify-between px-5 py-4 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800">
 
                             <span class="flex items-center gap-3">

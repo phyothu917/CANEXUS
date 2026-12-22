@@ -20,7 +20,7 @@ final class AdminDashboardAccess
         $role = $user->role;
 
         if (! $role || $role->guard_name !== 'web') {
-            return new EloquentCollection();
+            return new EloquentCollection;
         }
 
         return new EloquentCollection([$role]);
@@ -33,7 +33,7 @@ final class AdminDashboardAccess
     {
         return $user->getAllPermissions()
             ->contains(
-                fn($permission): bool => $permission->guard_name === 'web'
+                fn ($permission): bool => $permission->guard_name === 'web'
             );
     }
 
@@ -43,8 +43,7 @@ final class AdminDashboardAccess
     public static function isSuperAdmin(User $user): bool
     {
         return $user->getAllPermissions()->contains(
-            fn($permission): bool =>
-            $permission->guard_name === 'web'
+            fn ($permission): bool => $permission->guard_name === 'web'
                 && $permission->name === 'manage system permissions'
         );
     }
@@ -111,7 +110,7 @@ final class AdminDashboardAccess
     /**
      * Generate unique URL slugs for roles.
      *
-     * @param Collection<int, Role> $roles
+     * @param  Collection<int, Role>  $roles
      * @return array<int, string>
      */
     public static function slugsForRoles(
@@ -123,7 +122,7 @@ final class AdminDashboardAccess
             ->get(['id', 'name', 'guard_name']);
 
         $counts = $allRoles->countBy(
-            fn(Role $candidate): string => Str::slug($candidate->name) ?: 'role'
+            fn (Role $candidate): string => Str::slug($candidate->name) ?: 'role'
         );
 
         return $roles->mapWithKeys(function (Role $role) use ($counts): array {
@@ -149,7 +148,7 @@ final class AdminDashboardAccess
         $slugs = self::slugsForRoles($roles, $roles);
 
         $role = $roles->first(
-            fn(Role $candidate): bool => ($slugs[$candidate->getKey()] ?? null) === $slug
+            fn (Role $candidate): bool => ($slugs[$candidate->getKey()] ?? null) === $slug
         );
 
         return [

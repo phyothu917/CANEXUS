@@ -5,6 +5,7 @@ namespace Tests\Feature\Authorization;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -29,7 +30,7 @@ class RolePermissionTest extends TestCase
         $reader->givePermissionTo($readPermission, $writePermission);
         $writer->givePermissionTo($writePermission);
 
-        $user = User::factory()->create();
+        $user = UserFactory::new()->create();
         $user->assignRole($reader, $writer);
 
         $this->assertCount(2, $reader->permissions);
@@ -40,7 +41,7 @@ class RolePermissionTest extends TestCase
 
     public function test_spatie_permission_middleware_allows_granted_access_and_denies_others(): void
     {
-        $user = User::factory()->create();
+        $user = UserFactory::new()->create();
         $role = Role::create(['name' => 'permission-manager', 'guard_name' => 'web']);
 
         $this->actingAs($user)
@@ -66,7 +67,7 @@ class RolePermissionTest extends TestCase
 
     public function test_can_middleware_and_policy_protect_role_management(): void
     {
-        $user = User::factory()->create();
+        $user = UserFactory::new()->create();
         $role = Role::create(['name' => 'role-manager', 'guard_name' => 'web']);
 
         $this->actingAs($user)
@@ -96,7 +97,7 @@ class RolePermissionTest extends TestCase
         ]);
         $managerRole = Role::create(['name' => 'role-manager', 'guard_name' => 'web']);
         $managerRole->givePermissionTo($manageRoles, $contentPermission);
-        $user = User::factory()->create();
+        $user = UserFactory::new()->create();
         $user->assignRole($managerRole);
 
         $this->actingAs($user)
@@ -124,7 +125,7 @@ class RolePermissionTest extends TestCase
         $apiPermission = Permission::create(['name' => 'api.manage', 'guard_name' => 'api']);
         $managerRole = Role::create(['name' => 'role-manager', 'guard_name' => 'web']);
         $managerRole->givePermissionTo($manageRoles);
-        $manager = User::factory()->create();
+        $manager = UserFactory::new()->create();
         $manager->assignRole($managerRole);
 
         $this->actingAs($manager)
@@ -146,7 +147,7 @@ class RolePermissionTest extends TestCase
         $manageUsers = Permission::create(['name' => 'manage users', 'guard_name' => 'web']);
         $managerRole = Role::create(['name' => 'role-manager', 'guard_name' => 'web']);
         $managerRole->givePermissionTo($manageRoles);
-        $manager = User::factory()->create();
+        $manager = UserFactory::new()->create();
         $manager->assignRole($managerRole);
 
         $this->actingAs($manager)
@@ -165,7 +166,7 @@ class RolePermissionTest extends TestCase
         $manageUsers = Permission::create(['name' => 'manage users', 'guard_name' => 'web']);
         $managerRole = Role::create(['name' => 'role-manager', 'guard_name' => 'web']);
         $managerRole->givePermissionTo($manageRoles);
-        $manager = User::factory()->create();
+        $manager = UserFactory::new()->create();
         $manager->assignRole($managerRole);
         $protectedRole = Role::create(['name' => 'user-manager', 'guard_name' => 'web']);
         $protectedRole->givePermissionTo($manageUsers);
@@ -184,7 +185,7 @@ class RolePermissionTest extends TestCase
         $manageRoles = Permission::create(['name' => 'manage roles', 'guard_name' => 'web']);
         $managerRole = Role::create(['name' => 'user-manager', 'guard_name' => 'web']);
         $managerRole->givePermissionTo($manageUsers);
-        $manager = User::factory()->create();
+        $manager = UserFactory::new()->create();
         $manager->assignRole($managerRole);
         $elevatedRole = Role::create(['name' => 'role-manager', 'guard_name' => 'web']);
         $elevatedRole->givePermissionTo($manageRoles);
@@ -209,11 +210,11 @@ class RolePermissionTest extends TestCase
         $manageRoles = Permission::create(['name' => 'manage roles', 'guard_name' => 'web']);
         $managerRole = Role::create(['name' => 'user-manager', 'guard_name' => 'web']);
         $managerRole->givePermissionTo($manageUsers);
-        $manager = User::factory()->create();
+        $manager = UserFactory::new()->create();
         $manager->assignRole($managerRole);
         $protectedRole = Role::create(['name' => 'role-manager', 'guard_name' => 'web']);
         $protectedRole->givePermissionTo($manageRoles);
-        $target = User::factory()->create();
+        $target = UserFactory::new()->create();
         $target->assignRole($protectedRole);
 
         $this->actingAs($manager)
@@ -233,7 +234,7 @@ class RolePermissionTest extends TestCase
         $managePermissions = Permission::create(['name' => 'manage permissions', 'guard_name' => 'web']);
         $role = Role::create(['name' => 'permission-manager', 'guard_name' => 'web']);
         $role->givePermissionTo($managePermissions);
-        $manager = User::factory()->create();
+        $manager = UserFactory::new()->create();
         $manager->assignRole($role);
         $ordinaryPermission = Permission::create(['name' => 'content.review', 'guard_name' => 'web']);
 
@@ -261,8 +262,8 @@ class RolePermissionTest extends TestCase
 
     public function test_profile_policy_restricts_access_to_the_owner(): void
     {
-        $owner = User::factory()->create();
-        $otherUser = User::factory()->create();
+        $owner = UserFactory::new()->create();
+        $otherUser = UserFactory::new()->create();
 
         $this->assertFalse($otherUser->can('view', $owner));
         $this->assertTrue($owner->can('view', $owner));

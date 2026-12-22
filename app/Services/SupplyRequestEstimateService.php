@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\FactoryCanePriceInterface;
 use App\Models\Factory;
 use App\Models\FactoryCostSetting;
 use App\Models\FactoryProcurementArea;
@@ -13,6 +14,10 @@ use Illuminate\Validation\ValidationException;
 class SupplyRequestEstimateService
 {
     public const MISSING_DISTANCE_MESSAGE = 'No active procurement distance is configured for this township.';
+
+    public function __construct(
+        private readonly FactoryCanePriceInterface $factoryCanePrices
+    ) {}
 
     /**
      * Calculate a farmer's estimated amount to receive.
@@ -85,12 +90,16 @@ class SupplyRequestEstimateService
             : null;
 
         // 3. Retrieve effective cost settings.
-        $canePrice = $this->getEffectiveSetting(
-            $factory,
-            $township,
-            FactoryCostSetting::TYPE_CANE_PRICE,
-            $date
+        $canePrice = $this->factoryCanePrices->findEffectiveForFactory(
+            (int) $factory->id,
+            Carbon::parse($date)
         );
+
+        if (! $canePrice) {
+            throw ValidationException::withMessages([
+                'cost_settings' => "No factory procurement cane price is available for {$township->name} on {$date}.",
+            ]);
+        }
 
         $transport = $this->getEffectiveSetting(
             $factory,
@@ -106,7 +115,7 @@ class SupplyRequestEstimateService
             $date
         );
 
-        $currency = strtoupper(trim((string) $canePrice->currency));
+        $currency = 'MMK';
         $settingCurrencies = array_unique([
             $currency,
             strtoupper(trim((string) $transport->currency)),
@@ -120,12 +129,6 @@ class SupplyRequestEstimateService
         }
 
         // 4. Validate calculation methods.
-        if ($canePrice->calculation_method !== FactoryCostSetting::METHOD_PER_TON) {
-            throw ValidationException::withMessages([
-                'cane_price' => 'Cane procurement price must use the per-ton method.',
-            ]);
-        }
-
         $transportMethods = [
             FactoryCostSetting::METHOD_PER_TON,
             FactoryCostSetting::METHOD_PER_MILE,
@@ -165,7 +168,7 @@ class SupplyRequestEstimateService
         }
 
         // 5. Calculate gross cane amount.
-        $canePriceRate = (float) $canePrice->rate;
+        $canePriceRate = (float) $canePrice->price_per_ton;
 
         $grossAmount = round(
             $requestedQuantity * $canePriceRate,

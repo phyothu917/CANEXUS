@@ -44,6 +44,9 @@ use App\Http\Controllers\Web\FarmerNotificationController;
 use App\Http\Controllers\Web\FactoryNotificationController;
 use App\Http\Controllers\Web\SystemAdminNotificationController;
 use App\Http\Controllers\Web\SystemReportController;
+use App\Http\Controllers\Web\ActivityLogController;
+use App\Http\Controllers\Web\PlatformSettingController;
+use App\Http\Middleware\RecordActivityLog;
 
 // Farm 
 use App\Http\Controllers\Web\FarmController;
@@ -108,7 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     ])->whereNumber('payment')->name('my-payments.payments.show');
 });
 
-Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
+Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', RecordActivityLog::class])
     ->prefix('{roleSlug}')
     ->where(['roleSlug' => '[A-Za-z0-9][A-Za-z0-9-]*'])
     ->name('role.')
@@ -147,6 +150,22 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role'])
         Route::get('/system-reports', [SystemReportController::class, 'index'])
             ->middleware('can:view reports analytics')
             ->name('system-reports.index');
+
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+            ->middleware('can:view activity logs')
+            ->name('activity-logs.index');
+
+        Route::prefix('platform-settings')
+            ->name('platform-settings.')
+            ->middleware('can:manage platform settings')
+            ->group(function () {
+                Route::get('/', [PlatformSettingController::class, 'index'])->name('index');
+                Route::get('/create', [PlatformSettingController::class, 'createPage'])->name('create');
+                Route::post('/', [PlatformSettingController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [PlatformSettingController::class, 'editPage'])->name('edit');
+                Route::put('/{id}', [PlatformSettingController::class, 'update'])->name('update');
+                Route::delete('/{id}', [PlatformSettingController::class, 'destroy'])->name('destroy');
+            });
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\SupplyRequest;
 use App\Models\FactoryMembership;
+use App\Models\SupplyRequest;
 use App\Models\User;
 
 class SupplyRequestPolicy
@@ -94,6 +94,7 @@ class SupplyRequestPolicy
 
             return (int) $membership?->factory_id === (int) $supplyRequest->factory_id;
         }
+
         return false;
     }
 }

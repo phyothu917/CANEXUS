@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityLog;
 use App\Models\ClientProfile;
 use App\Models\CommonTable;
 use App\Models\MasterDataCategory;
@@ -19,6 +20,8 @@ use App\Models\KnowledgePost;
 use App\Models\KnowledgeTag;
 use App\Models\Payment;
 use App\Models\SystemReport;
+use App\Models\PlatformSetting;
+use App\Policies\ActivityLogPolicy;
 use App\Policies\ClientProfilePolicy;
 use App\Policies\CommonTablePolicy;
 use App\Policies\MasterDataCategoryPolicy;
@@ -36,6 +39,7 @@ use App\Policies\KnowledgePostPolicy;
 use App\Policies\KnowledgeTagPolicy;
 use App\Policies\PaymentPolicy;
 use App\Policies\SystemReportPolicy;
+use App\Policies\PlatformSettingPolicy;
 use App\Support\AdminDashboardAccess;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -43,6 +47,7 @@ use Illuminate\Support\Facades\Gate;
 class AuthServiceProvider extends ServiceProvider
 {
     protected $policies = [
+        ActivityLog::class => ActivityLogPolicy::class,
         User::class => UserPolicy::class,
         Role::class => RolePolicy::class,
         Permission::class => PermissionPolicy::class,
@@ -60,6 +65,7 @@ class AuthServiceProvider extends ServiceProvider
         KnowledgeTag::class => KnowledgeTagPolicy::class,
         Payment::class => PaymentPolicy::class,
         SystemReport::class => SystemReportPolicy::class,
+        PlatformSetting::class => PlatformSettingPolicy::class,
     ];
 
     public function boot(): void

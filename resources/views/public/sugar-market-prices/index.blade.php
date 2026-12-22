@@ -2,6 +2,16 @@
 
 @section('title', __('Sugar Market Prices'))
 
+@push('styles')
+    <style>
+        @media (max-width: 1023px) {
+            .market-price-table {
+                min-width: 1000px;
+            }
+        }
+    </style>
+@endpush
+
 @section('content')
     <section class="min-h-screen bg-[#F8F3E9]">
         <div class="mx-auto px-4 py-10 sm:px-6 sm:py-14 lg:px-8" style="max-width: 1436px;">
@@ -99,8 +109,9 @@
                 </div>
 
                 {{-- Full-Width Fixed/Balanced Table --}}
-                <div class="w-full overflow-x-auto">
-                    <table class="w-full table-fixed divide-y divide-[#EEE9DF] text-left">
+                <div class="w-full overflow-x-auto" role="region"
+                    aria-label="{{ __('Market price table') }}" tabindex="0">
+                    <table class="market-price-table w-full table-fixed divide-y divide-[#EEE9DF] text-left">
                         <thead class="bg-white">
                             <tr>
                                 <th scope="col"

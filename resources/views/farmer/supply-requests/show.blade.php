@@ -125,15 +125,6 @@
                         </p>
                     </div>
 
-                    <div>
-                        <p class="text-xs text-[#929087]">Estimated Procurement Distance</p>
-                        <p class="mt-1 font-semibold text-[#344054]">
-                            {{ $supplyRequest->estimated_distance_miles !== null
-                                ? number_format((float) $supplyRequest->estimated_distance_miles, 2) . ' miles'
-                                : 'N/A' }}
-                        </p>
-                    </div>
-
                     @if ($supplyRequest->additional_notes)
                         <div class="sm:col-span-2">
                             <p class="text-xs text-[#929087]">Additional Notes</p>

@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Factory Manager Dashboard')
+@section('title', match ($activeRole?->name) {
+    'transport_leader' => 'Transport Leader Dashboard',
+    'warehouse' => 'Warehouse Manager Dashboard',
+    default => 'Factory Manager Dashboard',
+})
 @section('description', 'Operational overview for your assigned factory.')
 
 @section('content')

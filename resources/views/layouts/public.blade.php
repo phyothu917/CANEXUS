@@ -427,7 +427,7 @@
                 {{-- ================= DESKTOP SECOND ROW ================= --}}
 
                 <div class="absolute top-0 hidden h-[62px] items-center lg:flex"
-                    style="z-index: 20; left: 210px; right: 350px;">
+                    style="z-index: 20; left: 240px; right: 350px;">
 
                     <div class="flex h-full min-w-0 items-center gap-3 xl:gap-5">
 

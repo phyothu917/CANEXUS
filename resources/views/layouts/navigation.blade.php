@@ -901,25 +901,17 @@
                             'key' => 'vehicles',
                             'label' => 'Vehicles',
                             'icon' => 'truck',
-                            'children' => [
-                                [
-                                    'label' => 'Manage Vehicles',
-                                    'route' => 'role.vehicles.index',
-                                    'active' => 'role.vehicles.*',
-                                ],
-                            ],
+                            'route' => 'role.vehicles.index',
+                            'active' => 'role.vehicles.*',
+                            'children' => [],
                         ],
                         [
                             'key' => 'drivers',
                             'label' => 'Drivers',
                             'icon' => 'users',
-                            'children' => [
-                                [
-                                    'label' => 'Manage Drivers',
-                                    'route' => 'role.transport-team-members.index',
-                                    'active' => 'role.transport-team-members.*',
-                                ],
-                            ],
+                            'route' => 'role.transport-team-members.index',
+                            'active' => 'role.transport-team-members.*',
+                            'children' => [],
                         ],
                         [
                             'key' => 'team-management',
@@ -953,10 +945,7 @@
 
                 <nav class="space-y-1" aria-label="Transport Operations" x-data="{
                     openMenus: {
-                        'vehicle-assignments': false,
                         'trip-assignments': {{ request()->routeIs('role.assigned-supply-requests.*', 'role.trip-assignments.*') ? 'true' : 'false' }},
-                        vehicles: {{ request()->routeIs('role.vehicles.*') ? 'true' : 'false' }},
-                        drivers: {{ request()->routeIs('role.transport-team-members.*') ? 'true' : 'false' }},
                         'team-management': {{ request()->routeIs('role.transport-teams.*', 'role.transport-team-areas.*') ? 'true' : 'false' }},
                         'transport-records': false
                     }
@@ -1032,16 +1021,31 @@
                                 </div>
                             </div>
                         @else
-                            <div class="sidebar-link cursor-not-allowed opacity-70"
-                                title="{{ $module['label'] }} - Coming soon">
-                                <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
-                                <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    {{ $module['label'] }}
-                                </span>
-                                <span class="text-[10px] text-slate-500" :class="{ 'lg:hidden': sidebarCollapsed }">
-                                    Soon
-                                </span>
-                            </div>
+                            @if (!empty($module['route']))
+                                <a href="{{ route($module['route'], ['roleSlug' => $roleSlugs[$activeRole->id]]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs(
+                                            $module['active'] ?? $module['route']),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
+                            @else
+                                <div class="sidebar-link cursor-not-allowed opacity-70"
+                                    title="{{ $module['label'] }} - Coming soon">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                    <span class="text-[10px] text-slate-500" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        Soon
+                                    </span>
+                                </div>
+                            @endif
                         @endif
                     @endforeach
                 </nav>
@@ -1178,32 +1182,31 @@
                         @endcan
                     @endif
 
-                    @can('manage platform settings')
-                        <a href="#platform-settings" @click="sidebarOpen = false" class="sidebar-link"
-                            :title="sidebarCollapsed ? 'Platform Settings' : null">
-                            <x-icon name="settings" class="h-[18px] w-[18px] shrink-0" />
-                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Platform Settings</span>
-                        </a>
-                    @endcan
+                    @if (strtolower($activeRole?->name ?? '') === 'super-admin')
+                        @can('manage platform settings')
+                            <a href="{{ route('role.platform-settings.index', ['roleSlug' => request()->route('roleSlug') ?? 'super-admin']) }}"
+                                @click="sidebarOpen = false" @class([
+                                    'sidebar-link',
+                                    'sidebar-link-active' => request()->routeIs('role.platform-settings.*'),
+                                ]) :title="sidebarCollapsed ? 'Platform Settings' : null">
+                                <x-icon name="settings" class="h-[18px] w-[18px] shrink-0" />
+                                <span :class="{ 'lg:hidden': sidebarCollapsed }">Platform Settings</span>
+                            </a>
+                        @endcan
+                    @endif
 
-                    @can('view activity logs')
-                        <a href="#activity-log" @click="sidebarOpen = false" class="sidebar-link"
-                            :title="sidebarCollapsed ? 'Activity Log' : null">
-                            <x-icon name="history" class="h-[18px] w-[18px] shrink-0" />
-                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Activity Log</span>
-                        </a>
-                    @endcan
-
-                    @can('manage notifications')
-                        <a href="{{ route('role.system-notifications.index') }}" @click="sidebarOpen = false"
-                            @class([
-                                'sidebar-link',
-                                'sidebar-link-active' => request()->routeIs('role.system-notifications.*'),
-                            ]) :title="sidebarCollapsed ? 'Notifications' : null">
-                            <x-icon name="bell" class="h-[18px] w-[18px] shrink-0" />
-                            <span :class="{ 'lg:hidden': sidebarCollapsed }">Notifications</span>
-                        </a>
-                    @endcan
+                    @if (strtolower($activeRole?->name ?? '') === 'super-admin')
+                        @can('view activity logs')
+                            <a href="{{ route('role.activity-logs.index', ['roleSlug' => request()->route('roleSlug') ?? 'super-admin']) }}"
+                                @click="sidebarOpen = false" @class([
+                                    'sidebar-link',
+                                    'sidebar-link-active' => request()->routeIs('role.activity-logs.*'),
+                                ]) :title="sidebarCollapsed ? 'Activity Log' : null">
+                                <x-icon name="history" class="h-[18px] w-[18px] shrink-0" />
+                                <span :class="{ 'lg:hidden': sidebarCollapsed }">Activity Log</span>
+                            </a>
+                        @endcan
+                    @endif
 
                 </nav>
 

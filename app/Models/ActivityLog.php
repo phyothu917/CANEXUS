@@ -28,6 +28,14 @@ class ActivityLog extends BaseModel
         ];
     }
 
+    public function defaultSelectColumns(): array
+    {
+        return array_values(array_unique([
+            ...parent::defaultSelectColumns(),
+            'created_at',
+        ]));
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

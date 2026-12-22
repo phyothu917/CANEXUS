@@ -20,15 +20,14 @@ class PlatformSettingRequest extends FormRequest
             'key' => [
                 'required',
                 'string',
-                'max:255',
+                'max:100',
                 Rule::unique('platform_settings', 'key')->ignore($settingId),
             ],
-            'value' => ['required', 'string'],
-            'type' => ['required', 'string', 'max:50'],
-            'setting_group' => ['nullable', 'string', 'max:255'],
+            'value' => ['nullable', 'string'],
+            'type' => ['required', 'string', 'max:30'],
+            'setting_group' => ['required', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'is_public' => ['sometimes', 'boolean'],
-            'updated_by' => ['nullable', 'integer', 'exists:users,id'],
+            'is_public' => ['required', 'boolean'],
         ];
     }
 }

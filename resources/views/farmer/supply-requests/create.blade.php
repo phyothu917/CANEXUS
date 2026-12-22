@@ -487,14 +487,6 @@
                                             x-text="formatDecimal(estimate.requested_quantity) + ' tons'"></p>
                                     </div>
                                     <div class="rounded-lg bg-[#F7F4EC] p-3">
-                                        <p class="text-xs text-[#929087]">Procurement Distance</p>
-                                        <p class="mt-1 font-semibold text-[#344054]"
-                                            x-text="estimate.distance_miles === null
-                                            ? 'Not needed for this calculation'
-                                            : formatDecimal(estimate.distance_miles) + ' miles'">
-                                        </p>
-                                    </div>
-                                    <div class="rounded-lg bg-[#F7F4EC] p-3 sm:col-span-2">
                                         <p class="text-xs text-[#929087]">Factory Cane Price per Ton</p>
                                         <p class="mt-1 font-semibold text-[#344054]"
                                             x-text="formatMoney(estimate.cane_price_per_ton) + ' ' + estimate.currency">

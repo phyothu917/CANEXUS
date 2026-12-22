@@ -48,10 +48,16 @@ use App\Contracts\TripAssignmentInterface;
 use App\Repositories\TripAssignmentRepository;
 use App\Contracts\DeliveryRecordInterface;
 use App\Repositories\DeliveryRecordRepository;
+use App\Contracts\ActivityLogInterface;
+use App\Repositories\ActivityLogRepository;
 use App\Contracts\FactoryCostSettingInterface;
 use App\Repositories\FactoryCostSettingRepository;
 use App\Contracts\PaymentInterface;
 use App\Repositories\PaymentRepository;
+use App\Contracts\PlatformSettingInterface;
+use App\Repositories\PlatformSettingRepository;
+use App\Models\PlatformSetting;
+use App\Observers\PlatformSettingObserver;
 use App\Services\configFiles;
 use Illuminate\Support\ServiceProvider;
 
@@ -135,10 +141,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DeliveryRecordInterface::class, DeliveryRecordRepository::class);
         $this->app->bind(FactoryCostSettingInterface::class, FactoryCostSettingRepository::class);
         $this->app->bind(PaymentInterface::class, PaymentRepository::class);
+        $this->app->bind(ActivityLogInterface::class, ActivityLogRepository::class);
+        $this->app->bind(PlatformSettingInterface::class, PlatformSettingRepository::class);
     }
 
     public function boot(): void
     {
+        PlatformSetting::observe(PlatformSettingObserver::class);
+
         require_once app_path('Support/helpers.php');
     }
 }

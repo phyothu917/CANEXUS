@@ -45,6 +45,32 @@ class SupplyRequestRepository extends BaseRepository implements SupplyRequestInt
             ->first();
     }
 
+    public function getEligibleTransportTeamsForSupplyRequest(SupplyRequest $supplyRequest): Collection
+    {
+        return $this->eligibleTransportTeamsForSupplyRequestQuery($supplyRequest)
+            ->orderBy('name')
+            ->get(['id', 'factory_id', 'name']);
+    }
+
+    public function getEligibleTransportTeamForSupplyRequest(
+        int $transportTeamId,
+        SupplyRequest $supplyRequest
+    ): ?TransportTeam {
+        return $this->eligibleTransportTeamsForSupplyRequestQuery($supplyRequest)
+            ->whereKey($transportTeamId)
+            ->first();
+    }
+
+    private function eligibleTransportTeamsForSupplyRequestQuery(SupplyRequest $supplyRequest): Builder
+    {
+        return TransportTeam::query()
+            ->where('factory_id', $supplyRequest->factory_id)
+            ->whereHas('status', fn (Builder $query) => $query->where('key', 'active'))
+            ->whereHas('areas', fn (Builder $query) => $query
+                ->where('township_id', $supplyRequest->township_id)
+                ->whereHas('status', fn (Builder $statusQuery) => $statusQuery->where('key', 'active')));
+    }
+
     public function getEligibleTownships(Factory $factory): Collection
     {
         $regionIds = $factory->procurementAreas()

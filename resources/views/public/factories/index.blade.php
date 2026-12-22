@@ -37,8 +37,9 @@
                 </div>
 
                 <form action="{{ route('factories.index') }}" method="GET"
-                    style="display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 12px; width: 100%;">
-                    <div style="flex: 1 1 auto; min-width: 220px;">
+                    class="flex w-full flex-col gap-4 lg:flex-row lg:flex-nowrap lg:items-end lg:gap-3"
+                    style="align-items: flex-end;">
+                    <div class="w-full min-w-0 lg:min-w-[220px] lg:flex-1">
                         <label for="search" class="mb-2 block text-sm font-semibold text-[#344054]">
                             Search factories
                         </label>
@@ -47,7 +48,7 @@
                             class="w-full rounded-lg border border-[#DED3BF] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] outline-none transition placeholder:text-[#A4A49E] focus:border-[#C49A45] focus:ring-2 focus:ring-[#C49A45]/20">
                     </div>
 
-                    <div style="flex: 0 0 180px;">
+                    <div class="w-full min-w-0 lg:w-[180px] lg:flex-none">
                         <label for="region" class="mb-2 block text-sm font-semibold text-[#344054]">Region</label>
                         <select id="region" name="region"
                             class="w-full rounded-lg border border-[#DED3BF] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] outline-none transition focus:border-[#C49A45] focus:ring-2 focus:ring-[#C49A45]/20">
@@ -60,7 +61,7 @@
                         </select>
                     </div>
 
-                    <div style="flex: 0 0 180px;">
+                    <div class="w-full min-w-0 lg:w-[180px] lg:flex-none">
                         <label for="location" class="mb-2 block text-sm font-semibold text-[#344054]">Location</label>
                         <select id="location" name="location"
                             class="w-full rounded-lg border border-[#DED3BF] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] outline-none transition focus:border-[#C49A45] focus:ring-2 focus:ring-[#C49A45]/20">
@@ -73,14 +74,16 @@
                         </select>
                     </div>
 
-                    <div style="display: flex; flex: 0 0 auto; gap: 8px;">
+                    <div class="flex w-full flex-col gap-2 sm:flex-row sm:justify-end lg:-ml-1.5 lg:w-auto lg:flex-none lg:gap-2">
                         <button type="submit"
-                            class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#344054] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A47C2D]">
+                            class="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#344054] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A47C2D] sm:w-auto xl:min-w-[190px]"
+                            style="height: 46px;">
                             <x-icon name="search" class="h-4 w-4" />
                             Search factories
                         </button>
                         <a href="{{ route('factories.index') }}"
-                            class="inline-flex items-center whitespace-nowrap rounded-lg border border-[#DED3BF] px-5 py-3 text-sm font-semibold text-[#596273] no-underline transition hover:bg-[#F8F3E9] hover:no-underline">
+                            class="inline-flex w-full items-center justify-center whitespace-nowrap rounded-lg border border-[#DED3BF] px-5 py-3 text-sm font-semibold text-[#596273] no-underline transition hover:bg-[#F8F3E9] hover:no-underline sm:w-auto xl:min-w-[140px]"
+                            style="height: 46px;">
                             Clear filters
                         </a>
                     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\FactoryCanePriceInterface;
 use App\Models\DeliveryPayable;
 use App\Models\DeliveryPayableCost;
 use App\Models\DeliveryRecord;
@@ -16,6 +17,10 @@ use Illuminate\Validation\ValidationException;
 
 class DeliveryPayableCalculationService
 {
+    public function __construct(
+        private readonly FactoryCanePriceInterface $factoryCanePrices
+    ) {}
+
     public function createFor(DeliveryRecord $deliveryRecord, User $user): DeliveryPayable
     {
         $deliveryRecord->loadMissing([
@@ -123,16 +128,7 @@ class DeliveryPayableCalculationService
 
     private function effectiveCanePrice(int $factoryId, Carbon $weighedAt): FactoryCanePrice
     {
-        $price = FactoryCanePrice::query()
-            ->whereHas('procurementSeason', fn ($query) => $query->where('factory_id', $factoryId))
-            ->where('effective_from', '<=', $weighedAt)
-            ->where(function ($query) use ($weighedAt) {
-                $query->whereNull('effective_until')
-                    ->orWhere('effective_until', '>=', $weighedAt);
-            })
-            ->orderByDesc('effective_from')
-            ->orderByDesc('id')
-            ->first();
+        $price = $this->factoryCanePrices->findEffectiveForFactory($factoryId, $weighedAt);
 
         if (! $price) {
             throw ValidationException::withMessages([

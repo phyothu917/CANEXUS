@@ -12,6 +12,6 @@ Artisan::command('inspire', function () {
 Schedule::command('trips:update-scheduled-status')->everyMinute();
 
 Schedule::command('sugar-market-prices:sync')
-    ->daily()
+    ->everyMinute()
     ->onOneServer()
     ->withoutOverlapping();

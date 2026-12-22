@@ -22,6 +22,13 @@ interface SupplyRequestInterface extends BaseInterface
 
     public function getActiveTransportTeamForFactory(int $transportTeamId, int $factoryId): ?TransportTeam;
 
+    public function getEligibleTransportTeamsForSupplyRequest(SupplyRequest $supplyRequest): Collection;
+
+    public function getEligibleTransportTeamForSupplyRequest(
+        int $transportTeamId,
+        SupplyRequest $supplyRequest
+    ): ?TransportTeam;
+
     public function getEligibleTownships(Factory $factory): Collection;
 
     public function getFarmerDeliveryTrips(User $farmer): LengthAwarePaginator;
