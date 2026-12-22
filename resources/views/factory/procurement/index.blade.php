@@ -15,7 +15,8 @@
         $seasons = $seasons ?? \App\Models\ProcurementSeason::query()
             ->with(['factory', 'capacityChanges', 'canePrices'])
             ->where('factory_id', $factoryId)
-            ->orderByDesc('starting_date')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get();
 
         $canePrices = $canePrices ?? \App\Models\FactoryCanePrice::query()
@@ -23,7 +24,8 @@
             ->whereHas('procurementSeason', fn ($query) =>
                 $query->where('factory_id', $factoryId)
             )
-            ->orderByDesc('effective_from')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get();
 
         $capacityChanges = $capacityChanges ?? \App\Models\CapacityChangeHistory::query()
@@ -57,7 +59,8 @@
                         $category->where('key', 'supply-request-status')
                     )
             )
-            ->orderByDesc('reviewed_at')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get();
     @endphp
 

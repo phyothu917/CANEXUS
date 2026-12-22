@@ -97,7 +97,7 @@ class SupplyRequestRepository extends BaseRepository implements SupplyRequestInt
                 'status',
                 'deliveryRecord',
             ])
-            ->orderByDesc('scheduled_at')
+            ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -219,6 +219,7 @@ class SupplyRequestRepository extends BaseRepository implements SupplyRequestInt
             'filters' => $filters,
             'supplyRequests' => $filteredRequests
                 ->with(['farmer', 'township', 'statusItem'])
+                ->latest('created_at')
                 ->latest('id')
                 ->paginate(15)
                 ->withQueryString(),

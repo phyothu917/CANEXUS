@@ -92,4 +92,24 @@ class BaseRepositoryTest extends TestCase
         $this->assertEquals(3, $result->total());
         $this->assertCount(3, $result->items());
     }
+
+    public function test_all_by_role_orders_newest_created_records_first()
+    {
+        $older = User::factory()->create();
+        $newer = User::factory()->create();
+
+        $older->forceFill([
+            'created_at' => now()->subDay(),
+        ])->save();
+        $newer->forceFill([
+            'created_at' => now(),
+        ])->save();
+
+        $result = $this->repo->allByRole('guest');
+
+        $this->assertSame(
+            [$newer->id, $older->id],
+            $result->getCollection()->pluck('id')->all(),
+        );
+    }
 }

@@ -27,7 +27,11 @@ class FactoryNotificationController extends Controller
         ]);
     }
 
-    public function markRead(Request $request, string $notification): RedirectResponse
+    public function markRead(
+        Request $request,
+        string $roleSlug,
+        string $notification
+    ): RedirectResponse
     {
         $recipient = $this->recipient($request);
         $recipient->notifications()
@@ -35,7 +39,7 @@ class FactoryNotificationController extends Controller
             ->findOrFail($notification)
             ->markAsRead();
 
-        return redirect()->route('role.notifications.index')
+        return redirect()->route('role.notifications.index', ['roleSlug' => $roleSlug])
             ->with('success', 'Notification marked as read.');
     }
 

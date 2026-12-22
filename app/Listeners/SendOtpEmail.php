@@ -8,7 +8,7 @@ use App\Mail\VerificationCodeMail;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Mail;
 
-class SendOtpEmail 
+class SendOtpEmail
 {
     /**
      * Create the event listener.

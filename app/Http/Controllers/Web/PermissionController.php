@@ -24,14 +24,14 @@ class PermissionController extends Controller
         $this->authorize('viewAny', Permission::class);
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
-            'sort' => ['nullable', Rule::in(['name', 'roles_count'])],
+            'sort' => ['nullable', Rule::in(['name', 'roles_count', 'created_at'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ]);
         $viewData = [
             'permissions' => $this->permissionService->paginate(
                 $filters['search'] ?? null,
-                $filters['sort'] ?? 'name',
-                $filters['direction'] ?? 'asc'
+                $filters['sort'] ?? 'created_at',
+                $filters['direction'] ?? 'desc'
             ),
             'search' => $filters['search'] ?? '',
             'filters' => $filters,

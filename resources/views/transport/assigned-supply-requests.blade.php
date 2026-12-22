@@ -52,7 +52,6 @@
                                 <th class="px-5 py-3 text-right">Remain to receive</th>
                                 <th class="px-5 py-3">Pickup time</th>
                                 <th class="px-5 py-3">Transport team</th>
-                                <th class="px-5 py-3">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -83,11 +82,6 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4 text-slate-700">
                                         {{ $supplyRequest->transportTeam?->name ?? 'Not assigned' }}
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                                            {{ $supplyRequest->statusItem?->label ?? 'Accepted' }}
-                                        </span>
                                     </td>
                                 </tr>
                             @endforeach

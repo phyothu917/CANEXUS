@@ -265,7 +265,8 @@ abstract class TransportManagementRepository extends BaseRepository implements T
 
         return [
             $serviceName => $query
-                ->orderBy($this->model->getKeyName())
+                ->orderByDesc('created_at')
+                ->orderByDesc($this->model->getKeyName())
                 ->paginate(10, ['*'], 'page', $page)
                 ->withQueryString(),
         ];

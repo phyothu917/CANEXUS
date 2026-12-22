@@ -14,13 +14,16 @@ class Permissions extends Common
         parent::__construct($permissionRepository);
     }
 
-    public function paginate(?string $search = null, string $sort = 'name', string $direction = 'asc'): LengthAwarePaginator
+    public function paginate(?string $search = null, string $sort = 'created_at', string $direction = 'desc'): LengthAwarePaginator
     {
         $query = $this->permissionRepository->query()
             ->select(['id', 'name', 'guard_name'])
             ->where('guard_name', 'web')
             ->withCount('roles')
-            ->orderBy(in_array($sort, ['name', 'roles_count'], true) ? $sort : 'name', in_array($direction, ['asc', 'desc'], true) ? $direction : 'asc');
+            ->orderBy(
+                in_array($sort, ['name', 'roles_count', 'created_at'], true) ? $sort : 'created_at',
+                in_array($direction, ['asc', 'desc'], true) ? $direction : 'desc'
+            );
 
         if ($search !== null && trim($search) !== '') {
             $query->where('name', 'like', '%'.trim($search).'%');

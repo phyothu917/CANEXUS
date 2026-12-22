@@ -19,7 +19,8 @@ class ProcurementRepository extends BaseRepository implements ProcurementInterfa
     {
         return ProcurementSeason::query()
             ->when($factoryId, fn ($query) => $query->where('factory_id', $factoryId))
-            ->orderByDesc('starting_date')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get()
             ->all();
     }
@@ -28,7 +29,8 @@ class ProcurementRepository extends BaseRepository implements ProcurementInterfa
     {
         return FactoryCanePrice::query()
             ->when($seasonId, fn ($query) => $query->where('procurement_season_id', $seasonId))
-            ->orderByDesc('effective_from')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get()
             ->all();
     }
@@ -46,7 +48,8 @@ class ProcurementRepository extends BaseRepository implements ProcurementInterfa
     {
         return FactoryProcurementArea::query()
             ->when($factoryId, fn ($query) => $query->where('factory_id', $factoryId))
-            ->orderBy('id')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get()
             ->all();
     }

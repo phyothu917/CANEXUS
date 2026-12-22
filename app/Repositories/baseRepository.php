@@ -110,14 +110,20 @@ class BaseRepository implements BaseInterface
         );
 
         $page = request()->get('page', 1); // use ?page= from URL
-        $orderColumn = $this->roleScope['order_column'] ?? $this->model->getKeyName();
-        $orderDirection = strtolower((string) ($this->roleScope['order_direction'] ?? 'asc'));
+        $orderColumn = $this->roleScope['order_column'] ?? 'created_at';
+        $orderDirection = strtolower((string) ($this->roleScope['order_direction'] ?? 'desc'));
         $orderDirection = in_array($orderDirection, ['asc', 'desc'], true)
             ? $orderDirection
-            : 'asc';
+            : 'desc';
         $perPage = max(1, (int) ($this->roleScope['per_page'] ?? 10));
 
-        $results = $query->orderBy($orderColumn, $orderDirection)
+        $query->orderBy($orderColumn, $orderDirection);
+
+        if ($orderColumn !== $this->model->getKeyName()) {
+            $query->orderByDesc($this->model->getKeyName());
+        }
+
+        $results = $query
             ->paginate($perPage, ['*'], 'page', $page);
 
         return $results->withQueryString();

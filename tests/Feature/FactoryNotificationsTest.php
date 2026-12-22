@@ -114,4 +114,36 @@ class FactoryNotificationsTest extends TestCase
 
         $this->assertNull($notification->fresh()->read_at);
     }
+
+    public function test_factory_user_can_mark_an_own_notification_as_read(): void
+    {
+        $role = Role::create(['name' => 'factory_account', 'guard_name' => 'web']);
+        $user = User::factory()->create(['role_id' => $role->id]);
+        $user->notify(new FactoryActivityNotification(
+            'payment',
+            'Payment recorded',
+            'A payment was recorded.',
+            route('role.notifications.index', [
+                'roleSlug' => AdminDashboardAccess::slugFor($role),
+            ])
+        ));
+        $notification = $user->notifications()->firstOrFail();
+        $roleSlug = AdminDashboardAccess::slugFor($role);
+
+        $this->actingAs($user)
+            ->get(route('role.notifications.index', ['roleSlug' => $roleSlug]))
+            ->assertOk()
+            ->assertSee(route('role.notifications.read', [
+                'roleSlug' => $roleSlug,
+                'notification' => $notification->id,
+            ]));
+
+        $this->patch(route('role.notifications.read', [
+            'roleSlug' => $roleSlug,
+            'notification' => $notification->id,
+        ]))
+            ->assertRedirect(route('role.notifications.index', ['roleSlug' => $roleSlug]));
+
+        $this->assertNotNull($notification->fresh()->read_at);
+    }
 }

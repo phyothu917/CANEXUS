@@ -69,6 +69,37 @@ class SystemAdminNotificationsTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_admin_can_mark_an_own_notification_as_read(): void
+    {
+        $admin = $this->createSystemAdmin();
+        $admin->notify(new SystemAdminActivityNotification(
+            'account',
+            'New account registered',
+            'A new account registered.',
+            route('role.system-notifications.index', [
+                'roleSlug' => AdminDashboardAccess::slugFor($admin->role),
+            ])
+        ));
+        $notification = $admin->notifications()->firstOrFail();
+        $roleSlug = AdminDashboardAccess::slugFor($admin->role);
+
+        $this->actingAs($admin)
+            ->get(route('role.system-notifications.index', ['roleSlug' => $roleSlug]))
+            ->assertOk()
+            ->assertSee(route('role.system-notifications.read', [
+                'roleSlug' => $roleSlug,
+                'notification' => $notification->id,
+            ]));
+
+        $this->patch(route('role.system-notifications.read', [
+            'roleSlug' => $roleSlug,
+            'notification' => $notification->id,
+        ]))
+            ->assertRedirect(route('role.system-notifications.index', ['roleSlug' => $roleSlug]));
+
+        $this->assertNotNull($notification->fresh()->read_at);
+    }
+
     private function createSystemAdmin(): User
     {
         $permission = Permission::query()->firstOrCreate([

@@ -492,7 +492,7 @@ return [
                 'column' => 'farmer_id',
                 'account_role' => 'user',
                 'owner' => 'user',
-                'order_column' => 'id',
+                'order_column' => 'created_at',
                 'order_direction' => 'desc',
                 'per_page' => 5,
             ],

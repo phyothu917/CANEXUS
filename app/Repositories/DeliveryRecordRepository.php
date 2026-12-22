@@ -214,7 +214,8 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
             ->whereHas('supplyRequest', fn (Builder $query) => $query
                 ->whereIn('factory_id', $factoryIds))
             ->whereHas('status', fn (Builder $query) => $query->where('key', $statusKey))
-            ->orderBy('scheduled_at');
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
 
         if ($withoutDeliveryRecord) {
             $query->whereDoesntHave('deliveryRecord');
@@ -228,7 +229,8 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
         $factoryIds = $this->factoryIdsFor($user);
 
         return $this->deliveryRecordsQuery($factoryIds)
-            ->latest('weighed_at')
+            ->latest('created_at')
+            ->latest('id')
             ->paginate(15)
             ->withQueryString();
     }
@@ -250,7 +252,8 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
                 ->whereIn('factory_id', $factoryIds))
             ->whereHas('status', fn (Builder $query) => $query
                 ->whereIn('key', ['arrived', 'delivered']))
-            ->orderByDesc('scheduled_at')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
     }
@@ -262,7 +265,8 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
         return $this->deliveryRecordsQuery($factoryIds)
             ->whereHas('tripAssignment.status', fn (Builder $query) => $query
                 ->where('key', 'delivered'))
-            ->latest('weighed_at')
+            ->latest('created_at')
+            ->latest('id')
             ->paginate(15)
             ->withQueryString();
     }
@@ -295,7 +299,8 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
                 ->where('key', 'incoming_delivery')
                 ->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery
                     ->where('key', 'stock-transaction-type')))
-            ->latest('transaction_date')
+            ->latest('created_at')
+            ->latest('id')
             ->paginate(15)
             ->withQueryString();
     }

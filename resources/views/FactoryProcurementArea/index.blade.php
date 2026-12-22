@@ -14,7 +14,8 @@
         $procurementAreas = \App\Models\FactoryProcurementArea::query()
             ->with(['factory', 'region'])
             ->where('factory_id', $factoryId)
-            ->orderBy('id')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get();
     @endphp
 

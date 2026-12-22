@@ -75,7 +75,8 @@ class DashboardController
         }
 
         $assignedSupplyRequests = $query
-            ->latest('transport_scheduled_at')
+            ->latest('created_at')
+            ->latest('id')
             ->paginate(15)
             ->withQueryString();
 

@@ -26,7 +26,11 @@ class SystemAdminNotificationController extends Controller
         ]);
     }
 
-    public function markRead(Request $request, string $notification): RedirectResponse
+    public function markRead(
+        Request $request,
+        string $roleSlug,
+        string $notification
+    ): RedirectResponse
     {
         $admin = $this->admin($request);
         $admin->notifications()
@@ -34,7 +38,7 @@ class SystemAdminNotificationController extends Controller
             ->findOrFail($notification)
             ->markAsRead();
 
-        return redirect()->route('role.system-notifications.index')
+        return redirect()->route('role.system-notifications.index', ['roleSlug' => $roleSlug])
             ->with('success', 'Notification marked as read.');
     }
 
