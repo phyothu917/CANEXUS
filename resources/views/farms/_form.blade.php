@@ -16,8 +16,8 @@
             is-required />
     </div>
 
-    <x-crud.field name="farm_size" label="Farm size" type="number" :value="old('farm_size', $farm?->farm_size)" placeholder="Enter farm size"
-        min="0.01" step="0.01" />
+    <x-crud.field name="farm_size" label="Farm size" type="text" :value="old('farm_size', $farm?->farm_size)"
+        placeholder="Enter farm size" inputmode="decimal" />
 
     <div class="space-y-1.5">
         <label for="farm_size_unit" class="field-label">Farm size unit</label>
@@ -34,6 +34,12 @@
 
         <x-input-error :messages="$errors->get('farm_size_unit')" />
     </div>
+
+    <x-crud.field name="cane_variety" label="Cane Variety" :value="old('cane_variety', $farm?->cane_variety)"
+        placeholder="Enter cane variety" maxlength="255" is-required />
+
+    <x-crud.field name="expected_yield" label="Expected Yield (Tons)" type="text"
+        :value="old('expected_yield', $farm?->expected_yield)" placeholder="e.g. 280" is-required />
 
     <div class="sm:col-span-2">
         <x-crud.field name="description" label="Description" type="textarea" :value="old('description', $farm?->description)" maxlength="2000"

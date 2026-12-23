@@ -22,7 +22,7 @@
             @foreach ($seasons as $season)
                 <option value="{{ $season->id }}"
                     @selected(old('procurement_season_id', $price?->procurement_season_id) == $season->id)>
-                    Season #{{ $season->id }} · {{ $season->starting_date?->format('M d, Y') }} –
+                    Season #{{ $season->season_number }} · {{ $season->starting_date?->format('M d, Y') }} –
                     {{ $season->ending_date?->format('M d, Y') }}
                 </option>
             @endforeach

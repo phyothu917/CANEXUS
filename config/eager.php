@@ -170,7 +170,7 @@ return [
             'procurementSeason' => ['label' => 'id'],
             'changer' => ['label' => 'name'],
             'eager_load' => [
-                'procurementSeason:id,factory_id,starting_date,ending_date',
+                'procurementSeason:id,factory_id,season_number,starting_date,ending_date',
                 'changer:id,first_name,middle_name,last_name,email',
             ],
         ],
@@ -272,7 +272,7 @@ return [
                 'procurementAreas:id,factory_id,region_id,is_active',
                 'procurementAreas.region:id,country_id,name,name_local',
                 'procurementDistances:id,factory_id,township_id,distance_miles,is_active',
-                'procurementSeasons:id,factory_id,starting_date,ending_date,total_capacity_tons',
+                'procurementSeasons:id,factory_id,season_number,starting_date,ending_date,total_capacity_tons',
                 'procurementSeasons.canePrices:id,procurement_season_id,price_per_ton,effective_from,effective_until',
                 'procurementSeasons.supplyRequests:id,farmer_id,factory_id,procurement_season_id,request_number,status_id,accepted_quantity',
                 'supplyRequests:id,farmer_id,factory_id,procurement_season_id,request_number,status_id,accepted_quantity',
@@ -288,7 +288,7 @@ return [
             'creator' => ['label' => 'name'],
             'deliveryPayables' => ['label' => 'id'],
             'eager_load' => [
-                'procurementSeason:id,factory_id,starting_date,ending_date',
+                'procurementSeason:id,factory_id,season_number,starting_date,ending_date',
                 'creator:id,first_name,middle_name,last_name,email',
                 'deliveryPayables:id,factory_cane_price_id,net_payable,currency',
             ],
@@ -472,7 +472,7 @@ return [
             'eager_load' => [
                 'farmer:id,first_name,middle_name,last_name,email',
                 'factory:id,user_id,name',
-                'procurementSeason:id,factory_id,starting_date,ending_date',
+                'procurementSeason:id,factory_id,season_number,starting_date,ending_date',
                 'farm:id,user_id,farm_name,farm_size,farm_size_unit',
                 'township:id,district_id,name,name_local',
                 'reviewer:id,first_name,middle_name,last_name,email',

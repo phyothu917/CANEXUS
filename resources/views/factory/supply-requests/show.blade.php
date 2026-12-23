@@ -205,13 +205,14 @@
                 $acceptedCane = (float) ($capacitySeason->accepted_cane_tons ?? 0);
                 $remainingCapacity = max(0, $totalCapacity - $acceptedCane);
                 $capacityPercent = $totalCapacity > 0
-                    ? min(100, ($acceptedCane / $totalCapacity) * 100)
+                    ? floor(min(100, ($acceptedCane / $totalCapacity) * 100) * 100) / 100
                     : 0;
                 $seasonStatus = $capacitySeason->procurementStatus();
                 $seasonStatusLabel = match ($seasonStatus) {
                     \App\Models\ProcurementSeason::STATUS_OPEN => 'Procurement open',
                     \App\Models\ProcurementSeason::STATUS_UPCOMING => 'Coming soon',
                     \App\Models\ProcurementSeason::STATUS_CLOSED => 'Season closed',
+                    \App\Models\ProcurementSeason::STATUS_CAPACITY_REACHED => 'Capacity reached',
                     default => 'Dates not announced',
                 };
                 $seasonStatusClasses = match ($seasonStatus) {
@@ -268,11 +269,11 @@
                     <div class="mt-5">
                         <div class="mb-2 flex items-center justify-between gap-3">
                             <p class="text-sm font-semibold text-slate-700">Season capacity used</p>
-                            <p class="text-sm font-bold text-[#94702F]">{{ number_format($capacityPercent, 1) }}%</p>
+                            <p class="text-sm font-bold text-[#94702F]">{{ number_format($capacityPercent, 2) }}%</p>
                         </div>
                         <div class="h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar"
                             aria-label="Latest season capacity used"
-                            aria-valuenow="{{ (int) round($capacityPercent) }}" aria-valuemin="0" aria-valuemax="100">
+                            aria-valuenow="{{ $capacityPercent }}" aria-valuemin="0" aria-valuemax="100">
                             <div class="h-full rounded-full bg-gradient-to-r from-[#C49A45] to-[#E3C36F]"
                                 style="width: {{ $capacityPercent }}%"></div>
                         </div>

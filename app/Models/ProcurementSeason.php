@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class ProcurementSeason extends BaseModel
 {
     public const STATUS_OPEN = 'open';
     public const STATUS_UPCOMING = 'upcoming';
     public const STATUS_CLOSED = 'closed';
+    public const STATUS_CAPACITY_REACHED = 'capacity_reached';
     public const STATUS_NOT_ANNOUNCED = 'not_announced';
 
     protected $fillable = [
@@ -22,10 +24,36 @@ class ProcurementSeason extends BaseModel
     protected function casts(): array
     {
         return [
+            'season_number' => 'integer',
             'starting_date' => 'date',
             'ending_date' => 'date',
             'total_capacity_tons' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        parent::booted();
+
+        static::creating(function (ProcurementSeason $season) {
+            if ($season->season_number !== null) {
+                return;
+            }
+
+            DB::table('factories')
+                ->where('id', $season->factory_id)
+                ->lockForUpdate()
+                ->first();
+
+            $season->season_number = (int) static::query()
+                ->where('factory_id', $season->factory_id)
+                ->max('season_number') + 1;
+        });
+    }
+
+    public function defaultSelectColumns(): array
+    {
+        return array_merge(parent::defaultSelectColumns(), ['season_number']);
     }
 
     public function procurementStatus(): string
@@ -44,7 +72,42 @@ class ProcurementSeason extends BaseModel
             return self::STATUS_CLOSED;
         }
 
+        if ($this->capacityReached()) {
+            return self::STATUS_CAPACITY_REACHED;
+        }
+
         return self::STATUS_OPEN;
+    }
+
+    public function acceptedQuantityTons(): float
+    {
+        if ($this->relationLoaded('supplyRequests')) {
+            return (float) $this->supplyRequests
+                ->filter(fn (SupplyRequest $request) => $request->accepted_quantity !== null)
+                ->sum('accepted_quantity');
+        }
+
+        return (float) $this->supplyRequests()
+            ->whereNotNull('accepted_quantity')
+            ->sum('accepted_quantity');
+    }
+
+    public function capacityReached(): bool
+    {
+        if ($this->total_capacity_tons === null) {
+            return false;
+        }
+
+        return $this->remainingCapacityTons() <= 0;
+    }
+
+    public function remainingCapacityTons(): ?float
+    {
+        if ($this->total_capacity_tons === null) {
+            return null;
+        }
+
+        return max(0, (float) $this->total_capacity_tons - $this->acceptedQuantityTons());
     }
 
     public function factory(): BelongsTo

@@ -96,20 +96,7 @@
         <x-input-error :messages="$errors->get('ward_id')" />
     </div>
 
-    {{-- Street --}}
-    <div>
-        <label class="field-label" for="street_id">Street (optional)</label>
-        <select class="input-control" id="street_id" name="street_id">
-            <option value="">Select street</option>
-
-            @foreach ($locationOptions['street_id'] as $option)
-                <option value="{{ $option->id }}" @selected($selectedStreetId == $option->id)>
-                    {{ $option->name }}{{ $option->name_local ? ' (' . $option->name_local . ')' : '' }}
-                </option>
-            @endforeach
-        </select>
-        <x-input-error :messages="$errors->get('street_id')" />
-    </div>
+    <input type="hidden" id="street_id" name="street_id" value="{{ $selectedStreetId }}">
 
     <script>
         function addressForm() {
@@ -117,14 +104,12 @@
                 regions: id => `/address-locations/countries/${id}/regions`,
                 townships: id => `/address-locations/regions/${id}/townships`,
                 wards: id => `/address-locations/townships/${id}/wards`,
-                streets: id => `/address-locations/wards/${id}/streets`,
             };
 
             const placeholders = {
                 region_id: 'Select region',
                 township_id: 'Select township',
                 ward_id: 'Select ward / village tract',
-                street_id: 'Select street',
             };
 
             const children = {
@@ -135,17 +120,22 @@
 
             return {
                 clear(target) {
-                    const select = document.getElementById(target);
+                    const field = document.getElementById(target);
 
-                    if (!select) return;
+                    if (!field) return;
 
-                    select.innerHTML = '';
+                    if (field.type === 'hidden') {
+                        field.value = '';
+                        return;
+                    }
+
+                    field.innerHTML = '';
 
                     const option = document.createElement('option');
                     option.value = '';
                     option.textContent = placeholders[target] ?? 'Select';
 
-                    select.appendChild(option);
+                    field.appendChild(option);
                 },
 
                 clearChildren(target) {
@@ -203,12 +193,8 @@
                     }
                 },
 
-                wardChanged(value) {
+                wardChanged() {
                     this.clear('street_id');
-
-                    if (value) {
-                        this.load('streets', value, 'street_id');
-                    }
                 },
             };
         }

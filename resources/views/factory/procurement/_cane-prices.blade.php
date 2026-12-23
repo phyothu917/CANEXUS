@@ -30,7 +30,7 @@
                     @foreach ($canePrices as $price)
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-5 py-4 text-sm font-medium text-slate-800 sm:px-6">
-                                Season #{{ $price->procurement_season_id }}
+                                Season #{{ $price->procurementSeason?->season_number ?? '—' }}
                             </td>
                             <td class="px-5 py-4 text-sm font-semibold text-slate-900">
                                 {{ number_format((float) $price->price_per_ton, 2) }}

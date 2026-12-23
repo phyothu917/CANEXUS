@@ -286,7 +286,7 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
 
     public function stockInTransactions(User $user): LengthAwarePaginator
     {
-        $factoryIds = $this->factoryIdsFor($user);
+        $factoryIds = $this->stockInFactoryIdsFor($user);
 
         return StockTransaction::query()
             ->with([
@@ -307,7 +307,7 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
 
     public function stockBalance(User $user): float
     {
-        $factoryIds = $this->factoryIdsFor($user);
+        $factoryIds = $this->stockInFactoryIdsFor($user);
 
         if ($factoryIds->isEmpty()) {
             return 0.0;
@@ -330,6 +330,13 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
             ->pluck('factory_id')
             ->unique()
             ->values();
+    }
+
+    private function stockInFactoryIdsFor(User $user): Collection
+    {
+        return $this->activeRoleName($user) === 'warehouse'
+            ? $this->factoryIdsFor($user)
+            : $this->factorySideIdsFor($user);
     }
 
     private function factorySideIdsFor(User $user): Collection

@@ -10,6 +10,7 @@ use App\Services\SupplyRequestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 use App\Http\Requests\SupplyRequestRequest;
 use App\Models\User;
 
@@ -20,6 +21,17 @@ class SupplyRequestController extends Controller
         parent::__construct($supplyRequestService);
 
         $this->bladeFolder = 'farmer.supply-requests';
+    }
+
+    public function createPage(?Factory $factory = null)
+    {
+        $this->authorize('create', SupplyRequest::class);
+
+        if ($factory && $this->service->isSeasonAtCapacity($factory)) {
+            return redirect()->route('factories.show', Str::slug($factory->name));
+        }
+
+        return parent::createPage();
     }
 
     public function estimate(SupplyRequestEstimateRequest $request, Factory $factory): JsonResponse

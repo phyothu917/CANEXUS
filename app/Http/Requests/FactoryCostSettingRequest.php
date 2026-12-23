@@ -69,8 +69,6 @@ class FactoryCostSettingRequest extends FormRequest
             ],
             FactoryCostSetting::TYPE_TRANSPORT => [
                 FactoryCostSetting::METHOD_PER_TON,
-                FactoryCostSetting::METHOD_PER_MILE,
-                FactoryCostSetting::METHOD_PER_TON_MILE,
                 FactoryCostSetting::METHOD_PER_TRIP,
             ],
             FactoryCostSetting::TYPE_LABOR => [
@@ -79,6 +77,14 @@ class FactoryCostSettingRequest extends FormRequest
             ],
             default => [],
         };
+        $costTypes = [
+            FactoryCostSetting::TYPE_TRANSPORT,
+            FactoryCostSetting::TYPE_LABOR,
+        ];
+
+        if ($this->setting?->cost_type === FactoryCostSetting::TYPE_CANE_PRICE) {
+            $costTypes[] = FactoryCostSetting::TYPE_CANE_PRICE;
+        }
 
         return [
             'factory_id' => ['required', 'integer', Rule::in($factoryIds)],
@@ -88,11 +94,7 @@ class FactoryCostSettingRequest extends FormRequest
             'created_by' => ['nullable', 'integer', 'exists:users,id'],
             'cost_type' => [
                 'required',
-                Rule::in([
-                    FactoryCostSetting::TYPE_CANE_PRICE,
-                    FactoryCostSetting::TYPE_TRANSPORT,
-                    FactoryCostSetting::TYPE_LABOR,
-                ]),
+                Rule::in($costTypes),
             ],
             'calculation_method' => ['required', Rule::in($methods)],
             'rate' => ['required', 'numeric', 'min:0'],

@@ -120,7 +120,7 @@
                                     $price->effective_until->toDateString() >= now()->toDateString())
                                     ? $price
                                     : null;
-                            $capacity = (int) ($season?->total_capacity_tons ?? 0);
+                            $capacity = (float) ($season?->total_capacity_tons ?? 0);
                             $procurementArea = $factory->procurementAreas->firstWhere('is_active', true);
                             $regionName = $procurementArea?->region?->name ?? 'Myanmar';
                             $township =
@@ -136,6 +136,7 @@
                                 \App\Models\ProcurementSeason::STATUS_OPEN => 'Procurement Open',
                                 \App\Models\ProcurementSeason::STATUS_UPCOMING => 'Coming Soon',
                                 \App\Models\ProcurementSeason::STATUS_CLOSED => 'Season Closed',
+                                \App\Models\ProcurementSeason::STATUS_CAPACITY_REACHED => 'Capacity Reached',
                                 default => 'Not announced',
                             };
                             $statusClasses = match ($seasonStatus) {
@@ -200,7 +201,7 @@
                                     <div>
                                         <p class="text-[11px] font-medium text-[#9A958A]">Annual capacity</p>
                                         <p class="mt-1 text-sm font-bold text-[#344054]">
-                                            {{ number_format($capacity) }}
+                                            {{ number_format($capacity, 2) }}
                                             <span class="text-[10px] font-medium text-[#81847F]">tons</span>
                                         </p>
                                     </div>

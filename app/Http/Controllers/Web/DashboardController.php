@@ -138,9 +138,33 @@ class DashboardController
                 ])
                 ->first();
 
+            $stockInTotal = 0.0;
+            $stockInTransactions = collect();
+
+            if ($factory) {
+                $stockInQuery = $factory->stockTransactions()
+                    ->whereHas('transactionType', fn ($query) => $query
+                        ->where('key', 'incoming_delivery')
+                        ->whereHas('category', fn ($categoryQuery) => $categoryQuery
+                            ->where('key', 'stock-transaction-type')));
+
+                $stockInTotal = (float) (clone $stockInQuery)->sum('quantity_tons');
+                $stockInTransactions = $stockInQuery
+                    ->with([
+                        'deliveryRecord.tripAssignment.supplyRequest.farmer',
+                        'recorder',
+                    ])
+                    ->latest('transaction_date')
+                    ->latest('id')
+                    ->limit(5)
+                    ->get();
+            }
+
             return view('factory.dashboard', [
                 'factory' => $factory,
                 'activeRole' => $activeRole,
+                'stockInTotal' => $stockInTotal,
+                'stockInTransactions' => $stockInTransactions,
             ]);
         }
 

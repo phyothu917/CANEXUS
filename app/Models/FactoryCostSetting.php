@@ -58,6 +58,16 @@ class FactoryCostSetting extends BaseModel
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function effectiveCalculationMethod(): string
+    {
+        return in_array($this->calculation_method, [
+            self::METHOD_PER_MILE,
+            self::METHOD_PER_TON_MILE,
+        ], true)
+            ? self::METHOD_PER_TON
+            : $this->calculation_method;
+    }
+
     public function deliveryPayableCosts(): HasMany
     {
         return $this->hasMany(DeliveryPayableCost::class);

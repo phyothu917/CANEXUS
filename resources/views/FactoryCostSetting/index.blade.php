@@ -18,8 +18,6 @@
         ];
         $methodLabels = [
             \App\Models\FactoryCostSetting::METHOD_PER_TON => 'Per ton',
-            \App\Models\FactoryCostSetting::METHOD_PER_MILE => 'Per mile',
-            \App\Models\FactoryCostSetting::METHOD_PER_TON_MILE => 'Per ton-mile',
             \App\Models\FactoryCostSetting::METHOD_PER_TRIP => 'Per trip',
         ];
     @endphp
@@ -33,6 +31,7 @@
                 </h2>
                 <p class="mt-2 text-sm text-slate-500">
                     Manage effective-dated cane, transport, and labor rates for townships in active Procurement Areas.
+                    Transport is calculated per ton or per trip, not by distance.
                 </p>
             </div>
             @can('create', \App\Models\FactoryCostSetting::class)
@@ -91,7 +90,7 @@
                                         </span>
                                     </td>
                                     <td class="px-5 py-4 text-sm text-slate-600">
-                                        {{ $methodLabels[$setting->calculation_method] ?? $setting->calculation_method }}
+                                        {{ $methodLabels[$setting->effectiveCalculationMethod()] ?? $setting->effectiveCalculationMethod() }}
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4 text-right">
                                         <span class="text-sm font-semibold tabular-nums text-slate-900">

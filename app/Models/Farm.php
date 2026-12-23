@@ -13,6 +13,8 @@ class Farm extends BaseModel
         'farm_name',
         'farm_size',
         'farm_size_unit',
+        'cane_variety',
+        'expected_yield',
         'description',
     ];
 
@@ -20,6 +22,7 @@ class Farm extends BaseModel
     {
         return [
             'farm_size' => 'decimal:2',
+            'expected_yield' => 'decimal:2',
         ];
     }
 

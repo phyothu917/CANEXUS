@@ -7,19 +7,37 @@
     $selectedTownshipLabel = $selectedTownshipLabel ?? $setting?->township?->name;
     $selectedFactoryId = old('factory_id', $setting?->factory_id ?? '');
     $selectedTownshipId = old('township_id', $setting?->township_id ?? '');
-    $costType = old('cost_type', $setting?->cost_type ?? \App\Models\FactoryCostSetting::TYPE_CANE_PRICE);
+    $isLegacyCanePriceSetting = $setting?->cost_type === \App\Models\FactoryCostSetting::TYPE_CANE_PRICE;
+    $costType = old(
+        'cost_type',
+        $setting?->cost_type ?? \App\Models\FactoryCostSetting::TYPE_TRANSPORT
+    );
+    if (! $isLegacyCanePriceSetting && ! in_array($costType, [
+        \App\Models\FactoryCostSetting::TYPE_TRANSPORT,
+        \App\Models\FactoryCostSetting::TYPE_LABOR,
+    ], true)) {
+        $costType = \App\Models\FactoryCostSetting::TYPE_TRANSPORT;
+    }
     $calculationMethod = old(
         'calculation_method',
-        $setting?->calculation_method ?? \App\Models\FactoryCostSetting::METHOD_PER_TON
+        $setting?->effectiveCalculationMethod() ?? \App\Models\FactoryCostSetting::METHOD_PER_TON
     );
+    if (in_array($calculationMethod, [
+        \App\Models\FactoryCostSetting::METHOD_PER_MILE,
+        \App\Models\FactoryCostSetting::METHOD_PER_TON_MILE,
+    ], true)) {
+        $calculationMethod = \App\Models\FactoryCostSetting::METHOD_PER_TON;
+    }
+    $isLegacyDistanceMethod = $setting && in_array($setting->calculation_method, [
+        \App\Models\FactoryCostSetting::METHOD_PER_MILE,
+        \App\Models\FactoryCostSetting::METHOD_PER_TON_MILE,
+    ], true);
     $methodOptions = [
         \App\Models\FactoryCostSetting::TYPE_CANE_PRICE => [
             ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TON, 'label' => 'Per ton'],
         ],
         \App\Models\FactoryCostSetting::TYPE_TRANSPORT => [
             ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TON, 'label' => 'Per ton'],
-            ['value' => \App\Models\FactoryCostSetting::METHOD_PER_MILE, 'label' => 'Per mile'],
-            ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TON_MILE, 'label' => 'Per ton-mile'],
             ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TRIP, 'label' => 'Per trip'],
         ],
         \App\Models\FactoryCostSetting::TYPE_LABOR => [
@@ -84,16 +102,28 @@
             <x-input-error :messages="$errors->get('factory_id')" />
         </div>
     @endif
+    @if ($isLegacyDistanceMethod)
+        <div class="sm:col-span-2 rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800">
+            This legacy distance-based rate is now calculated per ton. Saving this form updates its method to per ton.
+        </div>
+    @endif
 
-    <div class="space-y-1.5">
-        <label for="cost_type" class="field-label">Cost type</label>
-        <select id="cost_type" name="cost_type" class="form-input w-full" x-model="costType" x-on:change="updateCostType()" required>
-            <option value="{{ \App\Models\FactoryCostSetting::TYPE_CANE_PRICE }}">Cane price</option>
-            <option value="{{ \App\Models\FactoryCostSetting::TYPE_TRANSPORT }}">Transport</option>
-            <option value="{{ \App\Models\FactoryCostSetting::TYPE_LABOR }}">Labor</option>
-        </select>
-        <x-input-error :messages="$errors->get('cost_type')" />
-    </div>
+    @if ($isLegacyCanePriceSetting)
+        <div class="space-y-1.5">
+            <label class="field-label">Cost type</label>
+            <p class="form-input w-full bg-slate-50">Cane price (legacy)</p>
+            <input type="hidden" name="cost_type" value="{{ \App\Models\FactoryCostSetting::TYPE_CANE_PRICE }}">
+        </div>
+    @else
+        <div class="space-y-1.5">
+            <label for="cost_type" class="field-label">Cost type</label>
+            <select id="cost_type" name="cost_type" class="form-input w-full" x-model="costType" x-on:change="updateCostType()" required>
+                <option value="{{ \App\Models\FactoryCostSetting::TYPE_TRANSPORT }}">Transport</option>
+                <option value="{{ \App\Models\FactoryCostSetting::TYPE_LABOR }}">Labor</option>
+            </select>
+            <x-input-error :messages="$errors->get('cost_type')" />
+        </div>
+    @endif
 
     <div class="space-y-1.5">
         <label for="calculation_method" class="field-label">Calculation method</label>

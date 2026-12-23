@@ -29,7 +29,7 @@
                     @foreach ($seasons as $season)
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-5 py-4 sm:px-6">
-                                <p class="text-sm font-semibold text-slate-800">Season #{{ $season->id }}</p>
+                                <p class="text-sm font-semibold text-slate-800">Season #{{ $season->season_number }}</p>
                             </td>
                             <td class="px-5 py-4 text-sm text-slate-700">{{ $season->starting_date?->format('M d, Y') }}</td>
                             <td class="px-5 py-4 text-sm text-slate-700">{{ $season->ending_date?->format('M d, Y') }}</td>
@@ -55,8 +55,8 @@
                                                 'id' => $season->id,
                                             ])"
                                             title="Delete procurement season?"
-                                            :message="'Are you sure you want to delete season #' . $season->id . '?'"
-                                            :aria-label="'Delete season #' . $season->id"
+                                            :message="'Are you sure you want to delete season #' . $season->season_number . '?'"
+                                            :aria-label="'Delete season #' . $season->season_number"
                                         />
                                     @endcan
                                 </div>

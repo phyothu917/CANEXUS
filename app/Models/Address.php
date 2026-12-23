@@ -54,7 +54,6 @@ class Address extends BaseModel
         $region = $township?->district?->region;
 
         return collect([
-            $this->street?->name,
             $ward?->name,
             $township?->name,
             $region?->name,

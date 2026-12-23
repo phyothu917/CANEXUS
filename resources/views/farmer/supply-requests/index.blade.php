@@ -33,32 +33,6 @@
                 </a>
             </div>
 
-            {{-- REQUEST SUMMARY --}}
-            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-
-                <div class="rounded-xl border border-[#E7DECD] bg-white p-5 shadow-sm">
-                    <p class="text-sm text-[#8A8F98]">Total Requests</p>
-                    <p class="mt-2 text-2xl font-bold text-[#344054]">
-                        {{ $supplyRequests->total() }}
-                    </p>
-                </div>
-
-                <div class="rounded-xl border border-[#E7DECD] bg-white p-5 shadow-sm">
-                    <p class="text-sm text-[#8A8F98]">Pending Requests</p>
-                    <p class="mt-2 text-2xl font-bold text-amber-600">
-                        {{ $supplyRequests->getCollection()->filter(fn ($request) => $request->statusItem?->key === 'pending')->count() }}
-                    </p>
-                </div>
-
-                <div class="rounded-xl border border-[#E7DECD] bg-white p-5 shadow-sm">
-                    <p class="text-sm text-[#8A8F98]">Accepted Requests</p>
-                    <p class="mt-2 text-2xl font-bold text-green-700">
-                        {{ $supplyRequests->getCollection()->filter(fn ($request) => $request->statusItem?->key === 'accepted')->count() }}
-                    </p>
-                </div>
-
-            </div>
-
             {{-- REQUEST LIST --}}
             <section class="overflow-hidden rounded-2xl border border-[#E7DECD] bg-white shadow-sm">
                 <div class="border-b border-[#EEE9DF] px-5 py-5 sm:px-6">
@@ -156,9 +130,10 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4 text-right">
                                         <a href="{{ route('supply-requests.show', $supplyRequest) }}"
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-[#D8CFBE] px-3 py-2 text-sm font-semibold text-[#725A2C] transition hover:bg-[#FBF6EA]">
-                                            View details
-                                            <x-icon name="arrow-right" class="h-4 w-4" />
+                                            aria-label="View details for request {{ $supplyRequest->request_number }}"
+                                            title="View details"
+                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7DECD] bg-white text-[#725A2C] shadow-sm transition hover:border-[#A47C2D] hover:bg-[#FBF6EA] hover:text-[#A47C2D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A47C2D] focus-visible:ring-offset-2">
+                                            <x-icon name="eye" class="h-4 w-4" />
                                         </a>
                                     </td>
                                 </tr>

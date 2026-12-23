@@ -20,14 +20,18 @@
     $shortLocation = $township?->name
         ? $township->name . ', ' . $regionName
         : $regionName;
-    $totalCapacity = (int) ($season?->total_capacity_tons ?? 0);
-    $acceptedCapacity = $season
-        ? (int) $season->supplyRequests->whereNotNull('accepted_quantity')->sum('accepted_quantity')
-        : 0;
-    $procurementOpen = $season
-        && $season->starting_date?->lessThanOrEqualTo(now())
-        && $season->ending_date?->greaterThanOrEqualTo(now());
-    $status = $procurementOpen ? 'Procurement Open' : 'Coming Soon';
+    $totalCapacity = (float) ($season?->total_capacity_tons ?? 0);
+    $acceptedCapacity = $season?->acceptedQuantityTons() ?? 0;
+    $seasonStatus = $season?->procurementStatus()
+        ?? \App\Models\ProcurementSeason::STATUS_NOT_ANNOUNCED;
+    $procurementOpen = $seasonStatus === \App\Models\ProcurementSeason::STATUS_OPEN;
+    $status = match ($seasonStatus) {
+        \App\Models\ProcurementSeason::STATUS_OPEN => 'Procurement Open',
+        \App\Models\ProcurementSeason::STATUS_UPCOMING => 'Coming Soon',
+        \App\Models\ProcurementSeason::STATUS_CLOSED => 'Season Closed',
+        \App\Models\ProcurementSeason::STATUS_CAPACITY_REACHED => 'Capacity Reached',
+        default => 'Not announced',
+    };
     $seasonName = $season
         ? $season->starting_date->format('M Y') . ' - ' . $season->ending_date->format('M Y')
         : 'Not announced';
@@ -43,7 +47,9 @@
 @section('content')
     @php
         $remainingCapacity = max(0, $totalCapacity - $acceptedCapacity);
-        $allocatedPercent = $totalCapacity > 0 ? round(($acceptedCapacity / $totalCapacity) * 100) : 0;
+        $allocatedPercent = $totalCapacity > 0
+            ? floor(min(100, ($acceptedCapacity / $totalCapacity) * 100) * 100) / 100
+            : 0;
     @endphp
 
     <section class="bg-[#F8F3E9]">
@@ -129,9 +135,9 @@
                 <article class="rounded-lg border border-[#E8E0D1] bg-white px-5 py-4 shadow-sm">
                     <p class="text-[11px] font-medium text-[#81847F]">Remaining Capacity</p>
                     <p class="mt-1.5 text-lg font-bold tracking-tight text-[#263040]">
-                        {{ number_format($remainingCapacity) }} tons
+                        {{ number_format($remainingCapacity, 2) }} tons
                     </p>
-                    <p class="mt-0.5 text-[10px] text-[#9A958A]">of {{ number_format($totalCapacity) }} tons</p>
+                    <p class="mt-0.5 text-[10px] text-[#9A958A]">of {{ number_format($totalCapacity, 2) }} tons</p>
                 </article>
 
                 <article class="rounded-lg border border-[#E8E0D1] bg-white px-5 py-4 shadow-sm">
@@ -157,7 +163,7 @@
                         <div class="flex items-center justify-between gap-4">
                             <h2 id="capacity-heading" class="text-base font-bold text-[#263040]">Capacity Overview</h2>
                             <span class="text-xs font-bold text-[#B18B3E]">
-                                {{ $allocatedPercent }}% allocated
+                                {{ number_format($allocatedPercent, 2) }}% allocated
                             </span>
                         </div>
 
@@ -167,9 +173,9 @@
                         </div>
 
                         <div class="mt-3 flex items-center justify-between text-xs">
-                            <span class="font-bold text-[#B18B3E]">{{ number_format($acceptedCapacity) }} tons
+                            <span class="font-bold text-[#B18B3E]">{{ number_format($acceptedCapacity, 2) }} tons
                                 accepted</span>
-                            <span class="text-[#81847F]">{{ number_format($totalCapacity) }} tons total</span>
+                            <span class="text-[#81847F]">{{ number_format($totalCapacity, 2) }} tons total</span>
                         </div>
                     </div>
 
@@ -312,7 +318,7 @@
                         Submit a supply request to this factory and track its progress through Canexus.
                     </p>
                     <div>
-                        @if ($factory->exists)
+                        @if ($procurementOpen)
                             @auth
                                 <a href="{{ route('supply-requests.create', ['factory' => $factory->id]) }}"
                                     class="mt-5 inline-flex items-center gap-2 rounded bg-[#D4AF53] px-4 py-2 text-xs font-bold text-[#263040] transition hover:bg-[#E2C16B]">
@@ -329,11 +335,13 @@
                         @else
                             <span
                                 class="mt-5 inline-flex rounded bg-gray-300 px-4 py-2 text-xs font-semibold text-gray-600">
-                                Supply Requests Not Available Yet
+                                {{ $status === 'Capacity Reached' ? 'Season Capacity Reached' : $status }}
                             </span>
                         @endif
                     </div>
-                    <p class="mt-4 text-[11px] text-white/50">Login required to submit a request</p>
+                    @if ($procurementOpen)
+                        <p class="mt-4 text-[11px] text-white/50">Login required to submit a request</p>
+                    @endif
                 </section>
             </div>
         </div>

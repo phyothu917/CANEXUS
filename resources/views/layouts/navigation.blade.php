@@ -154,6 +154,13 @@
                             ],
                         ],
                         [
+                            'key' => 'stock-in',
+                            'label' => 'Stock In',
+                            'icon' => 'package-plus',
+                            'route' => 'role.stock-in.index',
+                            'children' => [],
+                        ],
+                        [
                             'key' => 'payments',
                             'label' => 'Payments',
                             'icon' => 'wallet',
@@ -382,6 +389,20 @@
                                         'sidebar-link',
                                         'sidebar-link-active' => request()->routeIs(
                                             'role.factory.supply-requests.*'),
+                                    ])
+                                    :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
+                                    <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />
+                                    <span class="flex-1" :class="{ 'lg:hidden': sidebarCollapsed }">
+                                        {{ $module['label'] }}
+                                    </span>
+                                </a>
+                            @elseif ($module['key'] === 'stock-in')
+                                <a href="{{ route($module['route'], [
+                                    'roleSlug' => $roleSlugs[$activeRole->id],
+                                ]) }}"
+                                    @click="sidebarOpen = false" @class([
+                                        'sidebar-link',
+                                        'sidebar-link-active' => request()->routeIs('role.stock-in.*'),
                                     ])
                                     :title="sidebarCollapsed ? '{{ $module['label'] }}' : null">
                                     <x-icon name="{{ $module['icon'] }}" class="h-[18px] w-[18px] shrink-0" />

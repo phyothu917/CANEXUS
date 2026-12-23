@@ -98,7 +98,7 @@ class DeliveryRecordController extends Controller
 
     public function stockIn(): View
     {
-        $this->authorize('viewAny', DeliveryRecord::class);
+        $this->authorize('viewStockIn', DeliveryRecord::class);
         $user = request()->user();
         abort_unless($user instanceof User, 403);
 

@@ -6,7 +6,7 @@
         <div class="mt-5 space-y-3">
             @forelse ($seasons as $season)
                 <div class="rounded-xl border border-slate-200 p-4">
-                    <p class="text-xs font-medium text-slate-500">Season #{{ $season->id }}</p>
+                    <p class="text-xs font-medium text-slate-500">Season #{{ $season->season_number }}</p>
                     @php
                         $accepted = (float) ($acceptedCaneTons[$season->id] ?? 0);
                         $totalCapacity = (float) ($season->total_capacity_tons ?? 0);
@@ -71,7 +71,7 @@
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <p class="text-sm font-medium text-slate-800">
-                                    Accepted Supply · Season #{{ $request->procurement_season_id }}
+                                    Accepted Supply · Season #{{ $request->procurementSeason?->season_number ?? '—' }}
                                 </p>
                                 <p class="mt-1 text-xs text-slate-500">
                                     {{ $request->farmer?->name ?? 'Unknown farmer' }} ·
@@ -91,7 +91,7 @@
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <p class="text-sm font-medium text-slate-800">
-                                    Season #{{ $change->procurement_season_id }}
+                                    Season #{{ $change->procurementSeason?->season_number ?? '—' }}
                                 </p>
                                 <p class="mt-1 text-xs text-slate-500">
                                     {{ $change->changer?->name ?? 'System' }} ·

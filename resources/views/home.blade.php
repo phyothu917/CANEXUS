@@ -242,7 +242,7 @@
                                 <div>
                                     <p class="text-[11px] font-medium text-[#9A958A]">Annual capacity</p>
                                     <p class="mt-1 text-sm font-bold text-[#344054]">
-                                        {{ number_format((int) ($season?->total_capacity_tons ?? 0)) }}
+                                        {{ number_format((float) ($season?->total_capacity_tons ?? 0), 2) }}
                                         <span class="text-[10px] font-medium text-[#81847F]">tons</span>
                                     </p>
                                 </div>

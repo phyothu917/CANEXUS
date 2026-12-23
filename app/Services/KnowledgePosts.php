@@ -27,7 +27,7 @@ class KnowledgePosts extends Common
     {
         if (request()->routeIs('knowledge.index')) {
             return $this->publishedPosts()
-                ->paginate(6)
+                ->paginate(8)
                 ->withQueryString();
         }
 

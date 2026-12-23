@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Contracts\BaseInterface;
 use App\Traits\HasMedia;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\{BelongsTo, BelongsToMany, HasOne, MorphToMany};
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, BelongsToMany, HasOne, MorphMany, MorphToMany};
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -78,7 +78,7 @@ abstract class Common
         $model = $this->repository->update($id, $data);
 
         $this->handleMedia($model, $media, true);
-        $this->syncRelations($model, $relations);
+        $this->syncRelations($model, $relations, true);
 
         return $model;
     }
@@ -124,12 +124,24 @@ abstract class Common
         return $relations;
     }
 
-    protected function syncRelations(Model $model, array $relations): void
+    protected function syncRelations(Model $model, array $relations, bool $updating = false): void
     {
         foreach ($relations as $relation => $value) {
             if (!method_exists($model, $relation)) continue;
 
             $relationInstance = $model->$relation();
+
+            if ($relationInstance instanceof MorphMany) {
+                $relatedModel = $updating ? $relationInstance->first() : null;
+
+                if ($relatedModel) {
+                    $relatedModel->update((array) $value);
+                } else {
+                    $relationInstance->create((array) $value);
+                }
+
+                continue;
+            }
 
             if ($relationInstance instanceof HasOne) {
                 $relationInstance->create((array) $value);

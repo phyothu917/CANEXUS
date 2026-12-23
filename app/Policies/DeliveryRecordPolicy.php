@@ -12,6 +12,12 @@ class DeliveryRecordPolicy
         return $this->canManageWarehouse($user);
     }
 
+    public function viewStockIn(User $user): bool
+    {
+        return $this->canManageWarehouse($user)
+            || $this->canViewFactoryDeliveryData($user);
+    }
+
     public function create(User $user): bool
     {
         return $this->canManageWarehouse($user);

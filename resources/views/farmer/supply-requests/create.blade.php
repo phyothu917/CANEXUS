@@ -104,6 +104,7 @@
                 estimate: null,
                 estimateStatus: 'idle',
                 estimateError: '',
+                requestedQuantityError: '',
                 estimateWarnings: [],
                 estimateTimer: null,
             
@@ -145,6 +146,7 @@
                     clearTimeout(this.estimateTimer);
                     this.estimate = null;
                     this.estimateError = '';
+                    this.requestedQuantityError = '';
                     this.estimateWarnings = [];
             
                     const township = document.getElementById('township_id').value;
@@ -225,6 +227,7 @@
             
                         if (!response.ok) {
                             const errors = data.errors || {};
+                            this.requestedQuantityError = errors.requested_quantity?.[0] || '';
                             const firstError = Object.values(errors).flat()[0];
             
                             throw new Error(
@@ -404,9 +407,14 @@
                                         name="requested_quantity" value="{{ old('requested_quantity') }}"
                                         pattern="[0-9]+([.][0-9]{1,2})?" required placeholder="e.g. 10"
                                         @input="scheduleEstimate()"
+                                        :aria-invalid="requestedQuantityError ? 'true' : 'false'"
+                                        aria-describedby="requested-quantity-capacity-error"
                                         class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] placeholder:text-[#AAA396] focus:border-[#C49A45] focus:ring-[#C49A45]">
+                                    <p id="requested-quantity-capacity-error" x-show="requestedQuantityError" x-cloak
+                                        role="alert" class="mt-1 text-xs text-red-600"
+                                        x-text="requestedQuantityError"></p>
                                     @error('requested_quantity')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-xs text-red-600" role="alert">{{ $message }}</p>
                                     @enderror
                                 </div>
 

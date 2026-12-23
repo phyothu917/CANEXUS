@@ -8,7 +8,6 @@ use App\Models\DeliveryPayableCost;
 use App\Models\DeliveryRecord;
 use App\Models\FactoryCanePrice;
 use App\Models\FactoryCostSetting;
-use App\Models\FactoryProcurementDistance;
 use App\Models\SupplyRequest;
 use App\Models\Township;
 use App\Models\User;
@@ -82,20 +81,12 @@ class DeliveryPayableCalculationService
             ]);
         }
 
-        $distance = FactoryProcurementDistance::query()
-            ->where('factory_id', $factoryId)
-            ->where('township_id', $township->id)
-            ->where('is_active', true)
-            ->first();
-        $distanceMiles = $distance ? (float) $distance->distance_miles : null;
-
         $transportAmount = $this->calculateCost(
             $transport,
             $netWeight,
-            $distanceMiles,
             'transport'
         );
-        $laborAmount = $this->calculateCost($labor, $netWeight, null, 'labor');
+        $laborAmount = $this->calculateCost($labor, $netWeight, 'labor');
         $grossAmount = round($netWeight * (float) $canePrice->price_per_ton, 2);
         $totalDeductions = round($transportAmount + $laborAmount, 2);
         $netPayable = round($grossAmount - $totalDeductions, 2);
@@ -119,8 +110,8 @@ class DeliveryPayableCalculationService
         ]);
 
         $payable->costs()->createMany([
-            $this->costSnapshot($transport, $transportAmount, $netWeight, $distanceMiles),
-            $this->costSnapshot($labor, $laborAmount, $netWeight, null),
+            $this->costSnapshot($transport, $transportAmount, $netWeight),
+            $this->costSnapshot($labor, $laborAmount, $netWeight),
         ]);
 
         return $payable;
@@ -179,10 +170,9 @@ class DeliveryPayableCalculationService
     private function calculateCost(
         FactoryCostSetting $setting,
         float $weight,
-        ?float $distanceMiles,
         string $costType
     ): float {
-        $method = $setting->calculation_method;
+        $method = $setting->effectiveCalculationMethod();
         $rate = (float) $setting->rate;
 
         if ($method === FactoryCostSetting::METHOD_PER_TON) {
@@ -193,34 +183,6 @@ class DeliveryPayableCalculationService
             return round($rate, 2);
         }
 
-        if (
-            $costType === 'transport'
-            && $method === FactoryCostSetting::METHOD_PER_MILE
-            && $distanceMiles !== null
-        ) {
-            return round($distanceMiles * $rate, 2);
-        }
-
-        if (
-            $costType === 'transport'
-            && $method === FactoryCostSetting::METHOD_PER_TON_MILE
-            && $distanceMiles !== null
-        ) {
-            return round($weight * $distanceMiles * $rate, 2);
-        }
-
-        if (
-            $costType === 'transport'
-            && in_array($method, [
-                FactoryCostSetting::METHOD_PER_MILE,
-                FactoryCostSetting::METHOD_PER_TON_MILE,
-            ], true)
-        ) {
-            throw ValidationException::withMessages([
-                'cost_settings' => 'The effective transport setting requires an active procurement distance for this township.',
-            ]);
-        }
-
         throw ValidationException::withMessages([
             'cost_settings' => "The effective {$costType} calculation method is not supported.",
         ]);
@@ -229,23 +191,16 @@ class DeliveryPayableCalculationService
     private function costSnapshot(
         FactoryCostSetting $setting,
         float $amount,
-        float $weight,
-        ?float $distanceMiles
+        float $weight
     ): array {
-        $method = $setting->calculation_method;
+        $method = $setting->effectiveCalculationMethod();
         $basis = match ($method) {
             FactoryCostSetting::METHOD_PER_TON => $weight,
-            FactoryCostSetting::METHOD_PER_MILE => $distanceMiles,
-            FactoryCostSetting::METHOD_PER_TON_MILE => $distanceMiles === null
-                ? null
-                : $weight * $distanceMiles,
             FactoryCostSetting::METHOD_PER_TRIP => 1,
             default => null,
         };
         $unit = match ($method) {
             FactoryCostSetting::METHOD_PER_TON => 'ton',
-            FactoryCostSetting::METHOD_PER_MILE => 'mile',
-            FactoryCostSetting::METHOD_PER_TON_MILE => 'ton-mile',
             FactoryCostSetting::METHOD_PER_TRIP => 'trip',
             default => null,
         };

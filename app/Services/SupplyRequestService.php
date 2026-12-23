@@ -8,6 +8,7 @@ use App\Events\SupplyRequestReviewed;
 use App\Events\SupplyRequestSubmitted;
 use App\Http\Requests\SupplyRequestIndexRequest;
 use App\Models\Factory;
+use App\Models\ProcurementSeason;
 use App\Models\SupplyRequest;
 use App\Models\Township;
 use App\Models\User;
@@ -53,6 +54,10 @@ class SupplyRequestService extends Common
     ): array {
         $this->ensureFarmer($farmer);
         $this->ensureActiveFactory($factory);
+        $this->ensureQuantityWithinSeasonCapacity(
+            $this->supplyRequestRepository->getLatestProcurementSeason($factory),
+            $quantity
+        );
 
         return $this->estimateService->calculate(
             $factory,
@@ -70,6 +75,17 @@ class SupplyRequestService extends Common
         $this->ensureFarmer($farmer);
         $this->ensureActiveFactory($factory);
 
+        $season = $this->supplyRequestRepository->getLatestProcurementSeason($factory);
+
+        if (! $season) {
+            throw ValidationException::withMessages([
+                'factory' => 'This factory has no procurement season available for supply requests.',
+            ]);
+        }
+
+        $requestedQuantity = (float) $data['requested_quantity'];
+        $this->ensureQuantityWithinSeasonCapacity($season, $requestedQuantity);
+
         $township = $this->supplyRequestRepository
             ->findTownshipById((int) $data['township_id']);
 
@@ -77,21 +93,13 @@ class SupplyRequestService extends Common
         $estimate = null;
 
         if ($eligibleTownships->contains('id', $township->id)) {
-            try {
-                $estimate = $this->estimateForFactory(
-                    $farmer,
-                    $factory,
-                    $township,
-                    (float) $data['requested_quantity'],
-                    (string) $data['expected_harvest_date']
-                );
-            } catch (ValidationException $exception) {
-                $distanceErrors = $exception->errors()['township_id'] ?? [];
-
-                if (! in_array(SupplyRequestEstimateService::MISSING_DISTANCE_MESSAGE, $distanceErrors, true)) {
-                    throw $exception;
-                }
-            }
+            $estimate = $this->estimateForFactory(
+                $farmer,
+                $factory,
+                $township,
+                $requestedQuantity,
+                (string) $data['expected_harvest_date']
+            );
         }
 
         $farm = null;
@@ -115,14 +123,6 @@ class SupplyRequestService extends Common
             }
 
             $farmLocation = $farmAddress?->address_line ?: $farm->farm_name;
-        }
-
-        $season = $this->supplyRequestRepository->getLatestProcurementSeason($factory);
-
-        if (! $season) {
-            throw ValidationException::withMessages([
-                'factory' => 'This factory has no procurement season available for supply requests.',
-            ]);
         }
 
         $paymentDetails = [
@@ -156,7 +156,17 @@ class SupplyRequestService extends Common
             $attributes['additional_information']
         );
 
-        $supplyRequest = DB::transaction(function () use ($attributes, $paymentDetails) {
+        $supplyRequest = DB::transaction(function () use (
+            $attributes,
+            $paymentDetails,
+            $season,
+            $requestedQuantity
+        ) {
+            $lockedSeason = ProcurementSeason::query()
+                ->lockForUpdate()
+                ->findOrFail($season->id);
+            $this->ensureQuantityWithinSeasonCapacity($lockedSeason, $requestedQuantity);
+
             $supplyRequest = $this->supplyRequestRepository
                 ->create($attributes);
 
@@ -169,6 +179,13 @@ class SupplyRequestService extends Common
         event(new SupplyRequestSubmitted($supplyRequest));
 
         return $supplyRequest;
+    }
+
+    public function isSeasonAtCapacity(Factory $factory): bool
+    {
+        return $this->supplyRequestRepository
+            ->getLatestProcurementSeason($factory)
+            ?->capacityReached() ?? false;
     }
 
     public function getIndexData(): array
@@ -355,6 +372,29 @@ class SupplyRequestService extends Common
         abort_unless($factory->is_active, 404);
     }
 
+    private function ensureQuantityWithinSeasonCapacity(
+        ?ProcurementSeason $season,
+        float $requestedQuantity
+    ): void
+    {
+        $remainingCapacity = $season?->remainingCapacityTons();
+
+        if ($remainingCapacity === null) {
+            return;
+        }
+
+        if ($requestedQuantity > $remainingCapacity) {
+            throw ValidationException::withMessages([
+                'requested_quantity' => $remainingCapacity > 0
+                    ? sprintf(
+                        'Only %s tons of seasonal capacity remain. Reduce the requested quantity to continue.',
+                        number_format($remainingCapacity, 2)
+                    )
+                    : 'This factory has reached its seasonal procurement capacity and is no longer accepting supply requests.',
+            ]);
+        }
+    }
+
     private function ensureFarmer(User $farmer): void
     {
         abort_unless(strtolower($farmer->role?->name ?? '') === 'user', 403);
@@ -393,6 +433,30 @@ class SupplyRequestService extends Common
                 && (float) $attributes['accepted_quantity'] > (float) $lockedRequest->requested_quantity
             ) {
                 abort(422, 'Accepted quantity cannot exceed the requested quantity.');
+            }
+
+            if ($attributes['status_id'] === $this->statusId('accepted')) {
+                $season = ProcurementSeason::query()
+                    ->lockForUpdate()
+                    ->findOrFail($lockedRequest->procurement_season_id);
+
+                if ($season->total_capacity_tons !== null) {
+                    $acceptedTons = $season->supplyRequests()
+                        ->whereNotNull('accepted_quantity')
+                        ->lockForUpdate()
+                        ->get(['id', 'accepted_quantity'])
+                        ->sum('accepted_quantity');
+                    $remainingCapacity = max(0, (float) $season->total_capacity_tons - (float) $acceptedTons);
+
+                    if ((float) $attributes['accepted_quantity'] > $remainingCapacity) {
+                        throw ValidationException::withMessages([
+                            'accepted_quantity' => sprintf(
+                                'Only %s tons remain in this procurement season.',
+                                number_format($remainingCapacity, 2)
+                            ),
+                        ]);
+                    }
+                }
             }
 
             $this->supplyRequestRepository->update($lockedRequest->id, array_merge($attributes, [

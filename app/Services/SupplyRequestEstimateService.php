@@ -6,15 +6,12 @@ use App\Contracts\FactoryCanePriceInterface;
 use App\Models\Factory;
 use App\Models\FactoryCostSetting;
 use App\Models\FactoryProcurementArea;
-use App\Models\FactoryProcurementDistance;
 use App\Models\Township;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class SupplyRequestEstimateService
 {
-    public const MISSING_DISTANCE_MESSAGE = 'No active procurement distance is configured for this township.';
-
     public function __construct(
         private readonly FactoryCanePriceInterface $factoryCanePrices
     ) {}
@@ -78,18 +75,7 @@ class SupplyRequestEstimateService
             ]);
         }
 
-        // 2. Retrieve the township distance when one is configured.
-        $distanceSetting = FactoryProcurementDistance::query()
-            ->where('factory_id', $factory->id)
-            ->where('township_id', $township->id)
-            ->where('is_active', true)
-            ->first();
-
-        $distanceMiles = $distanceSetting
-            ? (float) $distanceSetting->distance_miles
-            : null;
-
-        // 3. Retrieve effective cost settings.
+        // 2. Retrieve effective cost settings.
         $canePrice = $this->factoryCanePrices->findEffectiveForFactory(
             (int) $factory->id,
             Carbon::parse($date)
@@ -129,14 +115,13 @@ class SupplyRequestEstimateService
         }
 
         // 4. Validate calculation methods.
+        $transportMethod = $transport->effectiveCalculationMethod();
         $transportMethods = [
             FactoryCostSetting::METHOD_PER_TON,
-            FactoryCostSetting::METHOD_PER_MILE,
-            FactoryCostSetting::METHOD_PER_TON_MILE,
             FactoryCostSetting::METHOD_PER_TRIP,
         ];
 
-        if (!in_array($transport->calculation_method, $transportMethods, true)) {
+        if (!in_array($transportMethod, $transportMethods, true)) {
             throw ValidationException::withMessages([
                 'transport' => 'The configured transport calculation method is not supported.',
             ]);
@@ -153,21 +138,7 @@ class SupplyRequestEstimateService
             ]);
         }
 
-        $distanceDependentMethods = [
-            FactoryCostSetting::METHOD_PER_MILE,
-            FactoryCostSetting::METHOD_PER_TON_MILE,
-        ];
-
-        if (
-            $distanceMiles === null
-            && in_array($transport->calculation_method, $distanceDependentMethods, true)
-        ) {
-            throw ValidationException::withMessages([
-                'township_id' => self::MISSING_DISTANCE_MESSAGE,
-            ]);
-        }
-
-        // 5. Calculate gross cane amount.
+        // 3. Calculate gross cane amount.
         $canePriceRate = (float) $canePrice->price_per_ton;
 
         $grossAmount = round(
@@ -175,20 +146,12 @@ class SupplyRequestEstimateService
             2
         );
 
-        // 6. Calculate estimated transport cost.
+        // 4. Calculate estimated transport cost.
         $transportRate = (float) $transport->rate;
-        $transportMethod = $transport->calculation_method;
-        $distanceForCalculation = $distanceMiles ?? 0.0;
 
         $transportCost = match ($transportMethod) {
             FactoryCostSetting::METHOD_PER_TON =>
             $requestedQuantity * $transportRate,
-
-            FactoryCostSetting::METHOD_PER_MILE =>
-            $distanceForCalculation * $transportRate,
-
-            FactoryCostSetting::METHOD_PER_TON_MILE =>
-            $requestedQuantity * $distanceForCalculation * $transportRate,
 
             FactoryCostSetting::METHOD_PER_TRIP =>
             $estimatedTrips !== null
@@ -200,7 +163,7 @@ class SupplyRequestEstimateService
 
         $transportCost = round($transportCost, 2);
 
-        // 7. Calculate estimated labor cost.
+        // 5. Calculate estimated labor cost.
         $laborRate = (float) $labor->rate;
         $laborMethod = $labor->calculation_method;
 
@@ -218,7 +181,7 @@ class SupplyRequestEstimateService
 
         $laborCost = round($laborCost, 2);
 
-        // 8. Calculate estimated amount to receive.
+        // 6. Calculate estimated amount to receive.
         $netAmount = round(
             $grossAmount
                 - $transportCost
@@ -243,13 +206,13 @@ class SupplyRequestEstimateService
             $warnings[] = 'Labor cost is excluded because the estimated trip count is not available.';
         }
 
-        // 9. Return calculation results and database snapshots.
+        // 7. Return calculation results and database snapshots.
         return [
             'currency' => $currency,
 
             'requested_quantity' => $requestedQuantity,
 
-            'distance_miles' => $distanceMiles,
+            'distance_miles' => null,
 
             'cane_price_per_ton' => $canePriceRate,
             'gross_amount' => $grossAmount,
@@ -271,7 +234,7 @@ class SupplyRequestEstimateService
             'warnings' => $warnings,
 
             'snapshot' => [
-                'estimated_distance_miles' => $distanceMiles,
+                'estimated_distance_miles' => null,
                 'estimated_currency' => $currency,
                 'estimated_cane_price_per_ton' => $canePriceRate,
                 'estimated_transport_cost_method' => $transportMethod,
