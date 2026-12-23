@@ -51,6 +51,10 @@
             <path d="m6 9 6 6 6-6" />
         @break
 
+        @case('chevron-up')
+            <path d="m18 15-6-6-6 6" />
+        @break
+
         @case('chevron-right')
             <path d="m9 18 6-6-6-6" />
         @break

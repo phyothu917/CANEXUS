@@ -63,7 +63,7 @@
     @endphp
 
     <section class="min-h-screen bg-[#F8F3E9] py-8 sm:py-10">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto px-4 sm:px-6 lg:px-8" style="max-width: 1436px;">
 
             <nav class="mb-6 text-xs font-medium text-[#7B7D78]">
                 <a href="{{ route('home') }}" class="hover:text-[#A47C2D]">Home</a>

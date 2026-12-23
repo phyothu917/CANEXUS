@@ -24,7 +24,7 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
 
     public function incomingTrips(User $user): Collection
     {
-        return $this->tripsWithStatus($user, 'in_transit');
+        return $this->tripsWithStatus($user, ['in_transit', 'arrived']);
     }
 
     public function tripsAwaitingWeighing(User $user): Collection
@@ -194,7 +194,7 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
 
     private function tripsWithStatus(
         User $user,
-        string $statusKey,
+        string|array $statusKey,
         bool $withoutDeliveryRecord = false
     ): Collection {
         $factoryIds = $this->factoryIdsFor($user);
@@ -213,7 +213,7 @@ class DeliveryRecordRepository extends BaseRepository implements DeliveryRecordI
             ])
             ->whereHas('supplyRequest', fn (Builder $query) => $query
                 ->whereIn('factory_id', $factoryIds))
-            ->whereHas('status', fn (Builder $query) => $query->where('key', $statusKey))
+            ->whereHas('status', fn (Builder $query) => $query->whereIn('key', (array) $statusKey))
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 

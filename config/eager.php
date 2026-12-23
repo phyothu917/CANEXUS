@@ -586,7 +586,8 @@ return [
             'eager_load' => [
                 'supplyRequest:id,farmer_id,factory_id,request_number,status_id',
                 'transportTeam:id,factory_id,name,status_id',
-                'driverTeamMember:id,transport_team_id,factory_membership_id,vehicle_id,status_id',
+                'driverTeamMember:id,transport_team_id,factory_membership_id,vehicle_id,status_id,name,phone',
+                'driverTeamMember.factoryMembership.user:id,first_name,middle_name,last_name,email,phone',
                 'vehicle:id,factory_id,registration_number,vehicle_type,capacity_tons,status_id',
                 'status:id,key,value,label',
                 'assigner:id,first_name,middle_name,last_name,email',

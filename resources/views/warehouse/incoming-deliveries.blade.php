@@ -11,7 +11,7 @@
                 Incoming Deliveries
             </h2>
             <p class="mt-2 text-sm text-slate-500">
-                Confirm when an in-transit trip arrives. Confirmed trips will be available in Weighing Operations.
+                Confirm when an in-transit trip arrives. Confirmed trips remain here until weighing is complete.
             </p>
         </div>
 
@@ -24,8 +24,8 @@
             @else
                 <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div>
-                        <h3 class="text-sm font-semibold text-slate-900">Trips in transit</h3>
-                        <p class="mt-1 text-sm text-slate-500">Review the transport details and confirm each arrival.</p>
+                        <h3 class="text-sm font-semibold text-slate-900">Incoming trips</h3>
+                        <p class="mt-1 text-sm text-slate-500">Review transport details and confirm arrivals. Arrived trips stay visible until weighed.</p>
                     </div>
                     <span
                         class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
@@ -35,7 +35,7 @@
                 </div>
                 <div data-arrival-table-wrapper class="overflow-x-auto">
                     <table data-arrival-table class="min-w-[72rem] w-full text-sm">
-                        <caption class="sr-only">Trips currently in transit and awaiting arrival confirmation</caption>
+                        <caption class="sr-only">Trips in transit and trips confirmed arrived but still awaiting weighing</caption>
                         <thead
                             class="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <tr>
@@ -92,23 +92,33 @@
                                         <span class="ml-1 text-xs text-slate-500">tons</span>
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
-                                        <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
-                                            In Transit
-                                        </span>
+                                        @if ($trip->status?->key === 'arrived')
+                                            <span data-trip-status class="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-700">
+                                                Arrived / Collected
+                                            </span>
+                                        @else
+                                            <span data-trip-status class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                                                In Transit
+                                            </span>
+                                        @endif
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-right">
-                                        <form method="POST" data-arrival-form
-                                            action="{{ route('role.incoming-deliveries.arrive', [
-                                                'roleSlug' => request()->route('roleSlug'),
-                                                'tripAssignmentId' => $trip->id,
-                                            ]) }}">
-                                            @csrf
-                                            <button type="submit"
-                                                class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
-                                                <x-icon name="check-circle" class="h-4 w-4" />
-                                                Confirm arrival / Collected
-                                            </button>
-                                        </form>
+                                    <td data-trip-action class="whitespace-nowrap px-5 py-4 text-right">
+                                        @if ($trip->status?->key === 'in_transit')
+                                            <form method="POST" data-arrival-form
+                                                action="{{ route('role.incoming-deliveries.arrive', [
+                                                    'roleSlug' => request()->route('roleSlug'),
+                                                    'tripAssignmentId' => $trip->id,
+                                                ]) }}">
+                                                @csrf
+                                                <button type="submit"
+                                                    class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
+                                                    <x-icon name="check-circle" class="h-4 w-4" />
+                                                    Confirm arrival / Collected
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="text-xs font-medium text-teal-700">Ready for weighing</span>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -159,12 +169,16 @@
                         throw new Error(result.message || 'Could not confirm this delivery.');
                     }
 
-                    row.remove();
-                    if (!table.querySelector('[data-trip-row]')) {
-                        const emptyTemplate = document.querySelector('[data-arrival-empty-template]');
-                        table.closest('[data-arrival-table-wrapper]')
-                            .replaceWith(emptyTemplate.content.cloneNode(true));
-                    }
+                    const status = row.querySelector('[data-trip-status]');
+                    status.textContent = 'Arrived / Collected';
+                    status.className =
+                        'rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-700';
+
+                    const actionCell = row.querySelector('[data-trip-action]');
+                    const readyMessage = document.createElement('span');
+                    readyMessage.className = 'text-xs font-medium text-teal-700';
+                    readyMessage.textContent = 'Ready for weighing';
+                    actionCell.replaceChildren(readyMessage);
 
                     feedback.textContent = result.message;
                     feedback.className =

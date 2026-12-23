@@ -54,15 +54,8 @@
                     </div>
                 </div>
 
-                    <form method="POST" action="{{ route('role.weighing.record', ['roleSlug' => request()->route('roleSlug')]) }}"
-                    x-data="{
-                        grossWeight: @js(old('trip_assignment_id') == $trip->id ? old('gross_weight_tons', '') : ''),
-                        tareWeight: @js(old('trip_assignment_id') == $trip->id ? old('tare_weight_tons', '') : ''),
-                        get netWeight() {
-                            if (this.grossWeight === '' || this.tareWeight === '') return '—';
-                            return (Number(this.grossWeight) - Number(this.tareWeight)).toFixed(2);
-                        }
-                    }"
+                    <form method="POST" data-weight-form
+                    action="{{ route('role.weighing.record', ['roleSlug' => request()->route('roleSlug')]) }}"
                     class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5 sm:p-6">
                     @csrf
                     <input type="hidden" name="trip_assignment_id" value="{{ $trip->id }}">
@@ -70,21 +63,24 @@
                     <label class="block text-sm font-medium text-slate-700">
                         Gross weight (tons) *
                         <input type="number" name="gross_weight_tons" min="0.01" step="0.01" required
-                            x-model.number="grossWeight"
+                            data-gross-weight
+                            value="{{ old('trip_assignment_id') == $trip->id ? old('gross_weight_tons', '') : '' }}"
                             class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-amber-500 focus:ring-amber-500">
                     </label>
 
                     <label class="block text-sm font-medium text-slate-700">
                         Tare weight (tons) *
                         <input type="number" name="tare_weight_tons" min="0" step="0.01" required
-                            x-model.number="tareWeight"
+                            data-tare-weight
+                            value="{{ old('trip_assignment_id') == $trip->id ? old('tare_weight_tons', '') : '' }}"
                             class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-amber-500 focus:ring-amber-500">
                     </label>
 
                     <div class="block text-sm font-medium text-slate-700">
                         Net weight (tons)
-                        <p x-text="netWeight"
+                        <p data-net-weight
                             class="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900">
+                            —
                         </p>
                     </div>
 
@@ -111,6 +107,27 @@
             </div>
         @endforelse
     </section>
+
+    <script>
+        document.querySelectorAll('[data-weight-form]').forEach((form) => {
+            const grossWeight = form.querySelector('[data-gross-weight]');
+            const tareWeight = form.querySelector('[data-tare-weight]');
+            const netWeight = form.querySelector('[data-net-weight]');
+
+            const updateNetWeight = () => {
+                if (grossWeight.value === '' || tareWeight.value === '') {
+                    netWeight.textContent = '—';
+                    return;
+                }
+
+                netWeight.textContent = (Number(grossWeight.value) - Number(tareWeight.value)).toFixed(2);
+            };
+
+            grossWeight.addEventListener('input', updateNetWeight);
+            tareWeight.addEventListener('input', updateNetWeight);
+            updateNetWeight();
+        });
+    </script>
 
     @if ($weighbridgeTicket = session('weighbridgeTicket'))
         <x-modal name="weighbridge-ticket" :show="true" maxWidth="lg">

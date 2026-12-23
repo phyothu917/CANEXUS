@@ -763,7 +763,7 @@
                                     </span>
                                     <div>
                                         <h3 class="text-sm font-bold text-[#344054]">Phone</h3>
-                                        <p class="mt-1 text-sm text-[#81847F]">+95 9 XXX XXX XXX</p>
+                                        <p class="mt-1 text-sm text-[#81847F]">+95 9 981 692 696</p>
                                     </div>
                                 </div>
 
@@ -774,7 +774,7 @@
                                     </span>
                                     <div>
                                         <h3 class="text-sm font-bold text-[#344054]">Email</h3>
-                                        <p class="mt-1 text-sm text-[#81847F]">contact@example.com</p>
+                                        <p class="mt-1 text-sm text-[#81847F]">phyo223@canexus.com</p>
                                     </div>
                                 </div>
                             </div>

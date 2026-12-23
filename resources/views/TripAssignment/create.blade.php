@@ -68,6 +68,26 @@
                         </div>
 
                         <div class="space-y-1.5">
+                            <label for="vehicle_id" class="field-label">Vehicle</label>
+                            <select id="vehicle_id" name="vehicle_id" class="form-input w-full" required>
+                                <option value="">Select vehicle</option>
+                                @foreach ($vehicles as $vehicle)
+                                    <option value="{{ $vehicle->id }}"
+                                        data-capacity="{{ $vehicle->capacity_tons }}"
+                                        @selected(old('vehicle_id') == $vehicle->id)>
+                                        {{ $vehicle->registration_number }}
+                                        — {{ number_format((float) $vehicle->capacity_tons, 2) }} tons
+                                        — {{ $vehicle->factory?->name ?: 'Unknown factory' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('vehicle_id')" />
+                            @if ($vehicles->isEmpty())
+                                <p class="text-xs text-amber-700">No available vehicles. Vehicles in an in-transit trip cannot be assigned again.</p>
+                            @endif
+                        </div>
+
+                        <div class="space-y-1.5">
                             <label for="planned_tonnage" class="field-label">Planned tonnage</label>
                             <input id="planned_tonnage" name="planned_tonnage" type="number" min="0.01" step="0.01"
                                 value="{{ old('planned_tonnage') }}" class="form-input w-full" required>
@@ -79,24 +99,6 @@
                             <input id="scheduled_at" name="scheduled_at" type="datetime-local"
                                 value="{{ old('scheduled_at') }}" class="form-input w-full" required>
                             <x-input-error :messages="$errors->get('scheduled_at')" />
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="vehicle_id" class="field-label">Vehicle</label>
-                            <select id="vehicle_id" name="vehicle_id" class="form-input w-full" required>
-                                <option value="">Select vehicle</option>
-                                @foreach ($vehicles as $vehicle)
-                                    <option value="{{ $vehicle->id }}" @selected(old('vehicle_id') == $vehicle->id)>
-                                        {{ $vehicle->registration_number }}
-                                        — {{ number_format((float) $vehicle->capacity_tons, 2) }} tons
-                                        — {{ $vehicle->factory?->name ?: 'Unknown factory' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <x-input-error :messages="$errors->get('vehicle_id')" />
-                            @if ($vehicles->isEmpty())
-                                <p class="text-xs text-amber-700">No available vehicles. Vehicles in an in-transit trip cannot be assigned again.</p>
-                            @endif
                         </div>
 
                         <div class="space-y-1.5 sm:col-span-2">
@@ -122,6 +124,22 @@
         const teamInput = document.getElementById('transport_team_id');
         const scheduledAtInput = document.getElementById('scheduled_at');
         const tonnageInput = document.getElementById('planned_tonnage');
+        const vehicleSelect = document.getElementById('vehicle_id');
+        let remainingTonnage = 0;
+
+        const updatePlannedTonnage = () => {
+            const selectedVehicle = vehicleSelect?.options[vehicleSelect.selectedIndex];
+            const vehicleCapacity = Number(selectedVehicle?.dataset.capacity || 0);
+
+            if (vehicleCapacity > 0 && remainingTonnage > 0) {
+                tonnageInput.value = Math.min(vehicleCapacity, remainingTonnage).toFixed(2);
+                return;
+            }
+
+            if (remainingTonnage > 0) {
+                tonnageInput.value = remainingTonnage.toFixed(2);
+            }
+        };
 
         requestSelect?.addEventListener('change', function () {
             const selectedOption = this.options[this.selectedIndex];
@@ -133,13 +151,15 @@
 
             const acceptedQuantity = Number(selectedOption?.dataset.acceptedQuantity || 0);
             const assignedTonnage = Number(selectedOption?.dataset.assignedTonnage || 0);
-            const remainingTonnage = Math.max(0, acceptedQuantity - assignedTonnage);
+            remainingTonnage = Math.max(0, acceptedQuantity - assignedTonnage);
 
             if (acceptedQuantity > 0) {
-                tonnageInput.value = remainingTonnage.toFixed(2);
                 tonnageInput.max = remainingTonnage.toFixed(2);
+                updatePlannedTonnage();
             }
         });
+
+        vehicleSelect?.addEventListener('change', updatePlannedTonnage);
         requestSelect?.dispatchEvent(new Event('change'));
     </script>
 @endsection
