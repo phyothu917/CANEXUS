@@ -57,6 +57,8 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($transportteammemberservice as $member)
                                 @php($isActive = $member->status?->key === 'active')
+                                @php($isInTransit = $isActive && $member->tripAssignments->isNotEmpty())
+                                @php($statusLabel = $isInTransit ? 'In Transit' : ($member->status?->label ?? $member->status?->value ?? '—'))
                                 <tr class="transition-colors hover:bg-slate-50/70">
                                     <td class="px-5 py-4 sm:px-6">
                                         <div class="flex items-center gap-3">
@@ -94,15 +96,17 @@
                                     <td class="px-5 py-4">
                                         <span @class([
                                             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
-                                            'bg-emerald-50 text-emerald-700' => $isActive,
+                                            'bg-blue-50 text-blue-700' => $isInTransit,
+                                            'bg-emerald-50 text-emerald-700' => $isActive && ! $isInTransit,
                                             'bg-slate-100 text-slate-600' => ! $isActive,
                                         ])>
                                             <span @class([
                                                 'h-1.5 w-1.5 rounded-full',
-                                                'bg-emerald-500' => $isActive,
+                                                'bg-blue-500' => $isInTransit,
+                                                'bg-emerald-500' => $isActive && ! $isInTransit,
                                                 'bg-slate-400' => ! $isActive,
                                             ])></span>
-                                            {{ $member->status?->label ?? $member->status?->value ?? '—' }}
+                                            {{ $statusLabel }}
                                         </span>
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">

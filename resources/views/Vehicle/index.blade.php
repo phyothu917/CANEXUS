@@ -22,14 +22,14 @@
                 <p class="mt-1 text-xs text-slate-500">Ready for assignment</p>
             </article>
             <article class="surface-card p-4">
-                <p class="text-xs font-medium text-slate-500">Assigned vehicles</p>
-                <p class="mt-2 text-2xl font-semibold tracking-tight text-blue-700">{{ $vehicleStats['assigned'] }}</p>
-                <p class="mt-1 text-xs text-slate-500">Assigned to active drivers</p>
+                <p class="text-xs font-medium text-slate-500">In Transit vehicles</p>
+                <p class="mt-2 text-2xl font-semibold tracking-tight text-blue-700">{{ $vehicleStats['in_use'] }}</p>
+                <p class="mt-1 text-xs text-slate-500">Currently on active trips</p>
             </article>
             <article class="surface-card p-4">
                 <p class="text-xs font-medium text-slate-500">Unavailable</p>
                 <p class="mt-2 text-2xl font-semibold tracking-tight text-amber-700">{{ $vehicleStats['unavailable'] }}</p>
-                <p class="mt-1 text-xs text-slate-500">Inactive or other status</p>
+                <p class="mt-1 text-xs text-slate-500">Vehicle status is not active</p>
             </article>
         </div>
 
@@ -39,7 +39,7 @@
                     <h3 id="vehicle-availability-heading" class="text-sm font-semibold text-slate-900">
                         Vehicle availability overview
                     </h3>
-                    <p class="mt-1 text-xs text-slate-500">Availability is based on vehicle status and active driver assignment.</p>
+                    <p class="mt-1 text-xs text-slate-500">Availability reflects vehicle status and currently in-progress trips.</p>
                 </div>
                 @can('create', \App\Models\Vehicle::class)
                     <a class="btn-primary" href="{{ route('role.vehicles.create', ['roleSlug' => request()->route('roleSlug')]) }}">
@@ -52,7 +52,7 @@
             <div class="mt-5 flex h-2.5 overflow-hidden rounded-full bg-slate-100" role="img"
                 aria-label="Vehicle availability distribution">
                 <span class="bg-emerald-500" style="width: {{ $vehicleStats['available_percent'] }}%"></span>
-                <span class="bg-blue-500" style="width: {{ $vehicleStats['assigned_percent'] }}%"></span>
+                <span class="bg-blue-500" style="width: {{ $vehicleStats['in_use_percent'] }}%"></span>
                 <span class="bg-amber-400" style="width: {{ $vehicleStats['unavailable_percent'] }}%"></span>
             </div>
             <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-600">
@@ -62,7 +62,7 @@
                 </span>
                 <span class="inline-flex items-center gap-2">
                     <span class="h-2 w-2 rounded-full bg-blue-500"></span>
-                    Assigned: {{ $vehicleStats['assigned'] }}
+                    In Transit: {{ $vehicleStats['in_use'] }}
                 </span>
                 <span class="inline-flex items-center gap-2">
                     <span class="h-2 w-2 rounded-full bg-amber-400"></span>
@@ -136,10 +136,12 @@
                             @foreach ($vehicleservice as $vehicle)
                                 @php
                                     $currentMember = $vehicle->transportTeamMembers->first(
-                                        fn ($member) => $member->status?->key === 'active',
+                                        fn ($member) => $member->status?->key === 'active'
+                                            && $member->factoryMembership?->status === \App\Models\FactoryMembership::STATUS_ACTIVE,
                                     );
                                     $isActive = $vehicle->status?->key === 'active';
-                                    $availability = $isActive && ! $currentMember ? 'Available' : 'Not Available';
+                                    $isInUse = $vehicle->tripAssignments->isNotEmpty();
+                                    $availability = ! $isActive ? 'Unavailable' : ($isInUse ? 'In Transit' : 'Available');
                                 @endphp
                                 <tr class="transition-colors hover:bg-slate-50">
                                     <td class="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-900 sm:px-6">
@@ -166,11 +168,10 @@
                                     </td>
                                     <td class="px-5 py-4">
                                         @php
-                                            $availabilityClass = match (strtolower($availability)) {
+                                            $availabilityClass = match (str_replace(' ', '_', strtolower($availability))) {
                                                 'available' => 'bg-emerald-100 text-emerald-800',
-                                                'assigned' => 'bg-blue-100 text-blue-800',
-                                                'maintenance' => 'bg-amber-100 text-amber-800',
-                                                default => 'bg-slate-100 text-slate-700',
+                                                'in_transit' => 'bg-blue-100 text-blue-800',
+                                                default => 'bg-amber-100 text-amber-800',
                                             };
                                         @endphp
                                         <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $availabilityClass }}">

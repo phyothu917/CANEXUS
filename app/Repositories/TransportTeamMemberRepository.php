@@ -14,6 +14,23 @@ class TransportTeamMemberRepository extends TransportManagementRepository implem
         parent::__construct('TransportTeamMember');
     }
 
+    public function getIndexData(
+        User $user,
+        string $serviceName,
+        ?string $factoryRelation,
+        array $filters
+    ): array {
+        $data = parent::getIndexData($user, $serviceName, $factoryRelation, $filters);
+        $data[$serviceName]->getCollection()->load([
+            'factoryMembership.user',
+            'transportTeam.leaderMembership.user',
+            'status',
+            'tripAssignments' => fn ($query) => $query->inTransit(),
+        ]);
+
+        return $data;
+    }
+
     public function getVehiclesForDriver(User $user): Collection
     {
         return $this->query()

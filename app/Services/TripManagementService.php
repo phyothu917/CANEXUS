@@ -149,8 +149,7 @@ class TripManagementService extends Common
                     $query->where('driver_team_member_id', $driver->id)
                         ->orWhere('vehicle_id', $vehicle->id);
                 })
-                ->whereHas('status', fn ($query) => $query
-                    ->whereIn('key', ['in_transit', 'arrived']))
+                ->currentlyInUse()
                 ->exists();
 
             if ($currentlyInUse) {

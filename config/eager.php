@@ -319,6 +319,7 @@ return [
             'requestedRole' => ['label' => 'name'],
             'reviewer' => ['label' => 'name'],
             'role_scope' => [
+                'cacheable' => false,
                 'column' => 'factory_id',
                 'account_role' => 'factory_account',
                 'owner_relation' => 'factory',
@@ -336,6 +337,9 @@ return [
         App\Models\FactoryMembership::class => [
             'factory' => ['label' => 'name'],
             'user' => ['label' => 'name'],
+            'role_scope' => [
+                'cacheable' => false,
+            ],
             'eager_load' => [
                 'factory:id,user_id,name',
                 'user:id,first_name,middle_name,last_name,email',

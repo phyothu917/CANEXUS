@@ -7,14 +7,29 @@ use App\Events\TripStatusChanged;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class TripAssignment extends BaseModel
 {
+    public const CURRENTLY_IN_USE_STATUSES = ['in_transit', 'arrived'];
+
     public ?string $status_change_reason = null;
     private bool $allowWeighingCancellationTransition = false;
+
+    public function scopeCurrentlyInUse(Builder $query): Builder
+    {
+        return $query->whereHas('status', fn (Builder $statusQuery) => $statusQuery
+            ->whereIn('key', self::CURRENTLY_IN_USE_STATUSES));
+    }
+
+    public function scopeInTransit(Builder $query): Builder
+    {
+        return $query->whereHas('status', fn (Builder $statusQuery) => $statusQuery
+            ->where('key', 'in_transit'));
+    }
 
     public function returnToArrivedForReweighing(int $arrivedStatusId): void
     {

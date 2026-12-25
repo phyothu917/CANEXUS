@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Contracts\FactoryCanePriceInterface;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -10,6 +11,8 @@ use App\Models\FactoryJoinRequest;
 use App\Models\FactoryMembership;
 use App\Models\SupplyRequest;
 use App\Models\TransportTeam;
+use App\Models\TripAssignment;
+use App\Models\TripStatusHistory;
 use App\Support\AdminDashboardAccess;
 use App\Services\TripManagementService;
 use App\Services\TransportTeamMemberService;
@@ -139,6 +142,8 @@ class DashboardController
                 ->withCount([
                     'activeMembers',
                     'pendingJoinRequests',
+                    'joinRequests as rejected_join_requests_count' => fn ($query) => $query
+                        ->where('status', FactoryJoinRequest::STATUS_REJECTED),
                 ])
                 ->with([
                     'joinRequests' => function ($query) {
@@ -150,9 +155,49 @@ class DashboardController
                 ->first();
 
             $stockInTotal = 0.0;
-            $stockInTransactions = collect();
+            $stockInToday = 0.0;
+            $confirmedDeliveriesToday = 0;
+            $pendingSupplyRequests = collect();
+            $pendingSupplyRequestsCount = 0;
+            $pendingSupplyRequestsTons = 0.0;
+            $pendingSupplyRequestsTodayCount = 0;
+            $pendingSupplyProducerCount = 0;
+            $activeTripCount = 0;
+            $activeTruckCount = 0;
+            $inTransitTripCount = 0;
+            $atWeighbridgeTripCount = 0;
+            $deliveredTodayCount = 0;
+            $currentProcurementSeason = null;
+            $seasonCapacityTons = null;
+            $acceptedInSeasonTons = 0.0;
+            $capacityUtilizationPercent = null;
+            $capacityGaugeDash = 0.0;
+            $currentCanePrice = null;
+            $recentTripStatusEvents = collect();
 
             if ($factory) {
+                $pendingSupplyRequestsQuery = $factory->supplyRequests()
+                    ->whereHas('statusItem', fn ($query) => $query
+                        ->where('key', 'pending')
+                        ->whereHas('category', fn ($categoryQuery) => $categoryQuery
+                            ->where('key', 'supply-request-status')));
+
+                $pendingSupplyRequestsCount = (clone $pendingSupplyRequestsQuery)->count();
+                $pendingSupplyRequestsTons = (float) (clone $pendingSupplyRequestsQuery)
+                    ->sum('requested_quantity');
+                $pendingSupplyProducerCount = (clone $pendingSupplyRequestsQuery)
+                    ->distinct()
+                    ->count('farmer_id');
+                $pendingSupplyRequestsTodayCount = (clone $pendingSupplyRequestsQuery)
+                    ->whereDate('created_at', today())
+                    ->count();
+                $pendingSupplyRequests = (clone $pendingSupplyRequestsQuery)
+                    ->with(['farmer', 'farm', 'township', 'statusItem'])
+                    ->latest('created_at')
+                    ->latest('id')
+                    ->limit(6)
+                    ->get();
+
                 $stockInQuery = $factory->stockTransactions()
                     ->whereHas('transactionType', fn ($query) => $query
                         ->where('key', 'incoming_delivery')
@@ -160,14 +205,72 @@ class DashboardController
                             ->where('key', 'stock-transaction-type')));
 
                 $stockInTotal = (float) (clone $stockInQuery)->sum('quantity_tons');
-                $stockInTransactions = $stockInQuery
-                    ->with([
-                        'deliveryRecord.tripAssignment.supplyRequest.farmer',
-                        'recorder',
-                    ])
-                    ->latest('transaction_date')
-                    ->latest('id')
-                    ->limit(5)
+                $todayStockInQuery = (clone $stockInQuery)
+                    ->whereDate('transaction_date', today());
+                $stockInToday = (float) (clone $todayStockInQuery)->sum('quantity_tons');
+                $confirmedDeliveriesToday = (clone $todayStockInQuery)->count();
+
+                $factoryTripsQuery = TripAssignment::query()
+                    ->whereHas('supplyRequest', fn ($query) => $query
+                        ->where('factory_id', $factory->id));
+                $activeStatuses = ['assigned', 'in_transit', 'arrived'];
+
+                $activeTripsQuery = (clone $factoryTripsQuery)
+                    ->whereHas('status', fn ($query) => $query
+                        ->whereIn('key', $activeStatuses));
+                $activeTripCount = (clone $activeTripsQuery)->count();
+                $activeTruckCount = (clone $activeTripsQuery)
+                    ->whereNotNull('vehicle_id')
+                    ->distinct()
+                    ->count('vehicle_id');
+                $inTransitTripCount = (clone $factoryTripsQuery)
+                    ->whereHas('status', fn ($query) => $query
+                        ->where('key', 'in_transit'))
+                    ->count();
+                $atWeighbridgeTripCount = (clone $factoryTripsQuery)
+                    ->whereHas('status', fn ($query) => $query
+                        ->where('key', 'arrived'))
+                    ->count();
+                $deliveredTodayCount = (clone $factoryTripsQuery)
+                    ->whereHas('status', fn ($query) => $query
+                        ->where('key', 'delivered'))
+                    ->whereHas('deliveryRecord', fn ($query) => $query
+                        ->whereDate('weighed_at', today()))
+                    ->count();
+
+                $currentProcurementSeason = $factory->procurementSeasons()
+                    ->whereDate('starting_date', '<=', today())
+                    ->whereDate('ending_date', '>=', today())
+                    ->latest('starting_date')
+                    ->first();
+
+                if ($currentProcurementSeason) {
+                    $seasonCapacityTons = $currentProcurementSeason->total_capacity_tons !== null
+                        ? (float) $currentProcurementSeason->total_capacity_tons
+                        : null;
+                    $acceptedInSeasonTons = (float) $currentProcurementSeason->supplyRequests()
+                        ->whereNotNull('accepted_quantity')
+                        ->sum('accepted_quantity');
+
+                    if ($seasonCapacityTons > 0) {
+                        $capacityUtilizationPercent = min(
+                            100,
+                            round(($acceptedInSeasonTons / $seasonCapacityTons) * 100, 1)
+                        );
+                        $capacityGaugeDash = round(239 * $capacityUtilizationPercent / 100, 1);
+                    }
+                }
+
+                $currentCanePrice = app(FactoryCanePriceInterface::class)
+                    ->findEffectiveForFactory((int) $factory->id, now())
+                    ?->price_per_ton;
+
+                $recentTripStatusEvents = TripStatusHistory::query()
+                    ->with(['newStatus', 'tripAssignment'])
+                    ->whereHas('tripAssignment.supplyRequest', fn ($query) => $query
+                        ->where('factory_id', $factory->id))
+                    ->latest('created_at')
+                    ->limit(4)
                     ->get();
             }
 
@@ -175,7 +278,25 @@ class DashboardController
                 'factory' => $factory,
                 'activeRole' => $activeRole,
                 'stockInTotal' => $stockInTotal,
-                'stockInTransactions' => $stockInTransactions,
+                'stockInToday' => $stockInToday,
+                'confirmedDeliveriesToday' => $confirmedDeliveriesToday,
+                'pendingSupplyRequests' => $pendingSupplyRequests,
+                'pendingSupplyRequestsCount' => $pendingSupplyRequestsCount,
+                'pendingSupplyRequestsTons' => $pendingSupplyRequestsTons,
+                'pendingSupplyRequestsTodayCount' => $pendingSupplyRequestsTodayCount,
+                'pendingSupplyProducerCount' => $pendingSupplyProducerCount,
+                'activeTripCount' => $activeTripCount,
+                'activeTruckCount' => $activeTruckCount,
+                'inTransitTripCount' => $inTransitTripCount,
+                'atWeighbridgeTripCount' => $atWeighbridgeTripCount,
+                'deliveredTodayCount' => $deliveredTodayCount,
+                'currentProcurementSeason' => $currentProcurementSeason,
+                'seasonCapacityTons' => $seasonCapacityTons,
+                'acceptedInSeasonTons' => $acceptedInSeasonTons,
+                'capacityUtilizationPercent' => $capacityUtilizationPercent,
+                'capacityGaugeDash' => $capacityGaugeDash,
+                'currentCanePrice' => $currentCanePrice,
+                'recentTripStatusEvents' => $recentTripStatusEvents,
             ]);
         }
 

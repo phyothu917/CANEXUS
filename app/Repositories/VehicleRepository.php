@@ -25,17 +25,17 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
     ): array {
         $scopedQuery = $this->scopedQuery($user, $factoryRelation);
         $activeStatus = fn ($query) => $query->where('key', 'active');
-        $activeTeamMember = fn ($query) => $query->whereHas('status', $activeStatus);
+        $inUseTrip = fn ($query) => $query->currentlyInUse();
         $total = (clone $scopedQuery)->count();
-        $assigned = (clone $scopedQuery)
+        $inUse = (clone $scopedQuery)
             ->whereHas('status', $activeStatus)
-            ->whereHas('transportTeamMembers', $activeTeamMember)
+            ->whereHas('tripAssignments', $inUseTrip)
             ->count();
         $available = (clone $scopedQuery)
             ->whereHas('status', $activeStatus)
-            ->whereDoesntHave('transportTeamMembers', $activeTeamMember)
+            ->whereDoesntHave('tripAssignments', $inUseTrip)
             ->count();
-        $unavailable = max(0, $total - $assigned - $available);
+        $unavailable = max(0, $total - $inUse - $available);
         $percent = static fn (int $count): float => $total === 0
             ? 0
             : round($count / $total * 100, 1);
@@ -60,12 +60,18 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
         if ($availabilityFilter === 'available') {
             $query
                 ->whereHas('status', $activeStatus)
-                ->whereDoesntHave('transportTeamMembers', $activeTeamMember);
+                ->whereDoesntHave('tripAssignments', $inUseTrip);
+        } elseif ($availabilityFilter === 'in_use') {
+            $query
+                ->whereHas('status', $activeStatus)
+                ->whereHas('tripAssignments', $inUseTrip);
+        } elseif ($availabilityFilter === 'unavailable') {
+            $query->whereDoesntHave('status', $activeStatus);
         } elseif ($availabilityFilter === 'not_available') {
-            $query->where(function (Builder $availabilityQuery) use ($activeStatus, $activeTeamMember) {
+            $query->where(function (Builder $availabilityQuery) use ($activeStatus, $inUseTrip) {
                 $availabilityQuery
                     ->whereDoesntHave('status', $activeStatus)
-                    ->orWhereHas('transportTeamMembers', $activeTeamMember);
+                    ->orWhereHas('tripAssignments', $inUseTrip);
             });
         }
 
@@ -76,16 +82,17 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
             'vehicleStats' => [
                 'total' => $total,
                 'available' => $available,
-                'assigned' => $assigned,
+                'in_use' => $inUse,
                 'unavailable' => $unavailable,
                 'available_percent' => $percent($available),
-                'assigned_percent' => $percent($assigned),
+                'in_use_percent' => $percent($inUse),
                 'unavailable_percent' => $percent($unavailable),
             ],
             'vehicleTypes' => $vehicleTypes,
             'vehicleAvailabilities' => [
                 'available' => 'Available',
-                'not_available' => 'Not Available',
+                'in_use' => 'In Transit',
+                'unavailable' => 'Unavailable',
             ],
             $serviceName => $query
                 ->with([
@@ -93,6 +100,7 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
                     'status',
                     'transportTeamMembers.factoryMembership.user',
                     'transportTeamMembers.status',
+                    'tripAssignments' => $inUseTrip,
                 ])
                 ->orderBy('created_at', $direction)
                 ->orderBy('id', $direction)
@@ -161,15 +169,17 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
             ->get();
         $activeTeamMember = $vehicle->transportTeamMembers->first(
             fn ($member) => $member->status?->key === 'active'
+                && $member->factoryMembership?->status === FactoryMembership::STATUS_ACTIVE
                 && (! $isDriverVehiclePage || $member->getKey() === $driverTeamMember?->getKey()),
         );
         $currentDriver = $currentAssignment?->driverTeamMember?->factoryMembership?->user
             ?? $activeTeamMember?->factoryMembership?->user;
-        $availability = $vehicle->status?->key === 'active'
-            && ! $currentAssignment
-            && ! $activeTeamMember
-                ? 'Available'
-                : 'Not Available';
+        $isCurrentlyInUse = $vehicle->tripAssignments()
+            ->currentlyInUse()
+            ->exists();
+        $availability = $vehicle->status?->key !== 'active'
+            ? 'Unavailable'
+            : ($isCurrentlyInUse ? 'In Transit' : 'Available');
 
         return [
             'isDriverVehiclePage' => $isDriverVehiclePage,

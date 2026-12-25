@@ -301,6 +301,10 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
 
         Route::get('/factory-memberships', [FactoryMembershipController::class, 'index'])
             ->name('factory-memberships.index');
+        Route::get('/factory-memberships/{user}/profile-image', [FactoryMembershipController::class, 'profileImage'])
+            ->name('factory-memberships.profile-image');
+        Route::get('/factory-memberships/{membership}', [FactoryMembershipController::class, 'membershipDetails'])
+            ->name('factory-memberships.show');
 
         Route::get('/my-vehicle/{id}', [VehicleController::class, 'show'])
             ->name('my-vehicle.show');
