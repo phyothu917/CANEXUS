@@ -794,7 +794,7 @@
         <main class="flex-1">
 
             @if (session('success'))
-                <div role="status" class="mx-auto mt-5 max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div role="status" class="mx-auto mt-5 px-4 sm:px-6 lg:px-8" style="max-width: 1436px;">
 
                     <p class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
                         {{ session('success') }}

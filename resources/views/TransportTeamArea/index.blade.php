@@ -102,6 +102,16 @@
                                     </td>
                                     <td class="px-5 py-4 sm:px-6">
                                         <div class="flex items-center justify-end gap-2">
+                                            @can('view', $area)
+                                                <a class="icon-button"
+                                                    href="{{ route('role.transport-team-areas.show', [
+                                                        'roleSlug' => request()->route('roleSlug'),
+                                                        'id' => $area->id,
+                                                    ]) }}"
+                                                    aria-label="View transport area">
+                                                    <x-icon name="eye" class="h-4 w-4" />
+                                                </a>
+                                            @endcan
                                             @can('update', $area)
                                                 <a class="icon-button" href="{{ route('role.transport-team-areas.edit', [
                                                     'roleSlug' => request()->route('roleSlug'),

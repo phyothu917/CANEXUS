@@ -12,6 +12,7 @@ use App\Models\ProcurementSeason;
 use App\Models\SupplyRequest;
 use App\Models\Township;
 use App\Models\User;
+use App\Models\Vehicle;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -20,11 +21,24 @@ use Illuminate\Validation\ValidationException;
 
 class SupplyRequestService extends Common
 {
+    private const ACTIVE_PLANNED_TRIP_STATUSES = [
+        'pending',
+        'assigned',
+        'in_transit',
+        'arrived',
+    ];
+
+    private const UNAVAILABLE_VEHICLE_TRIP_STATUSES = [
+        'in_transit',
+        'arrived',
+    ];
+
     private readonly SupplyRequestInterface $supplyRequestRepository;
 
     public function __construct(
         SupplyRequestInterface $supplyRequestRepository,
-        private readonly SupplyRequestEstimateService $estimateService
+        private readonly SupplyRequestEstimateService $estimateService,
+        private readonly FarmerNotificationService $farmerNotificationService
     ) {
         $this->supplyRequestRepository = $supplyRequestRepository;
         parent::__construct($supplyRequestRepository);
@@ -54,6 +68,7 @@ class SupplyRequestService extends Common
     ): array {
         $this->ensureFarmer($farmer);
         $this->ensureActiveFactory($factory);
+        $this->ensureMinimumVehicleCapacity($factory, $quantity);
         $this->ensureQuantityWithinSeasonCapacity(
             $this->supplyRequestRepository->getLatestProcurementSeason($factory),
             $quantity
@@ -75,6 +90,9 @@ class SupplyRequestService extends Common
         $this->ensureFarmer($farmer);
         $this->ensureActiveFactory($factory);
 
+        $requestedQuantity = (float) $data['requested_quantity'];
+        $this->ensureMinimumVehicleCapacity($factory, $requestedQuantity);
+
         $season = $this->supplyRequestRepository->getLatestProcurementSeason($factory);
 
         if (! $season) {
@@ -83,7 +101,6 @@ class SupplyRequestService extends Common
             ]);
         }
 
-        $requestedQuantity = (float) $data['requested_quantity'];
         $this->ensureQuantityWithinSeasonCapacity($season, $requestedQuantity);
 
         $township = $this->supplyRequestRepository
@@ -212,10 +229,234 @@ class SupplyRequestService extends Common
 
     public function getShowData(SupplyRequest $supplyRequest): array
     {
+        $supplyRequest->loadMissing([
+            'tripAssignments.status',
+            'tripAssignments.deliveryRecord',
+            'tripAssignments.driverTeamMember',
+            'tripAssignments.vehicle',
+        ]);
+
         return [
             'transportTeams' => $this->supplyRequestRepository
                 ->getEligibleTransportTeamsForSupplyRequest($supplyRequest),
+            'quantitySummary' => $this->quantitySummaryFor($supplyRequest),
+            'tripHistory' => $supplyRequest->tripAssignments
+                ->sortByDesc('scheduled_at')
+                ->values(),
         ];
+    }
+
+    public function quantitySummariesFor(iterable $supplyRequests): array
+    {
+        $requests = collect($supplyRequests);
+        if ($requests->isEmpty()) {
+            return [];
+        }
+
+        $requests->each(fn (SupplyRequest $request) => $request->loadMissing([
+            'tripAssignments.status',
+            'tripAssignments.deliveryRecord',
+        ]));
+
+        $minimumCapacities = $this->minimumEligibleVehicleCapacitiesFor(
+            $requests->pluck('factory_id')->unique()->values()->all()
+        );
+
+        return $requests->mapWithKeys(fn (SupplyRequest $request) => [
+            $request->id => $this->quantitySummaryFor(
+                $request,
+                $minimumCapacities->get((int) $request->factory_id)
+            ),
+        ])->all();
+    }
+
+    public function quantitySummaryFor(
+        SupplyRequest $supplyRequest,
+        ?float $minimumCapacity = null
+    ): array {
+        $supplyRequest->loadMissing([
+            'tripAssignments.status',
+            'tripAssignments.deliveryRecord',
+        ]);
+
+        $accepted = (float) ($supplyRequest->accepted_quantity ?? 0);
+        $delivered = 0.0;
+        $activePlanned = 0.0;
+        $hasActiveTrips = false;
+
+        foreach ($supplyRequest->tripAssignments as $trip) {
+            $status = $trip->status?->key;
+
+            if ($status === 'delivered' && $trip->deliveryRecord) {
+                $delivered += (float) $trip->deliveryRecord->net_weight_tons;
+            }
+
+            if (in_array($status, self::ACTIVE_PLANNED_TRIP_STATUSES, true)) {
+                $activePlanned += (float) $trip->planned_tonnage;
+                $hasActiveTrips = true;
+            }
+        }
+
+        $cancelled = (float) ($supplyRequest->cancelled_quantity ?? 0);
+        $delivered = round($delivered, 2);
+        $activePlanned = round($activePlanned, 2);
+        $remaining = round(max(0, $accepted - $delivered - $cancelled), 2);
+        $unassigned = round(
+            max(0, $accepted - $delivered - $activePlanned - $cancelled),
+            2
+        );
+        $minimumCapacity = $minimumCapacity === null
+            ? null
+            : round($minimumCapacity, 2);
+        $minimumCapacity ??= $this->minimumEligibleVehicleCapacitiesFor([
+            (int) $supplyRequest->factory_id,
+        ])->get((int) $supplyRequest->factory_id);
+        $alreadyCancelled = $cancelled > 0 || filled($supplyRequest->cancellation_reason);
+        $eligibleStatus = $supplyRequest->statusItem?->key === 'accepted';
+        $assignmentEligible = $eligibleStatus
+            && $minimumCapacity !== null
+            && $unassigned >= $minimumCapacity;
+        $cancellationEligible = $eligibleStatus
+            && ! $alreadyCancelled
+            && ! $hasActiveTrips
+            && $unassigned > 0
+            && $minimumCapacity !== null
+            && $unassigned < $minimumCapacity;
+
+        return [
+            'accepted_quantity' => round($accepted, 2),
+            'active_planned_quantity' => round($activePlanned, 2),
+            'delivered_quantity' => round($delivered, 2),
+            'cancelled_quantity' => round($cancelled, 2),
+            'remaining_quantity' => round($remaining, 2),
+            'unassigned_quantity' => round($unassigned, 2),
+            'minimum_eligible_vehicle_capacity' => $minimumCapacity === null
+                ? null
+                : round($minimumCapacity, 2),
+            'assignment_eligible' => $assignmentEligible,
+            'cancellation_eligible' => $cancellationEligible,
+            'has_active_trips' => $hasActiveTrips,
+            'is_resolved' => round($delivered + $cancelled, 2) === round($accepted, 2),
+        ];
+    }
+
+    public function cancelRemainingForFactory(
+        User $reviewer,
+        SupplyRequest $supplyRequest,
+        string $reason
+    ): SupplyRequest {
+        $factory = $this->factoryForReviewer($reviewer);
+
+        if (blank($reason)) {
+            throw ValidationException::withMessages([
+                'cancellation_reason' => 'A cancellation reason is required.',
+            ]);
+        }
+
+        $cancelledRequest = DB::transaction(function () use (
+            $reviewer,
+            $factory,
+            $supplyRequest,
+            $reason
+        ) {
+            $lockedRequest = $this->supplyRequestRepository
+                ->findSupplyRequestForUpdate($supplyRequest->id);
+            $this->ensureFactoryOwnsRequest($lockedRequest, $factory);
+
+            abort_unless(
+                $lockedRequest->statusItem?->key === 'accepted',
+                409,
+                'Only accepted supply requests can have remaining quantity cancelled.'
+            );
+            abort_if(
+                $lockedRequest->cancelled_quantity !== null
+                    || filled($lockedRequest->cancellation_reason),
+                409,
+                'The remaining quantity has already been cancelled.'
+            );
+
+            $summary = $this->quantitySummaryFor($lockedRequest);
+            abort_if(
+                $summary['has_active_trips'],
+                409,
+                'Remaining quantity cannot be cancelled while trips are active.'
+            );
+            abort_unless(
+                $summary['cancellation_eligible'],
+                422,
+                'The unassigned remaining quantity is not eligible for cancellation.'
+            );
+
+            $cancelledAt = now();
+            $cancelledQuantity = $summary['unassigned_quantity'];
+            $attributes = [
+                'cancelled_quantity' => $cancelledQuantity,
+                'cancellation_reason' => trim($reason),
+                'cancelled_at' => $cancelledAt,
+                'cancelled_by' => $reviewer->id,
+            ];
+
+            $this->supplyRequestRepository->update($lockedRequest->id, $attributes);
+
+            return $lockedRequest->fresh([
+                'farmer',
+                'factory',
+                'statusItem',
+                'cancelledBy',
+            ]);
+        });
+
+        $this->farmerNotificationService->remainingSupplyCancelled($cancelledRequest);
+
+        return $cancelledRequest;
+    }
+
+    public function minimumEligibleVehicleCapacityFor(Factory $factory): ?float
+    {
+        $ensureActiveFactory = $factory->is_active;
+        abort_unless($ensureActiveFactory, 404);
+
+        return $this->minimumEligibleVehicleCapacitiesFor([(int) $factory->id])
+            ->get((int) $factory->id);
+    }
+
+    private function ensureMinimumVehicleCapacity(Factory $factory, float $quantity): void
+    {
+        $minimumCapacity = $this->minimumEligibleVehicleCapacityFor($factory);
+
+        if ($minimumCapacity === null) {
+            throw ValidationException::withMessages([
+                'requested_quantity' => 'This factory has no active eligible vehicle available.',
+            ]);
+        }
+
+        if ($quantity < $minimumCapacity) {
+            throw ValidationException::withMessages([
+                'requested_quantity' => sprintf(
+                    'Requested quantity must be at least %s tons, the minimum vehicle capacity.',
+                    number_format($minimumCapacity, 2)
+                ),
+            ]);
+        }
+    }
+
+    private function minimumEligibleVehicleCapacitiesFor(array $factoryIds): \Illuminate\Support\Collection
+    {
+        if ($factoryIds === []) {
+            return collect();
+        }
+
+        return Vehicle::query()
+            ->whereIn('factory_id', $factoryIds)
+            ->where('capacity_tons', '>', 0)
+            ->whereHas('factory', fn ($query) => $query->where('is_active', true))
+            ->whereHas('status', fn ($query) => $query->where('key', 'active'))
+            ->whereDoesntHave('tripAssignments', fn ($query) => $query
+                ->whereHas('status', fn ($statusQuery) => $statusQuery
+                    ->whereIn('key', self::UNAVAILABLE_VEHICLE_TRIP_STATUSES)))
+            ->get(['factory_id', 'capacity_tons'])
+            ->groupBy('factory_id')
+            ->map(fn ($vehicles) => (float) $vehicles->min('capacity_tons'));
     }
 
     public function cancelForFarmer(User $farmer, SupplyRequest $supplyRequest): void
@@ -272,7 +513,8 @@ class SupplyRequestService extends Common
         User $reviewer,
         SupplyRequest $supplyRequest,
         float $acceptedQuantity,
-        string $transportScheduledAt,
+        string $transportStartDate,
+        string $transportEndDate,
         int $transportTeamId,
         ?string $transportNote = null
     ): void {
@@ -287,7 +529,8 @@ class SupplyRequestService extends Common
 
         $this->reviewPendingRequest($reviewer, $factory, $supplyRequest, [
             'accepted_quantity' => $acceptedQuantity,
-            'transport_scheduled_at' => $transportScheduledAt,
+            'transport_start_date' => $transportStartDate,
+            'transport_end_date' => $transportEndDate,
             'transport_team_id' => $transportTeam->id,
             'transport_assigned_at' => now(),
             'transport_assigned_by' => $reviewer->id,
@@ -313,7 +556,8 @@ class SupplyRequestService extends Common
 
         $this->reviewPendingRequest($reviewer, $factory, $supplyRequest, [
             'accepted_quantity' => null,
-            'transport_scheduled_at' => null,
+            'transport_start_date' => null,
+            'transport_end_date' => null,
             'transport_team_id' => null,
             'transport_assigned_at' => null,
             'transport_assigned_by' => null,

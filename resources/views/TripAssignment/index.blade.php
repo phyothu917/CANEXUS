@@ -25,12 +25,6 @@
                             class="form-input min-w-44" placeholder="Search trips">
                         <button type="submit" class="btn-secondary">Search</button>
                     </form>
-                    @can('create', \App\Models\TripAssignment::class)
-                        <a class="btn-primary" href="{{ route('role.trip-assignments.create', ['roleSlug' => request()->route('roleSlug')]) }}">
-                            <x-icon name="plus" class="h-4 w-4" />
-                            Assign trip
-                        </a>
-                    @endcan
                 </div>
             </div>
 
@@ -105,7 +99,7 @@
                         <x-icon name="route" class="h-6 w-6" />
                     </span>
                     <p class="mt-4 text-sm font-semibold text-slate-800">No trip assignments found</p>
-                    <p class="mt-1 text-sm text-slate-500">Assign a vehicle to an accepted supply request.</p>
+                    <p class="mt-1 text-sm text-slate-500">Trips can be assigned from Assigned Supply Requests.</p>
                 </div>
             @endif
         </div>

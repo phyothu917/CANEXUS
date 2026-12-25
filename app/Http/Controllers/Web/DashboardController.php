@@ -11,7 +11,9 @@ use App\Models\FactoryMembership;
 use App\Models\SupplyRequest;
 use App\Models\TransportTeam;
 use App\Support\AdminDashboardAccess;
+use App\Services\TripManagementService;
 use App\Services\TransportTeamMemberService;
+use App\Services\SupplyRequestService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -80,11 +82,20 @@ class DashboardController
             ->paginate(15)
             ->withQueryString();
 
+        $tripFormData = $roleName === 'transport_leader'
+            ? app(TripManagementService::class)->getFormData()
+            : [];
+        $quantitySummaries = app(SupplyRequestService::class)
+            ->quantitySummariesFor($assignedSupplyRequests->getCollection());
+
         return view('transport.assigned-supply-requests', [
             'factory' => $factory,
             'membership' => $membership,
             'assignedSupplyRequests' => $assignedSupplyRequests,
             'ledTeamIds' => $ledTeamIds,
+            'drivers' => $tripFormData['drivers'] ?? collect(),
+            'vehicles' => $tripFormData['vehicles'] ?? collect(),
+            'quantitySummaries' => $quantitySummaries,
         ]);
     }
 
@@ -295,7 +306,7 @@ class DashboardController
             $assignedSupplyRequestCount = (clone $assignedSupplyRequestQuery)->count();
 
             $assignedSupplyRequests = $assignedSupplyRequestQuery
-                ->latest('transport_scheduled_at')
+                ->latest('transport_start_date')
                 ->limit(10)
                 ->get();
 

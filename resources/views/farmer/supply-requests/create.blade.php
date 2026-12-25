@@ -60,6 +60,8 @@
         }
 
         $requestTownships = $requestTownships->sortBy('name')->values();
+        $minimumVehicleCapacity = app(\App\Services\SupplyRequestService::class)
+            ->minimumEligibleVehicleCapacityFor($factory);
     @endphp
 
     <section class="min-h-screen bg-[#F8F3E9] py-8 sm:py-10">
@@ -161,6 +163,16 @@
                     }
             
                     if (!township || !quantity || Number(quantity) <= 0 || !date) {
+                        this.estimateStatus = 'idle';
+                        return;
+                    }
+
+                    const minimumVehicleCapacity = @js($minimumVehicleCapacity);
+                    if (minimumVehicleCapacity !== null && Number(quantity) < Number(minimumVehicleCapacity)) {
+                        this.requestedQuantityError =
+                            'Requested quantity must be at least ' +
+                            Number(minimumVehicleCapacity).toFixed(2) +
+                            ' tons, the minimum vehicle capacity.';
                         this.estimateStatus = 'idle';
                         return;
                     }
@@ -410,6 +422,15 @@
                                         :aria-invalid="requestedQuantityError ? 'true' : 'false'"
                                         aria-describedby="requested-quantity-capacity-error"
                                         class="w-full rounded-lg border border-[#E5DCCB] bg-[#FCFAF5] px-4 py-3 text-sm text-[#344054] placeholder:text-[#AAA396] focus:border-[#C49A45] focus:ring-[#C49A45]">
+                                    @if ($minimumVehicleCapacity !== null)
+                                        <p class="mt-1 text-xs text-[#81847F]">
+                                            Minimum vehicle capacity: {{ number_format($minimumVehicleCapacity, 2) }} tons
+                                        </p>
+                                    @else
+                                        <p class="mt-1 text-xs text-red-600">
+                                            This factory has no active eligible vehicle available.
+                                        </p>
+                                    @endif
                                     <p id="requested-quantity-capacity-error" x-show="requestedQuantityError" x-cloak
                                         role="alert" class="mt-1 text-xs text-red-600"
                                         x-text="requestedQuantityError"></p>

@@ -60,7 +60,31 @@
             </div>
 
             {{-- Cancellation Information --}}
-            @if ($status === 'cancelled')
+            @if ((float) ($supplyRequest->cancelled_quantity ?? 0) > 0)
+                <div class="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-5">
+                    <h2 class="font-bold text-gray-800">Remaining Supply Cancelled</h2>
+                    <p class="mt-2 text-sm leading-6 text-gray-700">
+                        {{ $supplyRequest->factory?->name ?? 'The factory' }}
+                        cancelled {{ number_format((float) $supplyRequest->cancelled_quantity, 2) }} tons
+                        of the remaining accepted quantity for this supply request.
+                    </p>
+
+                    @if ($supplyRequest->cancelled_at)
+                        <p class="mt-2 text-xs text-gray-500">
+                            Cancelled on {{ $supplyRequest->cancelled_at->format('d M Y, h:i A') }}
+                        </p>
+                    @endif
+
+                    @if ($supplyRequest->cancellation_reason)
+                        <div class="mt-3 rounded-lg border border-gray-200 bg-white p-3">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Cancellation reason</p>
+                            <p class="mt-1 whitespace-pre-line text-sm leading-6 text-gray-700">
+                                {{ $supplyRequest->cancellation_reason }}
+                            </p>
+                        </div>
+                    @endif
+                </div>
+            @elseif ($status === 'cancelled')
                 <div class="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-5">
                     <h2 class="font-bold text-gray-800">Request Cancelled</h2>
                     <p class="mt-2 text-sm leading-6 text-gray-700">
@@ -71,6 +95,15 @@
                         <p class="mt-2 text-xs text-gray-500">
                             Cancelled on {{ $supplyRequest->cancelled_at->format('d M Y, h:i A') }}
                         </p>
+                    @endif
+
+                    @if ($supplyRequest->cancellation_reason)
+                        <div class="mt-3 rounded-lg border border-gray-200 bg-white p-3">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Cancellation reason</p>
+                            <p class="mt-1 whitespace-pre-line text-sm leading-6 text-gray-700">
+                                {{ $supplyRequest->cancellation_reason }}
+                            </p>
+                        </div>
                     @endif
                 </div>
             @endif

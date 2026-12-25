@@ -107,14 +107,29 @@
                                 class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
                             <p class="mt-1 text-xs text-slate-500">Maximum {{ number_format((float) $supplyRequest->requested_quantity, 2) }} tons.</p>
                         </div>
-                        <div class="mt-4">
-                            <label for="transport_scheduled_at" class="text-sm font-medium text-slate-700">When we will bring the truck</label>
-                            <input id="transport_scheduled_at" name="transport_scheduled_at" type="datetime-local"
-                                min="{{ now()->format('Y-m-d\\TH:i') }}" required
-                                value="{{ old('transport_scheduled_at') }}"
-                                class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
-                            <x-input-error :messages="$errors->get('transport_scheduled_at')" />
-                        </div>
+                        <fieldset class="mt-4">
+                            <legend class="text-sm font-medium text-slate-700">We will bring your sugarcane during this period</legend>
+                            <p class="mt-1 text-xs text-slate-500">Choose the first and last days for collection.</p>
+                            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label for="transport_start_date" class="text-xs font-medium text-slate-600">Start date</label>
+                                    <input id="transport_start_date" name="transport_start_date" type="date"
+                                        min="{{ now()->toDateString() }}" required
+                                        value="{{ old('transport_start_date') }}"
+                                        class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                    <x-input-error :messages="$errors->get('transport_start_date')" />
+                                </div>
+                                <div>
+                                    <label for="transport_end_date" class="text-xs font-medium text-slate-600">End date</label>
+                                    <input id="transport_end_date" name="transport_end_date" type="date"
+                                        min="{{ old('transport_start_date', now()->toDateString()) }}" required
+                                        value="{{ old('transport_end_date') }}"
+                                        class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+                                    <x-input-error :messages="$errors->get('transport_end_date')" />
+                                </div>
+                            </div>
+                            <p class="mt-2 text-xs text-slate-500">We will bring your sugarcane within these dates.</p>
+                        </fieldset>
                         <div class="mt-4">
                             <label for="transport_team_id" class="text-sm font-medium text-slate-700">Transport team that will collect the cane</label>
                             <select id="transport_team_id" name="transport_team_id" required
@@ -132,7 +147,7 @@
                             <label for="transport_note" class="text-sm font-medium text-slate-700">Note for farmer</label>
                             <textarea id="transport_note" name="transport_note" rows="3" maxlength="2000"
                                 class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
-                                placeholder="Example: Truck will arrive at the farm gate at 6:00 AM.">{{ old('transport_note') }}</textarea>
+                                placeholder="Example: Please have the sugarcane ready for collection during these dates.">{{ old('transport_note') }}</textarea>
                             <x-input-error :messages="$errors->get('transport_note')" />
                         </div>
                         <button type="submit" class="btn-primary mt-5 w-full gap-2 py-3 font-semibold">
@@ -168,10 +183,13 @@
                             <dt class="text-sm text-slate-500">Accepted quantity</dt>
                             <dd class="mt-1 font-medium text-slate-900">{{ number_format((float) $supplyRequest->accepted_quantity, 2) }} tons</dd>
                         </div>
-                        @if ($supplyRequest->transport_scheduled_at)
+                        @if ($supplyRequest->transport_start_date || $supplyRequest->transport_end_date)
                             <div>
-                                <dt class="text-sm text-slate-500">Scheduled transport</dt>
-                                <dd class="mt-1 font-medium text-slate-900">{{ $supplyRequest->transport_scheduled_at->format('d M Y, h:i A') }}</dd>
+                                <dt class="text-sm text-slate-500">Collection period</dt>
+                                <dd class="mt-1 font-medium text-slate-900">
+                                    {{ $supplyRequest->transport_start_date?->format('d M Y') ?? 'Not set' }}
+                                    – {{ $supplyRequest->transport_end_date?->format('d M Y') ?? 'Not set' }}
+                                </dd>
                             </div>
                         @endif
                         @if ($supplyRequest->transportTeam)
@@ -198,6 +216,196 @@
                 </dl>
             </section>
         @endif
+
+        @if ($supplyRequest->accepted_quantity !== null)
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h3 class="font-semibold text-slate-900">Supply quantity summary</h3>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Quantities reflect active trip reservations and confirmed warehouse weighings.
+                        </p>
+                    </div>
+                    @if ($quantitySummary['is_resolved'])
+                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                            Quantity resolved
+                        </span>
+                    @endif
+                </div>
+
+                <dl class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ([
+                        ['Accepted quantity', $quantitySummary['accepted_quantity'], 'text-slate-900'],
+                        ['Planned quantity', $quantitySummary['active_planned_quantity'], 'text-indigo-700'],
+                        ['Delivered quantity', $quantitySummary['delivered_quantity'], 'text-emerald-700'],
+                        ['Cancelled quantity', $quantitySummary['cancelled_quantity'], 'text-rose-700'],
+                        ['Remaining quantity', $quantitySummary['remaining_quantity'], 'text-slate-900'],
+                        ['Unassigned quantity', $quantitySummary['unassigned_quantity'], 'text-amber-700'],
+                    ] as [$label, $quantity, $color])
+                        <div class="rounded-lg border border-slate-100 bg-slate-50/70 p-4">
+                            <dt class="text-xs font-medium text-slate-500">{{ $label }}</dt>
+                            <dd class="mt-1 text-lg font-semibold {{ $color }}">
+                                {{ number_format($quantity, 2) }} tons
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
+
+                @if ($tripHistory->isNotEmpty())
+                    <div class="mt-6">
+                        <h4 class="text-sm font-semibold text-slate-800">Trip history</h4>
+                        <div class="mt-3 overflow-x-auto">
+                            <table class="w-full min-w-[38rem] text-left text-sm">
+                                <thead>
+                                    <tr class="table-heading border-b border-slate-100">
+                                        <th class="px-4 py-3 font-medium">Trip</th>
+                                        <th class="px-4 py-3 font-medium">Driver / vehicle</th>
+                                        <th class="px-4 py-3 font-medium">Planned</th>
+                                        <th class="px-4 py-3 font-medium">Actual delivered</th>
+                                        <th class="px-4 py-3 font-medium">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @foreach ($tripHistory as $trip)
+                                        <tr>
+                                            <td class="px-4 py-3 font-medium text-slate-900">
+                                                {{ $trip->trip_code ?? 'Trip ' . $trip->trip_number }}
+                                                <span class="mt-1 block text-xs font-normal text-slate-500">
+                                                    {{ $trip->scheduled_at?->format('d M Y, h:i A') ?? 'Not scheduled' }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-slate-700">
+                                                {{ $trip->driverTeamMember?->name ?? 'Driver unavailable' }}
+                                                <span class="mt-1 block text-xs text-slate-500">
+                                                    {{ $trip->vehicle?->registration_number ?? 'Vehicle unavailable' }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-slate-700">
+                                                {{ number_format((float) $trip->planned_tonnage, 2) }} tons
+                                            </td>
+                                            <td class="px-4 py-3 text-emerald-700">
+                                                {{ $trip->deliveryRecord
+                                                    ? number_format((float) $trip->deliveryRecord->net_weight_tons, 2) . ' tons'
+                                                    : 'Not weighed' }}
+                                            </td>
+                                            <td class="px-4 py-3 text-slate-700">
+                                                {{ $trip->status?->label ?? 'Unknown' }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @else
+                    <p class="mt-5 text-sm text-slate-500">No trips have been assigned to this request.</p>
+                @endif
+
+                @if ((float) $quantitySummary['cancelled_quantity'] > 0)
+                    <div class="mt-5 rounded-lg border border-rose-100 bg-rose-50/60 p-4">
+                        <h4 class="text-sm font-semibold text-rose-900">Remaining quantity cancellation</h4>
+                        <p class="mt-1 text-sm text-rose-800">
+                            {{ number_format($quantitySummary['cancelled_quantity'], 2) }} tons cancelled
+                            {{ $supplyRequest->cancelled_at?->format('d M Y, h:i A') ? 'on ' . $supplyRequest->cancelled_at->format('d M Y, h:i A') : '' }}
+                            by {{ $supplyRequest->cancelledBy?->name ?? 'Factory user unavailable' }}.
+                        </p>
+                        <p class="mt-2 whitespace-pre-line text-sm text-slate-700">
+                            Reason: {{ $supplyRequest->cancellation_reason }}
+                        </p>
+                    </div>
+                @endif
+
+                @if ($quantitySummary['cancellation_eligible'])
+                    @can('cancelRemainingQuantity', $supplyRequest)
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50/70 p-4">
+                            <div>
+                                <p class="text-sm font-semibold text-amber-900">Unassigned quantity is below the minimum vehicle capacity.</p>
+                                <p class="mt-1 text-sm text-amber-800">
+                                    You can cancel the remaining {{ number_format($quantitySummary['unassigned_quantity'], 2) }} tons.
+                                </p>
+                            </div>
+                            <button type="button" class="btn-danger"
+                                x-on:click="$dispatch('open-modal', 'cancel-remaining-quantity')">
+                                Cancel remaining quantity
+                            </button>
+                        </div>
+
+                        <x-modal name="cancel-remaining-quantity" maxWidth="lg"
+                            :show="$errors->has('cancellation_reason')">
+                            <div role="dialog" aria-modal="true" aria-labelledby="cancel-remaining-title"
+                                class="p-5 sm:p-6">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <h2 id="cancel-remaining-title" class="text-lg font-semibold text-slate-900">
+                                            Confirm remaining quantity cancellation
+                                        </h2>
+                                        <p class="mt-2 text-sm text-slate-600">
+                                            This will cancel exactly
+                                            <strong>{{ number_format($quantitySummary['unassigned_quantity'], 2) }} tons</strong>
+                                            for request {{ $supplyRequest->request_number }}.
+                                            Delivered quantities and the accepted quantity will not be changed.
+                                        </p>
+                                    </div>
+                                    <button type="button" class="icon-button"
+                                        aria-label="Close cancellation dialog"
+                                        x-on:click="$dispatch('close-modal', 'cancel-remaining-quantity')">
+                                        <x-icon name="x" class="h-4 w-4" />
+                                    </button>
+                                </div>
+
+                                <form method="POST" class="mt-5 space-y-4"
+                                    action="{{ route('role.factory.supply-requests.cancel-remaining', [
+                                        'roleSlug' => request()->route('roleSlug'),
+                                        'supplyRequest' => $supplyRequest,
+                                    ]) }}">
+                                    @csrf
+                                    <div>
+                                        <label for="cancellation_reason" class="field-label">Cancellation reason</label>
+                                        <textarea id="cancellation_reason" name="cancellation_reason" rows="4"
+                                            maxlength="2000" required class="form-input w-full"
+                                            placeholder="Explain why the remaining quantity is being cancelled">{{ old('cancellation_reason') }}</textarea>
+                                        <x-input-error :messages="$errors->get('cancellation_reason')" />
+                                    </div>
+                                    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                        <button type="button" class="btn-secondary"
+                                            x-on:click="$dispatch('close-modal', 'cancel-remaining-quantity')">
+                                            Keep request
+                                        </button>
+                                        <button type="submit" class="btn-danger">
+                                            Confirm cancellation
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </x-modal>
+                    @endcan
+                @elseif ($quantitySummary['has_active_trips'] && ! $quantitySummary['is_resolved'])
+                    <p class="mt-5 text-sm text-slate-500">
+                        Remaining quantity cannot be cancelled while trips are active.
+                    </p>
+                @endif
+            </section>
+        @endif
+
+        <script>
+            const transportStartDate = document.getElementById('transport_start_date');
+            const transportEndDate = document.getElementById('transport_end_date');
+
+            const updateTransportEndDateMinimum = () => {
+                if (!transportStartDate || !transportEndDate) {
+                    return;
+                }
+
+                transportEndDate.min = transportStartDate.value || transportStartDate.min;
+
+                if (transportStartDate.value && transportEndDate.value < transportStartDate.value) {
+                    transportEndDate.value = transportStartDate.value;
+                }
+            };
+
+            transportStartDate?.addEventListener('change', updateTransportEndDateMinimum);
+            updateTransportEndDateMinimum();
+        </script>
 
         @if ($capacitySeason)
             @php

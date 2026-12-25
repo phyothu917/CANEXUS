@@ -316,15 +316,18 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
                     ->name('accept');
                 Route::put('/{supplyRequest}/reject', [FactorySupplyRequestController::class, 'reject'])
                     ->name('reject');
+                Route::post('/{supplyRequest}/cancel-remaining', [FactorySupplyRequestController::class, 'cancelRemaining'])
+                    ->name('cancel-remaining');
             });
 
         Route::prefix('trip-assignments')
             ->name('trip-assignments.')
             ->group(function () {
                 Route::get('/', [TripAssignmentController::class, 'index'])->name('index');
-                Route::get('/create', [TripAssignmentController::class, 'createPage'])->name('create');
                 Route::post('/assign', [TripAssignmentController::class, 'store'])->name('assign');
-                Route::get('/{id}', [TripAssignmentController::class, 'show'])->name('show');
+            Route::get('/{id}', [TripAssignmentController::class, 'show'])
+                ->whereNumber('id')
+                ->name('show');
                 Route::put('/{id}/status', [TripAssignmentController::class, 'update'])
                     ->name('status.update');
             });
@@ -371,6 +374,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
                 Route::get('/', [TransportTeamAreaController::class, 'index'])->name('index');
                 Route::get('/create', [TransportTeamAreaController::class, 'createPage'])->name('create');
                 Route::post('/', [TransportTeamAreaController::class, 'store'])->name('store');
+                Route::get('/{id}', [TransportTeamAreaController::class, 'show'])->name('show');
                 Route::get('/{id}/edit', [TransportTeamAreaController::class, 'editPage'])->name('edit');
                 Route::put('/{id}', [TransportTeamAreaController::class, 'update'])->name('update');
                 Route::delete('/{id}', [TransportTeamAreaController::class, 'destroy'])->name('destroy');

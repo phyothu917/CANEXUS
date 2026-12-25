@@ -18,7 +18,7 @@
         ];
         $methodLabels = [
             \App\Models\FactoryCostSetting::METHOD_PER_TON => 'Per ton',
-            \App\Models\FactoryCostSetting::METHOD_PER_TRIP => 'Per trip',
+            \App\Models\FactoryCostSetting::METHOD_PER_TRIP => 'Legacy per-trip rate',
         ];
     @endphp
 
@@ -31,7 +31,7 @@
                 </h2>
                 <p class="mt-2 text-sm text-slate-500">
                     Manage effective-dated cane, transport, and labor rates for townships in active Procurement Areas.
-                    Transport is calculated per ton or per trip, not by distance.
+                    New and edited rates are configured per ton. Existing rates keep their saved method until updated.
                 </p>
             </div>
             @can('create', \App\Models\FactoryCostSetting::class)

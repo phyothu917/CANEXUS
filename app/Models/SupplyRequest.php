@@ -22,7 +22,8 @@ class SupplyRequest extends BaseModel
         'farm_location',
         'township_id',
         'transport_team_id',
-        'transport_scheduled_at',
+        'transport_start_date',
+        'transport_end_date',
         'transport_assigned_at',
         'transport_assigned_by',
         'requested_quantity',
@@ -53,6 +54,8 @@ class SupplyRequest extends BaseModel
         // Cancellation
         'cancelled_at',
         'cancelled_by',
+        'cancelled_quantity',
+        'cancellation_reason',
     ];
 
     protected function casts(): array
@@ -71,9 +74,11 @@ class SupplyRequest extends BaseModel
             'estimated_gross_amount' => 'decimal:2',
             'estimated_net_amount' => 'decimal:2',
             'reviewed_at' => 'datetime',
-            'transport_scheduled_at' => 'datetime',
+            'transport_start_date' => 'date',
+            'transport_end_date' => 'date',
             'transport_assigned_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'cancelled_quantity' => 'decimal:2',
         ];
     }
 
@@ -151,13 +156,11 @@ class SupplyRequest extends BaseModel
         $collected = 0.0;
 
         foreach ($this->tripAssignments as $trip) {
-            if ($trip->status?->key !== 'delivered') {
+            if ($trip->status?->key !== 'delivered' || ! $trip->deliveryRecord) {
                 continue;
             }
 
-            $collected += $trip->deliveryRecord
-                ? (float) $trip->deliveryRecord->net_weight_tons
-                : (float) $trip->planned_tonnage;
+            $collected += (float) $trip->deliveryRecord->net_weight_tons;
         }
 
         return $collected;
@@ -165,7 +168,12 @@ class SupplyRequest extends BaseModel
 
     public function getRemainingTonnageAttribute(): float
     {
-        return max(0.0, (float) $this->accepted_quantity - $this->collected_tonnage);
+        return max(
+            0.0,
+            (float) $this->accepted_quantity
+                - $this->collected_tonnage
+                - (float) ($this->cancelled_quantity ?? 0)
+        );
     }
 
     public function paymentDetails(): HasOne

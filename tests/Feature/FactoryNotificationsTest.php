@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Events\SupplyRequestReviewed;
 use App\Models\Factory;
 use App\Models\FactoryJoinRequest;
 use App\Models\FactoryMembership;
+use App\Models\MasterDataItem;
 use App\Models\Role;
+use App\Models\SupplyRequest;
+use App\Models\TransportTeam;
 use App\Models\User;
 use App\Notifications\FactoryActivityNotification;
 use App\Support\AdminDashboardAccess;
@@ -87,6 +91,46 @@ class FactoryNotificationsTest extends TestCase
                 ->count()
         );
         $this->assertSame(0, $applicant->notifications()->count());
+    }
+
+    public function test_accepted_supply_request_notifies_its_assigned_transport_leader(): void
+    {
+        $leaderRole = Role::create(['name' => 'transport_leader', 'guard_name' => 'web']);
+        $leader = User::factory()->create(['role_id' => $leaderRole->id]);
+        $farmerRole = Role::create(['name' => 'user', 'guard_name' => 'web']);
+        $farmer = User::factory()->create(['role_id' => $farmerRole->id]);
+        $membership = new FactoryMembership(['status' => FactoryMembership::STATUS_ACTIVE]);
+        $membership->setRelation('user', $leader);
+        $team = new TransportTeam(['name' => 'North Team']);
+        $team->setRelation('leaderMembership', $membership);
+
+        $supplyRequest = new SupplyRequest([
+            'request_number' => 'CAN-TEST-123',
+            'accepted_quantity' => 12.5,
+        ]);
+        $supplyRequest->setAttribute('id', 123);
+        $supplyRequest->setRelation('farmer', $farmer);
+        $supplyRequest->setRelation('factory', new Factory(['name' => 'Test Factory']));
+        $supplyRequest->setRelation('statusItem', new MasterDataItem(['key' => 'accepted']));
+        $supplyRequest->setRelation('transportTeam', $team);
+
+        event(new SupplyRequestReviewed($supplyRequest));
+
+        $notification = $leader->notifications()
+            ->where('type', FactoryActivityNotification::class)
+            ->firstOrFail();
+
+        $this->assertSame('Supply request assigned', $notification->data['title']);
+        $this->assertSame(
+            'Test Factory approved request CAN-TEST-123 for 12.50 tons and assigned it to your team (North Team).',
+            $notification->data['message']
+        );
+        $this->assertSame(
+            route('role.assigned-supply-requests.index', [
+                'roleSlug' => AdminDashboardAccess::slugFor($leaderRole),
+            ]),
+            $notification->data['url']
+        );
     }
 
     public function test_factory_user_cannot_mark_another_users_notification_as_read(): void

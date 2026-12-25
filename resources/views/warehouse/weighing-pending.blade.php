@@ -14,6 +14,9 @@
                 <p class="mt-2 text-sm text-slate-500">
                     Only trips confirmed as arrived or collected appear here. Record their weights to calculate net weight and update stock.
                 </p>
+                <p class="mt-1 text-sm text-slate-500">
+                    Record the actual net weight. It may differ from planned tons, and Factory payment is based on the confirmed net weight.
+                </p>
             </div>
             <div class="surface-card px-5 py-3">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Current stock</p>

@@ -26,7 +26,8 @@ class SupplyRequestAcceptRequest extends FormRequest
                 'gt:0',
                 'max:' . $supplyRequest->requested_quantity,
             ],
-            'transport_scheduled_at' => ['required', 'date', 'after_or_equal:today'],
+            'transport_start_date' => ['required', 'date', 'after_or_equal:today'],
+            'transport_end_date' => ['required', 'date', 'after_or_equal:transport_start_date'],
             'transport_team_id' => ['required', 'integer', 'exists:transport_teams,id'],
             'transport_note' => ['nullable', 'string', 'max:2000'],
         ];

@@ -26,11 +26,19 @@ class FarmerNotificationService
 
         if ($status === 'accepted') {
             $title = 'Supply request accepted';
+            $collectionWindow = $supplyRequest->transport_start_date && $supplyRequest->transport_end_date
+                ? sprintf(
+                    ' We plan to bring your sugarcane between %s and %s.',
+                    $supplyRequest->transport_start_date->format('d M Y'),
+                    $supplyRequest->transport_end_date->format('d M Y')
+                )
+                : '';
             $message = sprintf(
-                '%s accepted request %s for %s tons.',
+                '%s accepted request %s for %s tons.%s',
                 $factoryName,
                 $requestNumber,
-                number_format((float) $supplyRequest->accepted_quantity, 2)
+                number_format((float) $supplyRequest->accepted_quantity, 2),
+                $collectionWindow
             );
         } else {
             $title = 'Supply request rejected';
@@ -49,6 +57,28 @@ class FarmerNotificationService
             'supply_request',
             $title,
             $message,
+            route('supply-requests.show', ['supplyRequest' => $supplyRequest->id])
+        );
+    }
+
+    public function remainingSupplyCancelled(SupplyRequest $supplyRequest): void
+    {
+        $supplyRequest->loadMissing(['farmer', 'factory']);
+        $factoryName = $supplyRequest->factory?->name ?? 'The factory';
+        $cancelledAt = $supplyRequest->cancelled_at?->format('d M Y') ?? 'today';
+
+        $this->notify(
+            $supplyRequest->farmer,
+            'supply_request',
+            'Factory cancelled remaining supply',
+            sprintf(
+                '%s cancelled %s tons of remaining quantity on supply request %s on %s. Reason: %s',
+                $factoryName,
+                number_format((float) $supplyRequest->cancelled_quantity, 2),
+                $supplyRequest->request_number,
+                $cancelledAt,
+                $supplyRequest->cancellation_reason
+            ),
             route('supply-requests.show', ['supplyRequest' => $supplyRequest->id])
         );
     }

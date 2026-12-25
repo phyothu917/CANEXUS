@@ -69,11 +69,9 @@ class FactoryCostSettingRequest extends FormRequest
             ],
             FactoryCostSetting::TYPE_TRANSPORT => [
                 FactoryCostSetting::METHOD_PER_TON,
-                FactoryCostSetting::METHOD_PER_TRIP,
             ],
             FactoryCostSetting::TYPE_LABOR => [
                 FactoryCostSetting::METHOD_PER_TON,
-                FactoryCostSetting::METHOD_PER_TRIP,
             ],
             default => [],
         };

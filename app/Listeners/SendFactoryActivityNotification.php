@@ -7,6 +7,7 @@ use App\Events\FactoryJoinRequestSubmitted;
 use App\Events\FarmerPaymentRecorded;
 use App\Events\FarmerPaymentStatusChanged;
 use App\Events\SupplyRequestCancelled;
+use App\Events\SupplyRequestReviewed;
 use App\Events\SupplyRequestSubmitted;
 use App\Events\TripAssigned;
 use App\Events\TripStatusChanged;
@@ -20,10 +21,15 @@ class SendFactoryActivityNotification
     ) {}
 
     public function handle(
-        SupplyRequestSubmitted|SupplyRequestCancelled|FactoryJoinRequestSubmitted|TripAssigned|TripStatusChanged|DeliveryRecorded|FarmerPaymentRecorded|FarmerPaymentStatusChanged $event
+        SupplyRequestSubmitted|SupplyRequestCancelled|SupplyRequestReviewed|FactoryJoinRequestSubmitted|TripAssigned|TripStatusChanged|DeliveryRecorded|FarmerPaymentRecorded|FarmerPaymentStatusChanged $event
     ): void {
         if ($event instanceof SupplyRequestSubmitted) {
             $this->notifications->supplyRequestSubmitted($event->supplyRequest);
+            return;
+        }
+
+        if ($event instanceof SupplyRequestReviewed) {
+            $this->notifications->supplyRequestAssignedToTransportLeader($event->supplyRequest);
             return;
         }
 

@@ -51,6 +51,12 @@ class SupplyRequestPolicy
             && $supplyRequest->statusItem?->key === 'pending';
     }
 
+    public function cancelRemainingQuantity(User $user, SupplyRequest $supplyRequest): bool
+    {
+        return $supplyRequest->statusItem?->key === 'accepted'
+            && $this->factoryOwnsRequest($user, $supplyRequest);
+    }
+
     public function accept(User $user, SupplyRequest $supplyRequest): bool
     {
         return $this->canReviewPendingRequest($user, $supplyRequest);

@@ -22,7 +22,9 @@
         'calculation_method',
         $setting?->effectiveCalculationMethod() ?? \App\Models\FactoryCostSetting::METHOD_PER_TON
     );
+    $isLegacyPerTripMethod = $calculationMethod === \App\Models\FactoryCostSetting::METHOD_PER_TRIP;
     if (in_array($calculationMethod, [
+        \App\Models\FactoryCostSetting::METHOD_PER_TRIP,
         \App\Models\FactoryCostSetting::METHOD_PER_MILE,
         \App\Models\FactoryCostSetting::METHOD_PER_TON_MILE,
     ], true)) {
@@ -38,11 +40,9 @@
         ],
         \App\Models\FactoryCostSetting::TYPE_TRANSPORT => [
             ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TON, 'label' => 'Per ton'],
-            ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TRIP, 'label' => 'Per trip'],
         ],
         \App\Models\FactoryCostSetting::TYPE_LABOR => [
             ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TON, 'label' => 'Per ton'],
-            ['value' => \App\Models\FactoryCostSetting::METHOD_PER_TRIP, 'label' => 'Per trip'],
         ],
     ];
 @endphp
@@ -105,6 +105,11 @@
     @if ($isLegacyDistanceMethod)
         <div class="sm:col-span-2 rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800">
             This legacy distance-based rate is now calculated per ton. Saving this form updates its method to per ton.
+        </div>
+    @endif
+    @if ($isLegacyPerTripMethod)
+        <div class="sm:col-span-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            Per-trip rates are no longer available. Saving this setting will convert the rate to per ton.
         </div>
     @endif
 

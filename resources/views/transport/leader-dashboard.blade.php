@@ -114,7 +114,7 @@
                                         <th class="px-5 py-3 text-right">Accepted</th>
                                         <th class="px-5 py-3 text-right">Collected</th>
                                         <th class="px-5 py-3 text-right">Remain to receive</th>
-                                        <th class="px-5 py-3">Pickup time</th>
+                                        <th class="px-5 py-3">Collection window</th>
                                         <th class="px-5 py-3">Transport team</th>
                                         <th class="px-5 py-3">Status</th>
                                     </tr>
@@ -141,9 +141,12 @@
                                                 {{ number_format((float) $supplyRequest->remaining_tonnage, 2) }} tons
                                             </td>
                                             <td class="whitespace-nowrap px-5 py-4 text-slate-700">
-                                                {{ $supplyRequest->transport_scheduled_at
-                                                    ? $supplyRequest->transport_scheduled_at->format('d M Y, h:i A')
-                                                    : 'Not scheduled' }}
+                                                @if ($supplyRequest->transport_start_date && $supplyRequest->transport_end_date)
+                                                    {{ $supplyRequest->transport_start_date->format('d M Y') }}
+                                                    – {{ $supplyRequest->transport_end_date->format('d M Y') }}
+                                                @else
+                                                    Not scheduled
+                                                @endif
                                             </td>
                                             <td class="whitespace-nowrap px-5 py-4 text-slate-700">
                                                 {{ $supplyRequest->transportTeam?->name ?? 'Not assigned' }}

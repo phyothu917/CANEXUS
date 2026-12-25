@@ -53,7 +53,7 @@
                                 <th scope="col" class="px-5 py-3.5">Expected harvest</th>
                                 <th scope="col" class="px-5 py-3.5">Submitted</th>
                                 <th scope="col" class="px-5 py-3.5">Transport team</th>
-                                <th scope="col" class="px-5 py-3.5">Pickup time</th>
+                                <th scope="col" class="px-5 py-3.5">Collection window</th>
                                 <th scope="col" class="px-5 py-3.5">Status</th>
                                 <th scope="col" class="px-5 py-3.5 text-right">Action</th>
                             </tr>
@@ -96,6 +96,11 @@
                                             {{ number_format((float) $supplyRequest->requested_quantity, 2) }}
                                         </span>
                                         <span class="text-[#7C8491]">tons</span>
+                                        @if ((float) ($supplyRequest->cancelled_quantity ?? 0) > 0)
+                                            <span class="mt-1 block text-xs font-semibold text-red-700">
+                                                {{ number_format((float) $supplyRequest->cancelled_quantity, 2) }} tons cancelled
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4 text-[#596273]">
                                         {{ $supplyRequest->expected_harvest_date?->format('d M Y') ?? 'Not specified' }}
@@ -115,9 +120,12 @@
                                     <td class="whitespace-nowrap px-5 py-4">
                                         @if ($status === 'accepted')
                                             <span class="font-medium text-[#344054]">
-                                                {{ $supplyRequest->transport_scheduled_at
-                                                    ? $supplyRequest->transport_scheduled_at->format('d M Y, h:i A')
-                                                    : 'Not scheduled' }}
+                                                @if ($supplyRequest->transport_start_date && $supplyRequest->transport_end_date)
+                                                    {{ $supplyRequest->transport_start_date->format('d M Y') }}
+                                                    – {{ $supplyRequest->transport_end_date->format('d M Y') }}
+                                                @else
+                                                    Not scheduled
+                                                @endif
                                             </span>
                                         @else
                                             <span class="text-[#8A8F98]">Not scheduled</span>

@@ -46,6 +46,8 @@ class FactoryCostSettingTest extends TestCase
         ])
             ->assertDontSee('>Cane price</option>', false)
             ->assertSee('value="transport"', false)
-            ->assertSee('value="labor"', false);
+            ->assertSee('value="labor"', false)
+            ->assertSee('per_ton', false)
+            ->assertDontSee('value="per_trip"', false);
     }
 }

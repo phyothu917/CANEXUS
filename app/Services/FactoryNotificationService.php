@@ -74,6 +74,35 @@ class FactoryNotificationService
         }
     }
 
+    public function supplyRequestAssignedToTransportLeader(SupplyRequest $supplyRequest): void
+    {
+        $supplyRequest->loadMissing([
+            'factory',
+            'statusItem',
+            'transportTeam.leaderMembership.user.role',
+        ]);
+
+        $team = $supplyRequest->transportTeam;
+
+        if ($supplyRequest->statusItem?->key !== 'accepted' || ! $team instanceof TransportTeam) {
+            return;
+        }
+
+        $this->notifyTransportLeader(
+            $team,
+            'supply_request',
+            'Supply request assigned',
+            sprintf(
+                '%s approved request %s for %s tons and assigned it to your team (%s).',
+                $supplyRequest->factory?->name ?? 'The factory',
+                $supplyRequest->request_number,
+                number_format((float) $supplyRequest->accepted_quantity, 2),
+                $team->name
+            ),
+            'role.assigned-supply-requests.index'
+        );
+    }
+
     public function factoryJoinRequestSubmitted(FactoryJoinRequest $joinRequest): void
     {
         $joinRequest->loadMissing(['factory.user.role', 'user', 'requestedRole']);
