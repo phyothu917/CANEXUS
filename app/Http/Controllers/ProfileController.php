@@ -294,7 +294,7 @@ class ProfileController extends Controller
         Request $request,
         ?string $roleSlug = null
     ): RedirectResponse {
-        if ($redirect = $this->legacyProfileRedirect($request)) {
+        if ($redirect = $this->legacyProfileRedirect($request, 'role.profile.image.update')) {
             return $redirect;
         }
 
@@ -326,7 +326,7 @@ class ProfileController extends Controller
         Request $request,
         ?string $roleSlug = null
     ): RedirectResponse {
-        if ($redirect = $this->legacyProfileRedirect($request)) {
+        if ($redirect = $this->legacyProfileRedirect($request, 'role.profile.image.delete')) {
             return $redirect;
         }
 
@@ -545,7 +545,8 @@ class ProfileController extends Controller
      * Redirect legacy profile routes to the active role dashboard.
      */
     private function legacyProfileRedirect(
-        Request $request
+        Request $request,
+        ?string $roleRoute = null
     ): ?RedirectResponse {
         if (! $request->routeIs('profile.*')) {
             return null;
@@ -555,7 +556,7 @@ class ProfileController extends Controller
 
         return $role
             ? Redirect::to(
-                route('role.profile', [
+                route($roleRoute ?? 'role.profile', [
                     'roleSlug' => AdminDashboardAccess::slugFor($role),
                 ]),
                 307

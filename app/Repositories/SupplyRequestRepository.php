@@ -218,7 +218,7 @@ class SupplyRequestRepository extends BaseRepository implements SupplyRequestInt
             'transportTeams' => $transportTeams,
             'filters' => $filters,
             'supplyRequests' => $filteredRequests
-                ->with(['farmer', 'township', 'statusItem'])
+                ->with(['farmer.media', 'township', 'statusItem'])
                 ->latest('created_at')
                 ->latest('id')
                 ->paginate(15)

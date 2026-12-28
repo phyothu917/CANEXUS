@@ -62,6 +62,94 @@
             Back to supply requests
         </a>
 
+        @if ($capacitySeason)
+            @php
+                $totalCapacity = (float) ($capacitySeason->total_capacity_tons ?? 0);
+                $acceptedCane = (float) ($capacitySeason->accepted_cane_tons ?? 0);
+                $remainingCapacity = max(0, $totalCapacity - $acceptedCane);
+                $capacityPercent = $totalCapacity > 0
+                    ? floor(min(100, ($acceptedCane / $totalCapacity) * 100) * 100) / 100
+                    : 0;
+                $seasonStatus = $capacitySeason->procurementStatus();
+                $seasonStatusLabel = match ($seasonStatus) {
+                    \App\Models\ProcurementSeason::STATUS_OPEN => 'Procurement open',
+                    \App\Models\ProcurementSeason::STATUS_UPCOMING => 'Coming soon',
+                    \App\Models\ProcurementSeason::STATUS_CLOSED => 'Season closed',
+                    \App\Models\ProcurementSeason::STATUS_CAPACITY_REACHED => 'Capacity reached',
+                    default => 'Dates not announced',
+                };
+                $seasonStatusClasses = match ($seasonStatus) {
+                    \App\Models\ProcurementSeason::STATUS_OPEN => 'bg-emerald-100 text-emerald-800',
+                    \App\Models\ProcurementSeason::STATUS_UPCOMING => 'bg-amber-100 text-amber-800',
+                    default => 'bg-slate-100 text-slate-700',
+                };
+            @endphp
+            <section class="overflow-hidden rounded-2xl border border-[#E8E0D1] bg-white shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-[#263040] to-[#3D4B5F] px-5 py-5 text-white sm:px-6">
+                    <div class="flex items-center gap-4">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#E8C978]">
+                            <x-icon name="gauge" class="h-6 w-6" />
+                        </span>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-white/65">Latest procurement season</p>
+                            <h3 class="mt-1 text-lg font-bold">Factory Capacity Overview</h3>
+                            <p class="mt-1 text-sm text-white/75">
+                                @if ($capacitySeason->starting_date)
+                                    {{ $capacitySeason->starting_date->format('d M Y') }}
+                                    @if ($capacitySeason->ending_date)
+                                        – {{ $capacitySeason->ending_date->format('d M Y') }}
+                                    @endif
+                                @else
+                                    Dates not announced
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                    <span class="rounded-full px-3 py-1.5 text-xs font-semibold {{ $seasonStatusClasses }}">
+                        {{ $seasonStatusLabel }}
+                    </span>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <div class="rounded-xl border border-[#EEE7D9] bg-[#FCFAF5] p-4">
+                            <p class="text-xs font-medium text-slate-500">Total capacity</p>
+                            <p class="mt-2 text-xl font-bold text-slate-900">{{ number_format($totalCapacity, 2) }}</p>
+                            <p class="mt-0.5 text-xs text-slate-500">tons available this season</p>
+                        </div>
+                        <div class="rounded-xl border border-amber-100 bg-amber-50/70 p-4">
+                            <p class="text-xs font-medium text-amber-800">Accepted cane</p>
+                            <p class="mt-2 text-xl font-bold text-amber-900">{{ number_format($acceptedCane, 2) }}</p>
+                            <p class="mt-0.5 text-xs text-amber-800/75">tons confirmed</p>
+                        </div>
+                        <div class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                            <p class="text-xs font-medium text-emerald-800">Remaining capacity</p>
+                            <p class="mt-2 text-xl font-bold text-emerald-900">{{ number_format($remainingCapacity, 2) }}</p>
+                            <p class="mt-0.5 text-xs text-emerald-800/75">tons remaining</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <div class="mb-2 flex items-center justify-between gap-3">
+                            <p class="text-sm font-semibold text-slate-700">Season capacity used</p>
+                            <p class="text-sm font-bold text-[#94702F]">{{ number_format($capacityPercent, 2) }}%</p>
+                        </div>
+                        <div class="h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar"
+                            aria-label="Latest season capacity used"
+                            aria-valuenow="{{ $capacityPercent }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="h-full rounded-full bg-gradient-to-r from-[#C49A45] to-[#E3C36F]"
+                                style="width: {{ $capacityPercent }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @else
+            <section class="rounded-2xl border border-dashed border-[#DED3BF] bg-white p-6 shadow-sm">
+                <h3 class="font-semibold text-slate-900">Factory Capacity Overview</h3>
+                <p class="mt-2 text-sm text-slate-500">No procurement season has been configured for this factory.</p>
+            </section>
+        @endif
+
         @if ($errors->any())
             <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                 <ul class="list-inside list-disc space-y-1">
@@ -267,6 +355,16 @@
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     @foreach ($tripHistory as $trip)
+                                        @php
+                                            $tripStatusClasses = match ($trip->status?->key) {
+                                                'delivered' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                                                'in_transit' => 'bg-blue-50 text-blue-700 ring-blue-200',
+                                                'arrived' => 'bg-teal-50 text-teal-700 ring-teal-200',
+                                                'assigned' => 'bg-amber-50 text-amber-700 ring-amber-200',
+                                                'cancelled', 'failed' => 'bg-rose-50 text-rose-700 ring-rose-200',
+                                                default => 'bg-slate-100 text-slate-600 ring-slate-200',
+                                            };
+                                        @endphp
                                         <tr>
                                             <td class="px-4 py-3 font-medium text-slate-900">
                                                 {{ $trip->trip_code ?? 'Trip ' . $trip->trip_number }}
@@ -288,8 +386,10 @@
                                                     ? number_format((float) $trip->deliveryRecord->net_weight_tons, 2) . ' tons'
                                                     : 'Not weighed' }}
                                             </td>
-                                            <td class="px-4 py-3 text-slate-700">
-                                                {{ $trip->status?->label ?? 'Unknown' }}
+                                            <td class="px-4 py-3">
+                                                <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset {{ $tripStatusClasses }}">
+                                                    {{ $trip->status?->label ?? 'Unknown' }}
+                                                </span>
                                             </td>
                                         </tr>
                                     @endforeach
@@ -406,94 +506,6 @@
             transportStartDate?.addEventListener('change', updateTransportEndDateMinimum);
             updateTransportEndDateMinimum();
         </script>
-
-        @if ($capacitySeason)
-            @php
-                $totalCapacity = (float) ($capacitySeason->total_capacity_tons ?? 0);
-                $acceptedCane = (float) ($capacitySeason->accepted_cane_tons ?? 0);
-                $remainingCapacity = max(0, $totalCapacity - $acceptedCane);
-                $capacityPercent = $totalCapacity > 0
-                    ? floor(min(100, ($acceptedCane / $totalCapacity) * 100) * 100) / 100
-                    : 0;
-                $seasonStatus = $capacitySeason->procurementStatus();
-                $seasonStatusLabel = match ($seasonStatus) {
-                    \App\Models\ProcurementSeason::STATUS_OPEN => 'Procurement open',
-                    \App\Models\ProcurementSeason::STATUS_UPCOMING => 'Coming soon',
-                    \App\Models\ProcurementSeason::STATUS_CLOSED => 'Season closed',
-                    \App\Models\ProcurementSeason::STATUS_CAPACITY_REACHED => 'Capacity reached',
-                    default => 'Dates not announced',
-                };
-                $seasonStatusClasses = match ($seasonStatus) {
-                    \App\Models\ProcurementSeason::STATUS_OPEN => 'bg-emerald-100 text-emerald-800',
-                    \App\Models\ProcurementSeason::STATUS_UPCOMING => 'bg-amber-100 text-amber-800',
-                    default => 'bg-slate-100 text-slate-700',
-                };
-            @endphp
-            <section class="overflow-hidden rounded-2xl border border-[#E8E0D1] bg-white shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-[#263040] to-[#3D4B5F] px-5 py-5 text-white sm:px-6">
-                    <div class="flex items-center gap-4">
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#E8C978]">
-                            <x-icon name="gauge" class="h-6 w-6" />
-                        </span>
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-white/65">Latest procurement season</p>
-                            <h3 class="mt-1 text-lg font-bold">Factory Capacity Overview</h3>
-                            <p class="mt-1 text-sm text-white/75">
-                                @if ($capacitySeason->starting_date)
-                                    {{ $capacitySeason->starting_date->format('d M Y') }}
-                                    @if ($capacitySeason->ending_date)
-                                        – {{ $capacitySeason->ending_date->format('d M Y') }}
-                                    @endif
-                                @else
-                                    Dates not announced
-                                @endif
-                            </p>
-                        </div>
-                    </div>
-                    <span class="rounded-full px-3 py-1.5 text-xs font-semibold {{ $seasonStatusClasses }}">
-                        {{ $seasonStatusLabel }}
-                    </span>
-                </div>
-
-                <div class="p-5 sm:p-6">
-                    <div class="grid gap-3 sm:grid-cols-3">
-                        <div class="rounded-xl border border-[#EEE7D9] bg-[#FCFAF5] p-4">
-                            <p class="text-xs font-medium text-slate-500">Total capacity</p>
-                            <p class="mt-2 text-xl font-bold text-slate-900">{{ number_format($totalCapacity, 2) }}</p>
-                            <p class="mt-0.5 text-xs text-slate-500">tons available this season</p>
-                        </div>
-                        <div class="rounded-xl border border-amber-100 bg-amber-50/70 p-4">
-                            <p class="text-xs font-medium text-amber-800">Accepted cane</p>
-                            <p class="mt-2 text-xl font-bold text-amber-900">{{ number_format($acceptedCane, 2) }}</p>
-                            <p class="mt-0.5 text-xs text-amber-800/75">tons confirmed</p>
-                        </div>
-                        <div class="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                            <p class="text-xs font-medium text-emerald-800">Remaining capacity</p>
-                            <p class="mt-2 text-xl font-bold text-emerald-900">{{ number_format($remainingCapacity, 2) }}</p>
-                            <p class="mt-0.5 text-xs text-emerald-800/75">tons remaining</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-5">
-                        <div class="mb-2 flex items-center justify-between gap-3">
-                            <p class="text-sm font-semibold text-slate-700">Season capacity used</p>
-                            <p class="text-sm font-bold text-[#94702F]">{{ number_format($capacityPercent, 2) }}%</p>
-                        </div>
-                        <div class="h-3 overflow-hidden rounded-full bg-slate-100" role="progressbar"
-                            aria-label="Latest season capacity used"
-                            aria-valuenow="{{ $capacityPercent }}" aria-valuemin="0" aria-valuemax="100">
-                            <div class="h-full rounded-full bg-gradient-to-r from-[#C49A45] to-[#E3C36F]"
-                                style="width: {{ $capacityPercent }}%"></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        @else
-            <section class="rounded-2xl border border-dashed border-[#DED3BF] bg-white p-6 shadow-sm">
-                <h3 class="font-semibold text-slate-900">Factory Capacity Overview</h3>
-                <p class="mt-2 text-sm text-slate-500">No procurement season has been configured for this factory.</p>
-            </section>
-        @endif
 
         <div class="grid gap-6 lg:grid-cols-2">
             <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

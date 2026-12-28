@@ -58,7 +58,7 @@
                 </p>
                 <form method="GET"
                     action="{{ route('role.factory-join-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                    class="mt-4 flex flex-wrap items-center gap-2.5">
+                    class="mt-4 flex flex-nowrap items-center gap-2.5 overflow-x-auto">
                     <label for="staff-application-search" class="sr-only">Search applicant by name, email, phone, or requested role</label>
                     <div class="relative min-w-[240px] flex-1">
                         <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -73,7 +73,7 @@
                     </div>
 
                     <label for="staff-application-role" class="sr-only">Filter by requested role</label>
-                    <div class="relative w-full shrink-0 sm:w-auto sm:min-w-[175px]">
+                    <div class="relative w-[175px] shrink-0">
                         <select id="staff-application-role" name="role"
                             class="w-full appearance-none rounded-xl border border-[#E5DEC9] bg-white px-3 py-2 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="">All Roles</option>
@@ -86,9 +86,9 @@
                     </div>
 
                     <label for="staff-application-status" class="sr-only">Filter by application status</label>
-                    <div class="relative w-full shrink-0 sm:w-auto sm:min-w-[175px]">
+                    <div class="relative w-[190px] shrink-0">
                         <select id="staff-application-status" name="status"
-                            class="w-full appearance-none rounded-xl border border-[#E5DEC9] bg-white px-3 py-2 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
+                            class="w-full appearance-none rounded-xl border border-[#E5DEC9] bg-white py-2 pl-3 pr-10 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="">All Statuses</option>
                             <option value="pending" @selected(request('status') === 'pending')>Pending</option>
                             <option value="approved" @selected(request('status') === 'approved')>Approved</option>
@@ -97,7 +97,7 @@
                     </div>
 
                     <label for="staff-application-sort" class="sr-only">Sort applications</label>
-                    <div class="relative w-full shrink-0 sm:w-auto sm:min-w-[205px]">
+                    <div class="relative w-[205px] shrink-0">
                         <select id="staff-application-sort" name="sort"
                             class="w-full appearance-none rounded-xl border border-[#E5DEC9] bg-white px-3 py-2 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="newest" @selected($sort === 'newest')>Sort: Newest Applied</option>
@@ -174,6 +174,9 @@
                                             ),
                                         )
                                         : 'Unknown user';
+                                    $profileImage = $applicant?->profileImage();
+                                    $hasProfileImage = $profileImage
+                                        && \Illuminate\Support\Facades\Storage::disk('private')->exists($profileImage->url);
                                 @endphp
 
                                 <tr class="staff-row-enter group transition-colors duration-200 hover:bg-slate-50/70 motion-reduce:transition-none"
@@ -182,10 +185,19 @@
                                     {{-- Applicant --}}
                                     <td class="px-5 py-4 sm:px-6">
                                         <div class="flex items-center gap-3">
-                                            <span
-                                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-xs font-semibold text-amber-800 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
-                                                {{ strtoupper(substr($applicantName, 0, 1)) }}
-                                            </span>
+                                            @if ($applicant && $hasProfileImage)
+                                                <img src="{{ route('role.factory-join-requests.applicant-profile-image', [
+                                                    'roleSlug' => request()->route('roleSlug'),
+                                                    'joinRequest' => $joinRequest->id,
+                                                ]) }}?v={{ sha1($profileImage->url) }}"
+                                                    alt="{{ $applicantName }} profile photo"
+                                                    class="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-amber-100 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+                                            @else
+                                                <span
+                                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-xs font-semibold text-amber-800 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+                                                    {{ strtoupper(substr($applicantName, 0, 1)) }}
+                                                </span>
+                                            @endif
 
                                             <div class="min-w-0">
                                                 <p class="truncate text-sm font-medium text-slate-800">

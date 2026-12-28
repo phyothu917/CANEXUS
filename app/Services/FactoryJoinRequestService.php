@@ -31,6 +31,7 @@ class FactoryJoinRequestService extends Common
             ->where('factory_id', $factoryId)
             ->with([
                 'user:id,first_name,middle_name,last_name,email,phone',
+                'user.media',
                 'requestedRole:id,name',
                 'reviewer:id,first_name,middle_name,last_name,email',
             ]);

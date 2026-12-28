@@ -54,7 +54,7 @@
 
                 <form method="GET"
                     action="{{ route('role.factory-memberships.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                    class="mt-4 flex flex-wrap items-center gap-2.5">
+                    class="mt-4 flex flex-nowrap items-center gap-2.5 overflow-x-auto">
                     <label for="staff-search" class="sr-only">Search staff by name, email, or phone</label>
                     <div class="relative min-w-[240px] flex-1">
                         <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -69,9 +69,9 @@
                     </div>
 
                     <label for="staff-role" class="sr-only">Filter by role</label>
-                    <div class="relative w-full shrink-0 sm:w-auto sm:min-w-[175px]">
+                    <div class="relative w-[175px] shrink-0">
                         <select id="staff-role" name="role"
-                            class="w-full appearance-none rounded-xl border border-[#E5DEC9] bg-white px-3 py-2 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
+                            class="w-full rounded-xl border border-[#E5DEC9] bg-white py-2 pl-3 pr-8 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="">All Roles</option>
                             @foreach ($roles as $role)
                                 <option value="{{ $role->id }}" @selected((string) request('role') === (string) $role->id)>
@@ -82,9 +82,9 @@
                     </div>
 
                     <label for="staff-status" class="sr-only">Filter by status</label>
-                    <div class="relative w-full shrink-0 sm:w-auto sm:min-w-[175px]">
+                    <div class="relative w-[190px] shrink-0">
                         <select id="staff-status" name="status"
-                            class="w-full appearance-none rounded-xl border border-[#E5DEC9] bg-white px-3 py-2 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
+                            class="w-full rounded-xl border border-[#E5DEC9] bg-white py-2 pl-3 pr-10 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="">All Statuses</option>
                             <option value="active" @selected(request('status') === 'active')>Active</option>
                             <option value="inactive" @selected(request('status') === 'inactive')>Inactive</option>
@@ -92,9 +92,9 @@
                     </div>
 
                     <label for="staff-sort" class="sr-only">Sort staff members</label>
-                    <div class="relative w-full shrink-0 sm:w-auto sm:min-w-[195px]">
+                    <div class="relative w-[195px] shrink-0">
                         <select id="staff-sort" name="sort"
-                            class="w-full appearance-none rounded-xl border border-[#E5DEC9] bg-white px-3 py-2 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
+                            class="w-full rounded-xl border border-[#E5DEC9] bg-white py-2 pl-3 pr-8 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="newest" @selected($sort === 'newest')>Sort: Newest Approved</option>
                             <option value="oldest" @selected($sort === 'oldest')>Sort: Oldest Approved</option>
                             <option value="name_asc" @selected($sort === 'name_asc')>Sort: Name (A–Z)</option>

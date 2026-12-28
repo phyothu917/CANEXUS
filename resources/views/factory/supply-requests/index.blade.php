@@ -4,6 +4,30 @@
 @section('description', 'Review supply requests submitted to your factory.')
 
 @section('content')
+    <style>
+        @keyframes supply-request-row-enter {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .supply-request-row-enter {
+            animation: supply-request-row-enter 280ms ease-out both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .supply-request-row-enter {
+                animation: none;
+            }
+        }
+    </style>
+
     <div class="space-y-6">
         <div>
             <p class="text-sm font-medium text-[#94702F]">{{ $factory->name }}</p>
@@ -65,26 +89,31 @@
             @endforeach
         </div>
 
-        <section class="rounded-xl border border-[#E8E0D1] bg-white p-5 shadow-sm">
-            <div class="mb-4">
-                <h3 class="font-semibold text-slate-900">Find a request</h3>
-                <p class="mt-1 text-sm text-slate-500">Search and filter requests submitted to your factory.</p>
-            </div>
+        <section class="overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm">
+            <div class="border-b border-[#EEE7D9] px-5 py-5 sm:px-6">
+                <h3 class="text-sm font-bold text-[#1E293B]">Request history</h3>
+                <p class="mt-1 text-xs text-slate-500">The latest requests for {{ $factory->name }}.</p>
 
-            <form method="GET" action="{{ route('role.factory.supply-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                class="space-y-4">
-                <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                    <div>
-                        <label for="request-search" class="sr-only">Farmer or request ID</label>
+                <form method="GET"
+                    action="{{ route('role.factory.supply-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
+                    class="mt-4 flex flex-nowrap items-center gap-2.5 overflow-x-auto">
+                    <label for="request-search" class="sr-only">Farmer name or request ID</label>
+                    <div class="relative min-w-[240px] flex-1">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
                         <input id="request-search" type="search" name="search" value="{{ $filters['search'] ?? '' }}"
-                            placeholder="Farmer or request ID"
-                            class="block w-full rounded-lg border-[#DED7CA] bg-[#FCFAF5] text-sm placeholder:text-slate-400 focus:border-[#C49A45] focus:ring-[#C49A45]">
+                            placeholder="Search farmer or request ID..."
+                            class="w-full rounded-xl border border-[#E5DEC9] bg-white py-2 pl-9 pr-8 text-xs text-[#1E293B] placeholder:text-slate-400 focus:border-[#9B752C] focus:outline-none">
                     </div>
 
-                    <div>
-                        <label for="request-status" class="sr-only">Status</label>
+                    <label for="request-status" class="sr-only">Status</label>
+                    <div class="w-[180px] shrink-0">
                         <select id="request-status" name="status"
-                            class="block w-full rounded-lg border-[#DED7CA] bg-[#FCFAF5] text-sm text-slate-700 focus:border-[#C49A45] focus:ring-[#C49A45]">
+                            class="w-full rounded-xl border border-[#E5DEC9] bg-white py-2 pl-3 pr-8 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="">All statuses</option>
                             @foreach ($requestStatuses as $requestStatus)
                                 <option value="{{ $requestStatus->key }}"
@@ -95,10 +124,10 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label for="request-area" class="sr-only">Procurement area</label>
+                    <label for="request-area" class="sr-only">Procurement area</label>
+                    <div class="w-[190px] shrink-0">
                         <select id="request-area" name="region_id"
-                            class="block w-full rounded-lg border-[#DED7CA] bg-[#FCFAF5] text-sm text-slate-700 focus:border-[#C49A45] focus:ring-[#C49A45]">
+                            class="w-full rounded-xl border border-[#E5DEC9] bg-white py-2 pl-3 pr-8 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="">All procurement areas</option>
                             @foreach ($procurementAreas as $area)
                                 <option value="{{ $area->id }}" @selected((string) ($filters['region_id'] ?? '') === (string) $area->id)>
@@ -108,10 +137,10 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label for="request-submitted" class="sr-only">Submission date</label>
+                    <label for="request-submitted" class="sr-only">Submission date</label>
+                    <div class="w-[180px] shrink-0">
                         <select id="request-submitted" name="submitted"
-                            class="block w-full rounded-lg border-[#DED7CA] bg-[#FCFAF5] text-sm text-slate-700 focus:border-[#C49A45] focus:ring-[#C49A45]">
+                            class="w-full rounded-xl border border-[#E5DEC9] bg-white py-2 pl-3 pr-8 text-xs text-[#1E293B] focus:border-[#9B752C] focus:outline-none">
                             <option value="">Any submission date</option>
                             <option value="today" @selected(($filters['submitted'] ?? '') === 'today')>Today</option>
                             <option value="7_days" @selected(($filters['submitted'] ?? '') === '7_days')>Last 7 days</option>
@@ -119,58 +148,77 @@
                             <option value="90_days" @selected(($filters['submitted'] ?? '') === '90_days')>Last 90 days</option>
                         </select>
                     </div>
-                </div>
 
-                <div class="flex flex-wrap items-center gap-3">
                     <button type="submit"
-                        class="inline-flex items-center justify-center rounded-lg bg-[#344054] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A47C2D]">
-                        Apply filters
+                        class="btn-primary min-h-0 shrink-0 rounded-xl px-4 py-2 text-xs font-semibold">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                        Search
                     </button>
-                    <a href="{{ route('role.factory.supply-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                        class="text-sm font-medium text-slate-600 transition hover:text-[#94702F]">
-                        Clear filters
-                    </a>
-                </div>
-            </form>
-        </section>
 
-        <section class="overflow-hidden rounded-xl border border-[#E8E0D1] bg-white shadow-sm">
-            <div class="border-b border-[#EEE7D9] px-5 py-4">
-                <h3 class="font-semibold text-slate-900">Request history</h3>
-                <p class="mt-1 text-sm text-slate-500">The latest requests for {{ $factory->name }}.</p>
+                    @if (request()->hasAny(['search', 'status', 'region_id', 'submitted']))
+                        <a href="{{ route('role.factory.supply-requests.index', ['roleSlug' => request()->route('roleSlug')]) }}"
+                            class="inline-flex shrink-0 items-center rounded-xl border border-[#D8CFBD] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E293B] transition hover:bg-[#F9F7F3]">
+                            Clear Filters
+                        </a>
+                    @endif
+                </form>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[900px] divide-y divide-[#EEE7D9]">
-                    <thead class="bg-[#FCFAF5]">
-                        <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                            <th class="px-5 py-3">Request ID</th>
-                            <th class="px-5 py-3">Farmer</th>
-                            <th class="px-5 py-3">Location</th>
-                            <th class="px-5 py-3 text-right">Quantity</th>
-                            <th class="px-5 py-3">Submitted</th>
-                            <th class="px-5 py-3">Status</th>
-                            <th class="px-5 py-3 text-right">Action</th>
+            <div class="w-full min-w-0 overflow-x-auto border-t border-slate-100">
+                <table class="w-full min-w-[65rem] border-collapse text-left">
+                    <thead>
+                        <tr class="table-heading border-b border-slate-100">
+                            <th scope="col" class="px-5 py-3 font-medium sm:px-6">Request ID</th>
+                            <th scope="col" class="px-5 py-3 font-medium">Farmer</th>
+                            <th scope="col" class="px-5 py-3 font-medium">Location</th>
+                            <th scope="col" class="px-5 py-3 text-right font-medium">Quantity</th>
+                            <th scope="col" class="px-5 py-3 font-medium">Submitted</th>
+                            <th scope="col" class="px-5 py-3 font-medium">Status</th>
+                            <th scope="col" class="px-5 py-3 text-right font-medium sm:px-6">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#F1ECE2]">
+                    <tbody class="divide-y divide-slate-100">
                         @forelse ($supplyRequests as $supplyRequest)
                             @php
                                 $status = $supplyRequest->statusItem?->key ?? 'unknown';
                                 $statusClasses = match ($status) {
-                                    'pending' => 'bg-amber-50 text-amber-800 ring-amber-200',
-                                    'accepted' => 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-                                    'rejected' => 'bg-red-50 text-red-800 ring-red-200',
-                                    'cancelled' => 'bg-slate-100 text-slate-600 ring-slate-200',
-                                    default => 'bg-slate-100 text-slate-600 ring-slate-200',
+                                    'pending' => ['pill' => 'bg-amber-50 text-amber-800 ring-amber-200', 'dot' => 'bg-amber-500'],
+                                    'accepted' => ['pill' => 'bg-emerald-50 text-emerald-800 ring-emerald-200', 'dot' => 'bg-emerald-500'],
+                                    'rejected' => ['pill' => 'bg-rose-50 text-rose-700 ring-rose-200', 'dot' => 'bg-rose-500'],
+                                    'cancelled' => ['pill' => 'bg-slate-100 text-slate-600 ring-slate-200', 'dot' => 'bg-slate-400'],
+                                    default => ['pill' => 'bg-slate-100 text-slate-600 ring-slate-200', 'dot' => 'bg-slate-400'],
                                 };
+                                $farmer = $supplyRequest->farmer;
+                                $farmerName = $farmer?->name ?? 'Farmer unavailable';
+                                $farmerProfileImage = $farmer?->profileImage();
+                                $hasFarmerProfileImage = $farmerProfileImage
+                                    && \Illuminate\Support\Facades\Storage::disk('private')->exists($farmerProfileImage->url);
                             @endphp
-                            <tr class="text-sm">
+                            <tr class="supply-request-row-enter group text-sm transition-colors duration-200 hover:bg-slate-50/70 motion-reduce:transition-none"
+                                style="animation-delay: {{ min($loop->index * 35, 280) }}ms">
                                 <td class="whitespace-nowrap px-5 py-4">
                                     <span class="font-semibold text-slate-900">{{ $supplyRequest->request_number }}</span>
                                 </td>
                                 <td class="px-5 py-4">
-                                    <span class="font-medium text-slate-800">{{ $supplyRequest->farmer?->name ?? 'Farmer unavailable' }}</span>
+                                    <div class="flex items-center gap-3">
+                                        @if ($farmer && $hasFarmerProfileImage)
+                                            <img src="{{ route('role.factory.supply-requests.farmer-profile-image', [
+                                                'roleSlug' => request()->route('roleSlug'),
+                                                'supplyRequest' => $supplyRequest->id,
+                                            ]) }}?v={{ sha1($farmerProfileImage->url) }}"
+                                                alt="{{ $farmerName }} profile photo"
+                                                class="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-amber-100 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+                                        @else
+                                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-xs font-semibold text-amber-800 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+                                                {{ strtoupper(substr($farmerName, 0, 1)) }}
+                                            </span>
+                                        @endif
+                                        <span class="font-medium text-slate-800">{{ $farmerName }}</span>
+                                    </div>
                                 </td>
                                 <td class="px-5 py-4">
                                     <span class="font-medium text-slate-800">{{ $supplyRequest->township?->name ?? 'Not specified' }}</span>
@@ -185,16 +233,17 @@
                                     {{ $supplyRequest->created_at?->format('d M Y') ?? 'Not available' }}
                                 </td>
                                 <td class="px-5 py-4">
-                                    <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $statusClasses }}">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset {{ $statusClasses['pill'] }}">
+                                        <span class="h-1.5 w-1.5 rounded-full {{ $statusClasses['dot'] }}"></span>
                                         {{ $supplyRequest->statusItem->label }}
                                     </span>
                                 </td>
-                                <td class="whitespace-nowrap px-5 py-4 text-right">
+                                <td class="whitespace-nowrap px-5 py-4 text-right sm:px-6">
                                     <a href="{{ route('role.factory.supply-requests.show', [
                                         'roleSlug' => request()->route('roleSlug'),
                                         'supplyRequest' => $supplyRequest,
                                     ]) }}"
-                                        class="inline-flex items-center justify-center rounded-lg border border-[#D8CFBE] px-3 py-2 text-sm font-semibold text-[#725A2C] transition hover:bg-[#FBF6EA]">
+                                        class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors duration-200 hover:bg-slate-50 motion-reduce:transition-none">
                                         Review
                                     </a>
                                 </td>

@@ -137,6 +137,36 @@ class ProfileTest extends TestCase
         Storage::disk('private')->assertMissing($replacementPath);
     }
 
+    public function test_legacy_profile_image_routes_redirect_to_role_scoped_image_routes(): void
+    {
+        Storage::fake('private');
+        $role = Role::create(['name' => 'farmer', 'guard_name' => 'web']);
+        $user = User::factory()->create(['role_id' => $role->id]);
+
+        $imageUploadRoute = route('role.profile.image.update', ['roleSlug' => 'farmer']);
+        $this->actingAs($user)
+            ->post(route('profile.image.update'), [
+                'image' => UploadedFile::fake()->image('avatar.jpg'),
+            ])
+            ->assertRedirect($imageUploadRoute);
+
+        $this->post($imageUploadRoute, [
+            'image' => UploadedFile::fake()->image('avatar.jpg'),
+        ])
+            ->assertRedirect(route('role.profile', ['roleSlug' => 'farmer']))
+            ->assertSessionHas('status', 'profile-image-updated');
+
+        $imageDeleteRoute = route('role.profile.image.delete', ['roleSlug' => 'farmer']);
+        $this->delete(route('profile.image.delete'))
+            ->assertRedirect($imageDeleteRoute);
+
+        $this->delete($imageDeleteRoute)
+            ->assertRedirect(route('role.profile', ['roleSlug' => 'farmer']))
+            ->assertSessionHas('status', 'profile-image-removed');
+
+        $this->assertNull($user->fresh()->profileImage());
+    }
+
     public function test_profile_image_upload_rejects_files_over_the_product_limit(): void
     {
         Storage::fake('private');

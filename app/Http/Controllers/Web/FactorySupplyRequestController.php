@@ -8,7 +8,9 @@ use App\Http\Requests\SupplyRequestRejectRequest;
 use App\Http\Requests\CancelRemainingSupplyRequestRequest;
 use App\Models\SupplyRequest;
 use App\Services\SupplyRequestService;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FactorySupplyRequestController extends Controller
 {
@@ -16,6 +18,25 @@ class FactorySupplyRequestController extends Controller
     {
         parent::__construct($supplyRequestService);
         $this->bladeFolder = 'factory.supply-requests';
+    }
+
+    public function farmerProfileImage(
+        string $roleSlug,
+        SupplyRequest $supplyRequest
+    ): StreamedResponse {
+        $this->authorize('view', $supplyRequest);
+
+        $farmer = $supplyRequest->farmer;
+        abort_unless($farmer, 404);
+
+        $media = $farmer->profileImage();
+        abort_unless($media && Storage::disk('private')->exists($media->url), 404);
+
+        return Storage::disk('private')->response(
+            $media->url,
+            $media->original_filename,
+            ['Cache-Control' => 'private, no-store, no-cache, must-revalidate']
+        );
     }
 
     /**

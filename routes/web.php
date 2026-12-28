@@ -288,6 +288,11 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
                 Route::get('/', [FactoryJoinRequestController::class, 'index'])
                     ->name('index');
 
+                Route::get('/{joinRequest}/applicant-profile-image', [
+                    FactoryJoinRequestController::class,
+                    'applicantProfileImage',
+                ])->name('applicant-profile-image');
+
                 Route::get('/{id}', [FactoryJoinRequestController::class, 'show'])
                     ->name('show');
 
@@ -314,6 +319,10 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
             ->group(function () {
                 Route::get('/', [FactorySupplyRequestController::class, 'index'])
                     ->name('index');
+                Route::get('/{supplyRequest}/farmer-profile-image', [
+                    FactorySupplyRequestController::class,
+                    'farmerProfileImage',
+                ])->name('farmer-profile-image');
                 Route::get('/{supplyRequest}', [FactorySupplyRequestController::class, 'show'])
                     ->name('show');
                 Route::put('/{supplyRequest}/accept', [FactorySupplyRequestController::class, 'accept'])
