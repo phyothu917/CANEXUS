@@ -57,8 +57,9 @@
                 @php
                     $accepted = (float) ($acceptedCaneTons[$season->id] ?? 0);
                     $totalCapacity = (float) ($season->total_capacity_tons ?? 0);
-                    $remainingCapacity = max(0, $totalCapacity - $accepted);
-                    $utilization = $totalCapacity > 0 ? min(100, ($accepted / $totalCapacity) * 100) : 0;
+                    $consumedCapacity = $season->consumedCapacityTons();
+                    $remainingCapacity = $season->remainingCapacityTons() ?? 0;
+                    $utilization = $totalCapacity > 0 ? min(100, ($consumedCapacity / $totalCapacity) * 100) : 0;
                     $barColor = $utilization >= 90 ? 'bg-rose-500' : ($utilization >= 70 ? 'bg-amber-500' : 'bg-[#344054]');
                 @endphp
 
@@ -96,7 +97,7 @@
                             </p>
                         </div>
                         <div class="rounded-lg border border-slate-200/70 bg-white p-3">
-                            <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Accepted cane</p>
+                            <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Accepted capacity</p>
                             <p class="mt-1 text-base font-semibold text-amber-700 tabular-nums">
                                 {{ number_format($accepted, 2) }} <span class="text-xs font-normal text-amber-600/80">t</span>
                             </p>

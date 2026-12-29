@@ -8,15 +8,6 @@
         $supplyRequest = $data;
         $factory = $supplyRequest->factory;
         $capacitySeason = $factory->procurementSeasons()
-            ->withSum([
-                'supplyRequests as accepted_cane_tons' => fn ($query) => $query
-                    ->whereHas('statusItem', fn ($statusQuery) => $statusQuery
-                        ->where('key', 'accepted')
-                        ->whereHas('category', fn ($categoryQuery) =>
-                            $categoryQuery->where('key', 'supply-request-status')
-                        )
-                    ),
-            ], 'accepted_quantity')
             ->orderByDesc('starting_date')
             ->orderByDesc('id')
             ->first();
@@ -65,10 +56,11 @@
         @if ($capacitySeason)
             @php
                 $totalCapacity = (float) ($capacitySeason->total_capacity_tons ?? 0);
-                $acceptedCane = (float) ($capacitySeason->accepted_cane_tons ?? 0);
-                $remainingCapacity = max(0, $totalCapacity - $acceptedCane);
+                $acceptedCane = $capacitySeason->consumedCapacityTons();
+                $consumedCapacity = $acceptedCane;
+                $remainingCapacity = $capacitySeason->remainingCapacityTons() ?? 0;
                 $capacityPercent = $totalCapacity > 0
-                    ? floor(min(100, ($acceptedCane / $totalCapacity) * 100) * 100) / 100
+                    ? floor(min(100, ($consumedCapacity / $totalCapacity) * 100) * 100) / 100
                     : 0;
                 $seasonStatus = $capacitySeason->procurementStatus();
                 $seasonStatusLabel = match ($seasonStatus) {
@@ -118,7 +110,7 @@
                             <p class="mt-0.5 text-xs text-slate-500">tons available this season</p>
                         </div>
                         <div class="rounded-xl border border-amber-100 bg-amber-50/70 p-4">
-                            <p class="text-xs font-medium text-amber-800">Accepted cane</p>
+                            <p class="text-xs font-medium text-amber-800">Accepted capacity</p>
                             <p class="mt-2 text-xl font-bold text-amber-900">{{ number_format($acceptedCane, 2) }}</p>
                             <p class="mt-0.5 text-xs text-amber-800/75">tons confirmed</p>
                         </div>

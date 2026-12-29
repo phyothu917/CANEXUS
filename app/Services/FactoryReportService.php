@@ -119,9 +119,11 @@ class FactoryReportService
             }
         }
 
-        $acceptedQuantity = (float) (clone $requestQuery)
-            ->whereHas('statusItem', fn (Builder $query) => $query->where('key', 'accepted'))
-            ->sum('accepted_quantity');
+        $acceptedQuantity = $season
+            ? $season->consumedCapacityTons()
+            : (float) $factory->procurementSeasons()
+                ->get()
+                ->sum(fn (ProcurementSeason $factorySeason) => $factorySeason->consumedCapacityTons());
 
         $deliveries = DeliveryRecord::query()
             ->with(['tripAssignment.status', 'tripAssignment.supplyRequest'])
@@ -186,6 +188,9 @@ class FactoryReportService
         }
 
         $capacity = (float) ($season?->total_capacity_tons ?? 0);
+        $remainingCapacity = $season
+            ? ($season->remainingCapacityTons() ?? 0)
+            : 0;
 
         return [
             'season_label' => $season
@@ -198,7 +203,7 @@ class FactoryReportService
             'statuses' => $statuses,
             'accepted_quantity' => $acceptedQuantity,
             'capacity' => $capacity,
-            'remaining_capacity' => max(0, $capacity - $acceptedQuantity),
+            'remaining_capacity' => $remainingCapacity,
             'deliveries_count' => $deliveries->count(),
             'verified_delivered_quantity' => (float) $deliveries->sum('net_weight_tons'),
             'monthly_deliveries' => $monthlyDeliveries,

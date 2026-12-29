@@ -92,6 +92,72 @@ class ProcurementSeason extends BaseModel
             ->sum('accepted_quantity');
     }
 
+    public function consumedCapacityTons(): float
+    {
+        $relationLoaded = $this->relationLoaded('supplyRequests');
+        $requests = $relationLoaded
+            ? $this->supplyRequests
+            : $this->supplyRequests()
+                ->whereHas('statusItem', fn ($query) => $query->where('key', 'accepted'))
+                ->with(['tripAssignments.status', 'tripAssignments.deliveryRecord'])
+                ->get();
+
+        if ($relationLoaded) {
+            $persistedIds = $requests
+                ->filter(fn (SupplyRequest $request) => $request->getKey() !== null)
+                ->modelKeys();
+
+            if ($persistedIds !== []) {
+                $persistedFields = SupplyRequest::query()
+                    ->whereKey($persistedIds)
+                    ->get(['id', 'accepted_quantity', 'cancelled_quantity', 'status_id'])
+                    ->keyBy('id');
+
+                foreach ($requests as $request) {
+                    $fields = $persistedFields->get($request->getKey());
+
+                    if (! $fields) {
+                        continue;
+                    }
+
+                    $request->accepted_quantity = $fields->accepted_quantity;
+                    $request->cancelled_quantity = $fields->cancelled_quantity;
+                    $request->status_id = $fields->status_id;
+                }
+            }
+
+            $requests
+                ->filter(fn (SupplyRequest $request) => $request->getKey() !== null)
+                ->loadMissing([
+                    'statusItem',
+                    'tripAssignments.status',
+                    'tripAssignments.deliveryRecord',
+                ]);
+        }
+
+        return (float) $requests
+            ->filter(function (SupplyRequest $request): bool {
+                if ($request->accepted_quantity === null) {
+                    return false;
+                }
+
+                if ($request->relationLoaded('statusItem')
+                    && $request->statusItem !== null) {
+                    return $request->statusItem->key === 'accepted';
+                }
+
+                return $request->status_id === null
+                    || $request->statusItem?->key === 'accepted';
+            })
+            ->sum(function (SupplyRequest $request): float {
+                $actual = (float) $request->collected_tonnage;
+                $reserved = (float) $request->accepted_quantity
+                    - (float) ($request->cancelled_quantity ?? 0);
+
+                return max($reserved, $actual);
+            });
+    }
+
     public function capacityReached(): bool
     {
         if ($this->total_capacity_tons === null) {
@@ -107,7 +173,7 @@ class ProcurementSeason extends BaseModel
             return null;
         }
 
-        return max(0, (float) $this->total_capacity_tons - $this->acceptedQuantityTons());
+        return max(0, (float) $this->total_capacity_tons - $this->consumedCapacityTons());
     }
 
     public function factory(): BelongsTo

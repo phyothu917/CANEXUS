@@ -82,7 +82,7 @@
                     <x-icon name="chart-no-axes-combined" class="h-5 w-5" />
                 </span>
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-xs font-medium uppercase tracking-wider text-slate-500">Total Accepted</p>
+                    <p class="truncate text-xs font-medium uppercase tracking-wider text-slate-500">Accepted Capacity</p>
                     <p class="mt-1 flex items-baseline gap-1 text-2xl font-bold tracking-tight text-slate-900">
                         {{ number_format($report['accepted_quantity']) }}
                         <span class="text-xs font-medium text-slate-500">Tons</span>
@@ -203,7 +203,7 @@
 
                 <div class="mt-5 space-y-2.5 border-t border-slate-100 pt-4 text-xs">
                     <div class="flex items-center justify-between gap-4">
-                        <span class="text-slate-500">Accepted quantity</span>
+                        <span class="text-slate-500">Accepted capacity</span>
                         <span class="text-sm font-semibold text-slate-800">
                             {{ number_format($report['accepted_quantity']) }} Tons
                         </span>
@@ -339,7 +339,7 @@
                         <div>
                             <h2 id="capacity-performance-heading" class="text-base font-bold text-slate-800">Seasonal
                                 Capacity Performance</h2>
-                            <p class="mt-0.5 text-xs text-slate-500">Accepted quantity compared with approved capacity</p>
+                            <p class="mt-0.5 text-xs text-slate-500">Accepted capacity compared with approved capacity</p>
                         </div>
                         <span class="rounded-full bg-[#f5ebd2] px-2.5 py-1 text-xs font-bold text-[#9a6b1c]">
                             {{ number_format($capacityPercent) }}% Utilized
@@ -356,7 +356,7 @@
                             $capacitySlotWidth = ($capacityPlotRight - $capacityPlotLeft) / 3;
                             $capacityBars = [
                                 ['label' => 'Approved', 'value' => (float) $report['capacity'], 'color' => '#cbd5e1'],
-                                ['label' => 'Accepted', 'value' => (float) $report['accepted_quantity'], 'color' => '#c69b42'],
+                                ['label' => 'Accepted capacity', 'value' => (float) $report['accepted_quantity'], 'color' => '#c69b42'],
                                 ['label' => 'Remaining', 'value' => (float) $report['remaining_capacity'], 'color' => '#91aa8d'],
                             ];
                         @endphp

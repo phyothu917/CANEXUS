@@ -21,7 +21,7 @@
         ? $township->name . ', ' . $regionName
         : $regionName;
     $totalCapacity = (float) ($season?->total_capacity_tons ?? 0);
-    $acceptedCapacity = $season?->acceptedQuantityTons() ?? 0;
+    $acceptedCapacity = $season?->consumedCapacityTons() ?? 0;
     $seasonStatus = $season?->procurementStatus()
         ?? \App\Models\ProcurementSeason::STATUS_NOT_ANNOUNCED;
     $procurementOpen = $seasonStatus === \App\Models\ProcurementSeason::STATUS_OPEN;
@@ -46,9 +46,10 @@
 
 @section('content')
     @php
-        $remainingCapacity = max(0, $totalCapacity - $acceptedCapacity);
+        $remainingCapacity = $season?->remainingCapacityTons() ?? 0;
+        $consumedCapacity = $season?->consumedCapacityTons() ?? 0;
         $allocatedPercent = $totalCapacity > 0
-            ? floor(min(100, ($acceptedCapacity / $totalCapacity) * 100) * 100) / 100
+            ? floor(min(100, ($consumedCapacity / $totalCapacity) * 100) * 100) / 100
             : 0;
     @endphp
 
@@ -174,7 +175,7 @@
 
                         <div class="mt-3 flex items-center justify-between text-xs">
                             <span class="font-bold text-[#B18B3E]">{{ number_format($acceptedCapacity, 2) }} tons
-                                accepted</span>
+                                accepted capacity</span>
                             <span class="text-[#81847F]">{{ number_format($totalCapacity, 2) }} tons total</span>
                         </div>
                     </div>

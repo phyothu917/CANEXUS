@@ -39,15 +39,7 @@
         $acceptedCaneTons = [];
 
         foreach ($seasons as $season) {
-            $acceptedCaneTons[$season->id] = (float) \App\Models\SupplyRequest::query()
-                ->where('procurement_season_id', $season->id)
-                ->whereHas('statusItem', fn ($query) =>
-                    $query->where('key', 'accepted')
-                        ->whereHas('category', fn ($category) =>
-                            $category->where('key', 'supply-request-status')
-                        )
-                )
-                ->sum('accepted_quantity');
+            $acceptedCaneTons[$season->id] = $season->consumedCapacityTons();
         }
 
         $totalAcceptedTons = array_sum($acceptedCaneTons);
@@ -143,12 +135,12 @@
                 <p class="mt-3 text-xs text-slate-500">Recorded adjustment history</p>
             </article>
 
-            {{-- Total Accepted Cane --}}
+            {{-- Total Accepted Capacity --}}
             <article class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
                 <div class="flex items-start justify-between">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            Accepted Cane
+                            Accepted Capacity
                         </p>
                         <p class="mt-2.5 text-3xl font-bold tracking-tight text-slate-900">
                             {{ number_format($totalAcceptedTons, 2) }}

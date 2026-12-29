@@ -685,14 +685,16 @@ class SupplyRequestService extends Common
                     ->findOrFail($lockedRequest->procurement_season_id);
 
                 if ($season->total_capacity_tons !== null) {
-                    $acceptedTons = $season->supplyRequests()
-                        ->whereNotNull('accepted_quantity')
+                    $acceptedRequests = $season->supplyRequests()
+                        ->whereHas('statusItem', fn ($query) => $query->where('key', 'accepted'))
                         ->lockForUpdate()
-                        ->get(['id', 'accepted_quantity'])
-                        ->sum('accepted_quantity');
-                    $remainingCapacity = max(0, (float) $season->total_capacity_tons - (float) $acceptedTons);
+                        ->with(['tripAssignments.status', 'tripAssignments.deliveryRecord'])
+                        ->get(['id', 'accepted_quantity', 'procurement_season_id']);
+                    $season->setRelation('supplyRequests', $acceptedRequests);
+                    $remainingCapacity = $season->remainingCapacityTons();
 
-                    if ((float) $attributes['accepted_quantity'] > $remainingCapacity) {
+                    if ($remainingCapacity !== null
+                        && (float) $attributes['accepted_quantity'] > $remainingCapacity) {
                         throw ValidationException::withMessages([
                             'accepted_quantity' => sprintf(
                                 'Only %s tons remain in this procurement season.',

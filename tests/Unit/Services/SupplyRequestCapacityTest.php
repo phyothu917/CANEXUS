@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\SupplyRequest;
 use App\Models\Township;
 use App\Models\User;
+use App\Services\FarmerNotificationService;
 use App\Services\SupplyRequestEstimateService;
 use App\Services\SupplyRequestService;
 use Illuminate\Database\Eloquent\Collection;
@@ -34,7 +35,11 @@ class SupplyRequestCapacityTest extends TestCase
 
         $estimateService = Mockery::mock(SupplyRequestEstimateService::class);
         $estimateService->shouldNotReceive('calculate');
-        $service = new SupplyRequestService($repository, $estimateService);
+        $service = new SupplyRequestService(
+            $repository,
+            $estimateService,
+            Mockery::mock(FarmerNotificationService::class)
+        );
         $farmer = (new User())->setRelation('role', new Role(['name' => 'user']));
 
         try {
@@ -69,7 +74,11 @@ class SupplyRequestCapacityTest extends TestCase
             ->with($factory, $township, 50.0, '2026-12-24')
             ->andReturn(['requested_quantity' => 50.0]);
 
-        $service = new SupplyRequestService($repository, $estimateService);
+        $service = new SupplyRequestService(
+            $repository,
+            $estimateService,
+            Mockery::mock(FarmerNotificationService::class)
+        );
         $farmer = (new User())->setRelation('role', new Role(['name' => 'user']));
 
         $this->assertSame(

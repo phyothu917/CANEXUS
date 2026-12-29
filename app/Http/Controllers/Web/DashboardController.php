@@ -248,9 +248,7 @@ class DashboardController
                     $seasonCapacityTons = $currentProcurementSeason->total_capacity_tons !== null
                         ? (float) $currentProcurementSeason->total_capacity_tons
                         : null;
-                    $acceptedInSeasonTons = (float) $currentProcurementSeason->supplyRequests()
-                        ->whereNotNull('accepted_quantity')
-                        ->sum('accepted_quantity');
+                    $acceptedInSeasonTons = $currentProcurementSeason->consumedCapacityTons();
 
                     if ($seasonCapacityTons > 0) {
                         $capacityUtilizationPercent = min(

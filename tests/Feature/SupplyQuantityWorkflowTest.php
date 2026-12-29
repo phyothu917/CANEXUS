@@ -429,6 +429,54 @@ class SupplyQuantityWorkflowTest extends TestCase
         $this->assertSame($deliveryRecord, $result);
     }
 
+    public function test_incomplete_eager_loaded_capacity_reloads_cancelled_quantity_and_matches_dashboard(): void
+    {
+        DB::table('procurement_seasons')->insert([
+            'id' => 1,
+            'factory_id' => 1,
+            'starting_date' => '2026-12-01',
+            'ending_date' => '2027-03-31',
+            'total_capacity_tons' => 100,
+            'season_number' => 1,
+        ]);
+        DB::table('supply_requests')->where('id', $this->supplyRequestId)->update([
+            'procurement_season_id' => 1,
+            'accepted_quantity' => 100,
+            'cancelled_quantity' => 36,
+        ]);
+        $tripId = $this->insertTrip(
+            $this->supplyRequestId,
+            40,
+            self::TRIP_DELIVERED_STATUS
+        );
+        DB::table('delivery_records')->insert([
+            'trip_assignment_id' => $tripId,
+            'net_weight_tons' => 40,
+        ]);
+
+        $dashboardSeason = \App\Models\ProcurementSeason::query()->findOrFail(1);
+        $dashboardCapacity = $dashboardSeason->consumedCapacityTons();
+
+        $incompleteRequests = \App\Models\SupplyRequest::query()
+            ->select([
+                'id',
+                'farmer_id',
+                'factory_id',
+                'procurement_season_id',
+                'request_number',
+                'status_id',
+                'accepted_quantity',
+            ])
+            ->where('procurement_season_id', 1)
+            ->get();
+        $publicSeason = \App\Models\ProcurementSeason::query()->findOrFail(1);
+        $publicSeason->setRelation('supplyRequests', $incompleteRequests);
+
+        $this->assertSame(64.0, $dashboardCapacity);
+        $this->assertSame($dashboardCapacity, $publicSeason->consumedCapacityTons());
+        $this->assertSame(64.0, $publicSeason->consumedCapacityTons());
+    }
+
     private function makeSupplyRequestService(?FarmerNotificationService $notifications = null): SupplyRequestService
     {
         return new SupplyRequestService(
@@ -509,6 +557,14 @@ class SupplyQuantityWorkflowTest extends TestCase
             $table->string('name');
             $table->boolean('is_active')->default(true);
         });
+        Schema::create('procurement_seasons', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('factory_id');
+            $table->date('starting_date')->nullable();
+            $table->date('ending_date')->nullable();
+            $table->decimal('total_capacity_tons', 10, 2)->nullable();
+            $table->unsignedInteger('season_number')->nullable();
+        });
         Schema::create('factory_memberships', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('factory_id');
@@ -534,6 +590,7 @@ class SupplyQuantityWorkflowTest extends TestCase
             $table->string('request_number')->nullable();
             $table->foreignId('farmer_id');
             $table->foreignId('factory_id');
+            $table->foreignId('procurement_season_id')->nullable();
             $table->foreignId('transport_team_id')->nullable();
             $table->foreignId('status_id');
             $table->decimal('accepted_quantity', 10, 2)->nullable();

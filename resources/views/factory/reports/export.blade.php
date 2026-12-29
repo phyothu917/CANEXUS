@@ -34,7 +34,7 @@
                 @foreach ($report['statuses'] as $status => $count)
                     <tr><td>{{ ucfirst($status) }} Requests</td><td class="value">{{ number_format($count) }}</td></tr>
                 @endforeach
-                <tr><td>Accepted Quantity</td><td class="value">{{ number_format($report['accepted_quantity']) }} Tons</td></tr>
+                <tr><td>Accepted Capacity</td><td class="value">{{ number_format($report['accepted_quantity']) }} Tons</td></tr>
                 <tr><td>Remaining Capacity</td><td class="value">{{ number_format($report['remaining_capacity']) }} Tons</td></tr>
             </tbody>
         </table>
