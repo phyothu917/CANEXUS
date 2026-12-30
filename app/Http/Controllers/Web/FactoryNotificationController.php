@@ -64,7 +64,12 @@ class FactoryNotificationController extends Controller
         );
 
         abort_unless(
-            in_array($roleName, ['factory_account', 'factory_manager', 'transport_leader'], true),
+            in_array($roleName, [
+                'factory_account',
+                'factory_manager',
+                'warehouse',
+                'transport_leader',
+            ], true),
             403
         );
 

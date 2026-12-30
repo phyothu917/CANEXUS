@@ -292,7 +292,6 @@
                                             'factory_manager' => ['title' => 'Factory Manager', 'icon' => 'building-2'],
                                             'warehouse' => ['title' => 'Warehouse Manager', 'icon' => 'warehouse'],
                                             'transport_leader' => ['title' => 'Transport Leader', 'icon' => 'truck'],
-                                            'driver' => ['title' => 'Driver', 'icon' => 'car-front'],
                                         ];
                                     @endphp
 

@@ -31,7 +31,12 @@
             $dashboardRoleName = strtolower(($activeRole ?? auth()->user()?->role)?->name ?? '');
             $showFactoryNotifications =
                 auth()->check() &&
-                in_array($dashboardRoleName, ['factory_account', 'factory_manager', 'transport_leader'], true);
+                in_array($dashboardRoleName, [
+                    'factory_account',
+                    'factory_manager',
+                    'warehouse',
+                    'transport_leader',
+                ], true);
             $factoryUnreadNotificationCount = $showFactoryNotifications
                 ? auth()
                     ->user()

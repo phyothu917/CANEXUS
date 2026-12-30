@@ -10,10 +10,7 @@ class TransportTeamMemberPolicy extends TransportManagementPolicy
 {
     public function view(User $user, Model $resource): bool
     {
-        if (
-            $resource instanceof TransportTeamMember
-            && strtolower($user->role?->name ?? '') === 'driver'
-        ) {
+        if ($resource instanceof TransportTeamMember) {
             $membership = $resource->factoryMembership;
 
             return $membership !== null

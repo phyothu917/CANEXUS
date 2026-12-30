@@ -62,7 +62,6 @@ class LocalRbacSeeder extends Seeder
             'factory_manager' => [],
             'warehouse' => [],
             'transport_leader' => [],
-            'driver' => [],
         ];
         $roles = [];
 
@@ -95,7 +94,6 @@ class LocalRbacSeeder extends Seeder
             ['manager.rbac1331@gmail.com', 'Factory', 'Manager', 'factory_manager'],
             ['warehouse.rbac1331@gmail.com', 'Warehouse', 'Staff', 'warehouse'],
             ['transport.rbac1331@gmail.com', 'Transport', 'Leader', 'transport_leader'],
-            ['driver.rbac1331@gmail.com', 'Sample', 'Driver', 'driver'],
         ];
 
         foreach ($accounts as [$email, $firstName, $lastName, $roleName]) {

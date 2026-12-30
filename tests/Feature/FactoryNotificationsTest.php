@@ -22,7 +22,10 @@ class FactoryNotificationsTest extends TestCase
 
     public function test_factory_roles_can_view_their_notifications(): void
     {
-        foreach (['factory_account', 'factory_manager', 'transport_leader'] as $roleName) {
+        foreach (
+            ['factory_account', 'factory_manager', 'warehouse', 'transport_leader']
+            as $roleName
+        ) {
             $role = Role::create(['name' => $roleName, 'guard_name' => 'web']);
             $user = User::factory()->create(['role_id' => $role->id]);
             $user->notify(new FactoryActivityNotification(
@@ -40,8 +43,66 @@ class FactoryNotificationsTest extends TestCase
                 ]))
                 ->assertOk()
                 ->assertSee('Notifications')
-                ->assertSee('New supply request');
+                ->assertSee('New supply request')
+                ->assertSee('aria-label="Notifications"', false);
         }
+    }
+
+    public function test_trip_assignment_notifies_active_warehouse_member(): void
+    {
+        $factoryAccountRole = Role::create([
+            'name' => 'factory_account',
+            'guard_name' => 'web',
+        ]);
+        $warehouseRole = Role::create([
+            'name' => 'warehouse',
+            'guard_name' => 'web',
+        ]);
+        $factoryAccount = User::factory()->create([
+            'role_id' => $factoryAccountRole->id,
+        ]);
+        $warehouse = User::factory()->create([
+            'role_id' => $warehouseRole->id,
+        ]);
+        $factory = Factory::create([
+            'user_id' => $factoryAccount->id,
+            'name' => 'Warehouse Notification Factory',
+            'is_active' => true,
+        ]);
+        FactoryMembership::create([
+            'factory_id' => $factory->id,
+            'user_id' => $warehouse->id,
+            'status' => FactoryMembership::STATUS_ACTIVE,
+        ]);
+
+        $trip = new \App\Models\TripAssignment([
+            'trip_number' => 101,
+            'trip_code' => 'TRIP-WAREHOUSE-101',
+        ]);
+        $trip->setAttribute('id', 101);
+        $supplyRequest = new SupplyRequest([
+            'request_number' => 'CAN-WAREHOUSE-101',
+        ]);
+        $supplyRequest->setAttribute('id', 202);
+        $supplyRequest->setRelation('factory', $factory);
+        $supplyRequest->setRelation('farmer', User::factory()->create());
+        $trip->setRelation('supplyRequest', $supplyRequest);
+        $trip->setRelation('transportTeam', new TransportTeam(['name' => 'Warehouse Team']));
+
+        event(new \App\Events\TripAssigned($trip));
+
+        $notification = $warehouse->notifications()
+            ->where('type', FactoryActivityNotification::class)
+            ->firstOrFail();
+
+        $this->assertSame('Trip assigned', $notification->data['title']);
+        $this->assertSame(
+            route('role.trip-assignments.show', [
+                'roleSlug' => AdminDashboardAccess::slugFor($warehouseRole),
+                'id' => 101,
+            ]),
+            $notification->data['url']
+        );
     }
 
     public function test_factory_staff_join_request_notifies_factory_account_and_manager_once(): void

@@ -125,7 +125,12 @@ class VehicleRepository extends TransportManagementRepository implements Vehicle
             'transportTeamMembers.factoryMembership.user',
         ]);
 
-        $isDriverVehiclePage = strtolower($user->role?->name ?? '') === 'driver';
+        $isDriverVehiclePage = TransportTeamMember::query()
+            ->whereHas('status', fn ($query) => $query->where('key', 'active'))
+            ->whereHas('factoryMembership', fn ($query) => $query
+                ->where('user_id', $user->getKey())
+                ->where('status', FactoryMembership::STATUS_ACTIVE))
+            ->exists();
         $driverTeamMember = $isDriverVehiclePage
             ? $vehicle->transportTeamMembers->first(
                 fn ($member) => $member->status?->key === 'active'

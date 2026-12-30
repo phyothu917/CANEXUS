@@ -162,7 +162,8 @@ class FactoryNotificationService
             'Trip assigned',
             $message,
             'role.trip-assignments.show',
-            ['id' => $trip->id]
+            ['id' => $trip->id],
+            ['factory_account', 'factory_manager', 'warehouse']
         );
 
         if ($trip->transportTeam instanceof TransportTeam) {
@@ -213,7 +214,8 @@ class FactoryNotificationService
             $title,
             $message,
             'role.trip-assignments.show',
-            ['id' => $trip->id]
+            ['id' => $trip->id],
+            ['factory_account', 'factory_manager', 'warehouse']
         );
 
         if ($trip->transportTeam instanceof TransportTeam) {
@@ -256,7 +258,8 @@ class FactoryNotificationService
             'Delivery weighed',
             $message,
             'role.trip-assignments.show',
-            ['id' => $trip->id]
+            ['id' => $trip->id],
+            ['factory_account', 'factory_manager', 'warehouse']
         );
 
         if ($trip->transportTeam instanceof TransportTeam) {
@@ -335,9 +338,10 @@ class FactoryNotificationService
         string $title,
         string $message,
         string $routeName,
-        array $routeParameters = []
+        array $routeParameters = [],
+        array $recipientRoles = ['factory_account', 'factory_manager']
     ): void {
-        foreach ($this->factoryStaff($factory) as $recipient) {
+        foreach ($this->factoryStaff($factory, $recipientRoles) as $recipient) {
             $this->send(
                 $recipient,
                 $category,
@@ -349,21 +353,25 @@ class FactoryNotificationService
         }
     }
 
-    private function factoryStaff(Factory $factory): Collection
+    private function factoryStaff(
+        Factory $factory,
+        array $recipientRoles = ['factory_account', 'factory_manager']
+    ): Collection
     {
         $factory->loadMissing('user.role');
-        $managers = $factory->activeMembers()
-            ->whereHas('user.role', fn ($query) => $query->where('name', 'factory_manager'))
+        $staff = $factory->activeMembers()
+            ->whereHas('user.role', fn ($query) => $query
+                ->whereIn('name', $recipientRoles))
             ->with('user.role')
             ->get()
             ->pluck('user');
 
         return collect([$factory->user])
-            ->concat($managers)
+            ->concat($staff)
             ->filter(fn ($user) => $user instanceof User
                 && in_array(
                     strtolower($user->role?->name ?? ''),
-                    ['factory_account', 'factory_manager'],
+                    $recipientRoles,
                     true
                 ))
             ->unique('id')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,6 +27,11 @@ class RoleRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (strtolower(trim((string) $value)) === 'driver') {
+                        $fail('The driver role is no longer available. Drivers are stored as transport team member data.');
+                    }
+                },
                 Rule::unique('roles', 'name')->ignore($this->route('id')),
             ],
 

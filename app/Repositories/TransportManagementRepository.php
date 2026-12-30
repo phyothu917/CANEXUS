@@ -164,7 +164,6 @@ abstract class TransportManagementRepository extends BaseRepository implements T
                     ->with(['user', 'factory:id,name'])
                     ->whereIn('factory_id', $factoryIds)
                     ->where('status', FactoryMembership::STATUS_ACTIVE)
-                    ->whereHas('user.role', fn($query) => $query->where('name', 'driver'))
                     ->orderBy('id')
                     ->get(),
                 'activeStatus' => $this->activeStatusItem(),
@@ -335,7 +334,12 @@ abstract class TransportManagementRepository extends BaseRepository implements T
 
     private function isDriver(User $user): bool
     {
-        return strtolower($user->role?->name ?? '') === 'driver';
+        return TransportTeamMember::query()
+            ->whereHas('status', fn($query) => $query->where('key', 'active'))
+            ->whereHas('factoryMembership', fn($query) => $query
+                ->where('user_id', $user->getKey())
+                ->where('status', FactoryMembership::STATUS_ACTIVE))
+            ->exists();
     }
 
     private function isVehicleAssignedToDriver(Vehicle $vehicle, User $user): bool

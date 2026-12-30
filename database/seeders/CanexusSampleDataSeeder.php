@@ -65,7 +65,6 @@ class CanexusSampleDataSeeder extends Seeder
                 'factory_manager',
                 'warehouse',
                 'transport_leader',
-                'driver',
                 'user',
             ] as $roleName
         ) {
@@ -130,14 +129,14 @@ class CanexusSampleDataSeeder extends Seeder
             ['manager_a', 'factory_manager', 'Min', 'Manager', 'manager-a@canexus.test', '09970001003'],
             ['warehouse_a', 'warehouse', 'Thiri', 'Warehouse', 'warehouse-a@canexus.test', '09970001004'],
             ['leader_a', 'transport_leader', 'Kyaw', 'Leader', 'leader-a@canexus.test', '09970001005'],
-            ['driver_a1', 'driver', 'Hla', 'Driver', 'driver-a1@canexus.test', '09970001006'],
-            ['driver_a2', 'driver', 'Zaw', 'Driver', 'driver-a2@canexus.test', '09970001007'],
+            ['driver_a1', 'user', 'Hla', 'Driver', 'driver-a1@canexus.test', '09970001006'],
+            ['driver_a2', 'user', 'Zaw', 'Driver', 'driver-a2@canexus.test', '09970001007'],
 
             // Factory B staff.
             ['manager_b', 'factory_manager', 'Myo', 'Manager', 'manager-b@canexus.test', '09970001008'],
             ['warehouse_b', 'warehouse', 'Su', 'Warehouse', 'warehouse-b@canexus.test', '09970001009'],
             ['leader_b', 'transport_leader', 'Aye', 'Leader', 'leader-b@canexus.test', '09970001010'],
-            ['driver_b1', 'driver', 'Tun', 'Driver', 'driver-b1@canexus.test', '09970001011'],
+            ['driver_b1', 'user', 'Tun', 'Driver', 'driver-b1@canexus.test', '09970001011'],
 
             // Farmers.
             ['farmer_1', 'user', 'Ko', 'Aung', 'farmer1@canexus.test', '09970001012'],

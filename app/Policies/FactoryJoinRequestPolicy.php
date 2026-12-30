@@ -39,7 +39,6 @@ class FactoryJoinRequestPolicy
                 'factory_manager',
                 'warehouse',
                 'transport_leader',
-                'driver',
             ],
             true
         );
