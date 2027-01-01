@@ -5,6 +5,46 @@
 
 @section('content')
     <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .dashboard-fade-in {
+            animation: fadeInUp .4s ease-out both;
+        }
+
+        .dashboard-fade-in-up {
+            animation: fadeInUp .45s ease-out both;
+        }
+
+        .dashboard-chart-line {
+            stroke-dasharray: 800;
+            stroke-dashoffset: 800;
+            animation: drawLine 1.5s ease-out forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .dashboard-fade-in,
+            .dashboard-fade-in-up,
+            .dashboard-chart-line {
+                animation: none;
+            }
+        }
+
         @media (min-width: 1024px) {
             .super-admin-row-two {
                 flex-direction: row;
@@ -51,7 +91,7 @@
         ];
     @endphp
 
-    <section class="space-y-4" aria-labelledby="system-dashboard-heading">
+    <section class="dashboard-fade-in space-y-4" aria-labelledby="system-dashboard-heading">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
@@ -66,7 +106,8 @@
             </div>
 
             @can('manage users')
-                <a href="{{ route('role.users.index') }}" class="btn-primary">
+                <a href="{{ route('role.users.index') }}"
+                    class="btn-primary transition-all duration-200 ease-in-out hover:scale-[1.01] hover:bg-[#926C24] hover:shadow-md active:scale-[0.99]">
                     <x-icon name="users" class="h-4 w-4" />
                     Manage Users
                 </a>
@@ -74,13 +115,14 @@
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <article class="surface-card rounded-none border border-[#E5DEC9] p-4">
+            <article class="dashboard-fade-in-up surface-card group rounded-none border border-[#E5DEC9] p-4 transition-all duration-300 ease-out hover:-translate-y-[2px] hover:border-[#A47C2D]/50 hover:shadow-sm"
+                style="animation-delay: 0ms;">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-medium uppercase tracking-wide text-[#786747]">Total Registered Users</p>
                         <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ number_format($totalUsers) }}</p>
                     </div>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-indigo-50 text-indigo-600">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-indigo-50 text-indigo-600 transition-transform duration-300 group-hover:scale-105">
                         <x-icon name="users-round" class="h-5 w-5" />
                     </span>
                 </div>
@@ -88,13 +130,14 @@
                 <p class="mt-2 text-xs font-semibold text-emerald-700">+4.2% this week</p>
             </article>
 
-            <article class="surface-card rounded-none border border-[#E5DEC9] p-4">
+            <article class="dashboard-fade-in-up surface-card group rounded-none border border-[#E5DEC9] p-4 transition-all duration-300 ease-out hover:-translate-y-[2px] hover:border-[#A47C2D]/50 hover:shadow-sm"
+                style="animation-delay: 25ms;">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-medium uppercase tracking-wide text-[#786747]">Active Factories</p>
                         <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ number_format($activeFactories) }}</p>
                     </div>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-amber-50 text-amber-700">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-amber-50 text-amber-700 transition-transform duration-300 group-hover:scale-105">
                         <x-icon name="factory" class="h-5 w-5" />
                     </span>
                 </div>
@@ -105,13 +148,14 @@
                 <p class="mt-1 text-[10px] text-[#786747]">{{ $activeFactoryProgress }}% of {{ number_format($totalFactories) }} factories active</p>
             </article>
 
-            <article class="surface-card rounded-none border border-[#E5DEC9] p-4">
+            <article class="dashboard-fade-in-up surface-card group rounded-none border border-[#E5DEC9] p-4 transition-all duration-300 ease-out hover:-translate-y-[2px] hover:border-[#A47C2D]/50 hover:shadow-sm"
+                style="animation-delay: 50ms;">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-medium uppercase tracking-wide text-[#786747]">Pending Staff Requests</p>
                         <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ number_format($pendingStaffRequests) }}</p>
                     </div>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-rose-50 text-rose-600">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-rose-50 text-rose-600 transition-transform duration-300 group-hover:scale-105">
                         <x-icon name="lock-keyhole" class="h-5 w-5" />
                     </span>
                 </div>
@@ -121,26 +165,28 @@
                 </span>
             </article>
 
-            <article class="surface-card rounded-none border border-[#E5DEC9] p-4">
+            <article class="dashboard-fade-in-up surface-card group rounded-none border border-[#E5DEC9] p-4 transition-all duration-300 ease-out hover:-translate-y-[2px] hover:border-[#A47C2D]/50 hover:shadow-sm"
+                style="animation-delay: 75ms;">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-medium uppercase tracking-wide text-[#786747]">Roles & Permissions</p>
                         <p class="mt-3 text-lg font-semibold tracking-tight text-slate-900">{{ $rolesPermissionsSummary }}</p>
                     </div>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-violet-50 text-violet-600">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-violet-50 text-violet-600 transition-transform duration-300 group-hover:scale-105">
                         <x-icon name="shield-check" class="h-5 w-5" />
                     </span>
                 </div>
                 <p class="mt-2 text-xs text-slate-500">Access control matrix</p>
             </article>
 
-            <article class="surface-card rounded-none border border-[#E5DEC9] p-4">
+            <article class="dashboard-fade-in-up surface-card group rounded-none border border-[#E5DEC9] p-4 transition-all duration-300 ease-out hover:-translate-y-[2px] hover:border-[#A47C2D]/50 hover:shadow-sm"
+                style="animation-delay: 100ms;">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-medium uppercase tracking-wide text-[#786747]">System Health</p>
                         <p class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{{ $systemHealth['uptime'] }}</p>
                     </div>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-emerald-50 text-emerald-700">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-none bg-emerald-50 text-emerald-700 transition-transform duration-300 group-hover:scale-105">
                         <x-icon name="activity" class="h-5 w-5" />
                     </span>
                 </div>
@@ -152,7 +198,8 @@
             </article>
         </div>
 
-        <div class="super-admin-row-two flex w-full min-w-0 flex-col gap-4">
+        <div class="dashboard-fade-in-up super-admin-row-two flex w-full min-w-0 flex-col gap-4"
+            style="animation-delay: 150ms;">
             <section class="super-admin-row-two__reports surface-card w-full min-w-0 rounded-none border border-[#E5DEC9]" aria-labelledby="platform-analytics-heading">
                 <div class="flex items-center justify-between gap-4 border-b border-[#E5DEC9] px-5 py-4">
                     <div class="min-w-0">
@@ -163,7 +210,7 @@
                     </div>
                     @can('view reports analytics')
                         <a href="{{ route('role.system-reports.index', ['roleSlug' => request()->route('roleSlug')]) }}"
-                            class="shrink-0 whitespace-nowrap text-sm font-medium text-amber-700 hover:text-amber-800">
+                            class="shrink-0 whitespace-nowrap border-b border-transparent text-sm font-medium text-amber-700 transition-all duration-200 hover:border-[#8B651B] hover:text-[#8B651B]">
                             View detailed report →
                         </a>
                     @endcan
@@ -190,6 +237,7 @@
                                 fill="#344054" />
                         @endforeach
                         <polyline points="{{ $linePoints }}" fill="none" stroke="#A47C2D"
+                            class="dashboard-chart-line"
                             stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                         @foreach ($factoryActivityData as $index => $value)
                             @php
@@ -221,7 +269,7 @@
                         <p class="mt-1 text-xs text-slate-500">Latest requests requiring review</p>
                     </div>
                     <a href="#" onclick="event.preventDefault(); alert('TODO: connect to Super Admin pending requests report.');"
-                        class="shrink-0 whitespace-nowrap text-sm font-medium text-amber-700 hover:text-amber-800">
+                        class="shrink-0 whitespace-nowrap border-b border-transparent text-sm font-medium text-amber-700 transition-all duration-200 hover:border-[#8B651B] hover:text-[#8B651B]">
                         View all ({{ number_format($pendingStaffRequests) }}) →
                     </a>
                 </div>
@@ -246,13 +294,13 @@
                             <div class="mt-3 flex gap-2">
                                 <button type="button"
                                     onclick="alert('TODO: connect Approve to Super Admin review workflow.')"
-                                    class="inline-flex items-center gap-1 bg-[#16A34A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#15803D]">
+                                    class="inline-flex items-center gap-1 bg-[#16A34A] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#15803d] hover:text-white">
                                     <x-icon name="check" class="h-3.5 w-3.5" />
                                     Approve
                                 </button>
                                 <button type="button"
                                     onclick="alert('TODO: connect Reject to Super Admin review workflow.')"
-                                    class="inline-flex items-center gap-1 border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">
+                                    class="inline-flex items-center gap-1 border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600">
                                     <x-icon name="x" class="h-3.5 w-3.5" />
                                     Reject
                                 </button>
@@ -265,7 +313,8 @@
             </section>
         </div>
 
-        <div class="super-admin-row-three grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="dashboard-fade-in-up super-admin-row-three grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2"
+            style="animation-delay: 250ms;">
             <section class="surface-card w-full min-w-0 rounded-none border border-[#E5DEC9]" aria-labelledby="recent-registrations-heading">
                 <div class="flex items-center justify-between border-b border-[#E5DEC9] px-5 py-4">
                     <div>
@@ -273,7 +322,7 @@
                         <p class="mt-1 text-xs text-slate-500">Latest platform accounts</p>
                     </div>
                     @can('manage users')
-                        <a href="{{ route('role.users.index') }}" class="text-sm font-medium text-amber-700 hover:text-amber-800">
+                        <a href="{{ route('role.users.index') }}" class="border-b border-transparent text-sm font-medium text-amber-700 transition-all duration-200 hover:border-[#8B651B] hover:text-[#8B651B]">
                             View all →
                         </a>
                     @endcan
@@ -303,7 +352,7 @@
                                             ? ['Pending', 'bg-amber-100 text-amber-800']
                                             : ['Active', 'bg-emerald-100 text-emerald-700']);
                                 @endphp
-                                <tr class="hover:bg-slate-50">
+                                <tr class="transition-colors duration-150 hover:bg-[#FAF6EE]">
                                     <td class="max-w-[90px] truncate px-2.5 py-2 text-sm font-medium text-slate-800">{{ $registeredUser->name ?: $registeredUser->email }}</td>
                                     <td class="px-2.5 py-2 text-xs text-slate-500">
                                         <div class="max-w-[140px] truncate" title="{{ $registeredUser->email }}">
@@ -332,7 +381,7 @@
                 </div>
                 <div class="divide-y divide-[#E5DEC9]">
                     @forelse ($factoryStatusOverview as $factory)
-                        <article class="px-5 py-3">
+                        <article class="border border-transparent px-5 py-3 transition-all duration-150 hover:border-[#EFDEBB] hover:bg-[#FAF6EE] hover:scale-[1.01]">
                             <div class="flex items-center justify-between gap-2">
                                 <p class="truncate text-sm font-medium text-slate-800">{{ $factory->name }}</p>
                                 <span class="{{ $factory->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800' }} px-2 py-0.5 text-[10px] font-semibold">
@@ -388,9 +437,9 @@
                 <div class="space-y-1.5 p-2.5">
                     @foreach ($quickLinks as [$label, $icon, $url])
                         <a href="{{ $url }}"
-                            class="flex w-full items-center justify-between px-2.5 py-2 text-[#344054] transition-colors hover:bg-[#F8F3E9]">
+                            class="group flex w-full cursor-pointer items-center justify-between rounded-none border-b border-dashed border-[#EFDEBB]/40 p-2.5 text-[#344054] transition-all duration-200 ease-in-out hover:bg-[#FDFBF7]">
                             <span class="flex min-w-0 items-center gap-2.5">
-                                <span class="flex h-7 w-7 shrink-0 items-center justify-center border border-[#EFDEBB] bg-[#F7F3EB] text-[#A47C2D]">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center border border-[#EFDEBB] bg-[#F7F3EB] text-[#A47C2D] transition-all duration-200 group-hover:scale-105 group-hover:bg-[#F3EAD5]">
                                 @switch($icon)
                                     @case('shield-check')
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
@@ -415,9 +464,9 @@
                                         <x-icon :name="$icon" class="h-4 w-4" />
                                 @endswitch
                                 </span>
-                                <span class="truncate text-xs font-medium text-[#344054]">{{ $label }}</span>
+                                <span class="truncate text-xs font-medium text-[#344054] transition-colors duration-200 group-hover:text-[#A47C2D]">{{ $label }}</span>
                             </span>
-                            <span class="ml-2 shrink-0 text-sm font-semibold text-[#786747]" aria-hidden="true">&gt;</span>
+                            <span class="ml-2 shrink-0 text-sm font-semibold text-[#A47C2D] transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">&gt;</span>
                         </a>
                     @endforeach
                 </div>
