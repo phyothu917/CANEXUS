@@ -6,6 +6,7 @@ use App\Contracts\FactoryCanePriceInterface;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\ActivityLog;
 use App\Models\Factory;
 use App\Models\FactoryJoinRequest;
 use App\Models\FactoryMembership;
@@ -114,6 +115,37 @@ class DashboardController
 
         if (AdminDashboardAccess::isSuperAdmin($user)) {
             $users = User::query();
+            $activeFactories = Factory::query()->where('is_active', true)->count();
+            $totalFactories = Factory::query()->count();
+            $pendingStaffRequests = FactoryJoinRequest::query()
+                ->where('status', FactoryJoinRequest::STATUS_PENDING)
+                ->count();
+            $chartStart = now()->subMonths(11)->startOfMonth();
+            $chartEnd = now()->endOfMonth();
+            $registeredUsersByMonth = User::query()
+                ->whereBetween('created_at', [$chartStart, $chartEnd])
+                ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month_key, COUNT(*) as total")
+                ->groupByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+                ->pluck('total', 'month_key')
+                ->map(fn ($total): int => (int) $total)
+                ->all();
+            $factoryActivityByMonth = SupplyRequest::query()
+                ->whereBetween('created_at', [$chartStart, $chartEnd])
+                ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month_key, COUNT(*) as total")
+                ->groupByRaw("DATE_FORMAT(created_at, '%Y-%m')")
+                ->pluck('total', 'month_key')
+                ->map(fn ($total): int => (int) $total)
+                ->all();
+            $chartLabels = [];
+            $registeredUsersData = [];
+            $factoryActivityData = [];
+
+            for ($month = $chartStart->copy(); $month->lte($chartEnd); $month->addMonth()) {
+                $key = $month->format('Y-m');
+                $chartLabels[] = $month->format('M');
+                $registeredUsersData[] = $registeredUsersByMonth[$key] ?? 0;
+                $factoryActivityData[] = $factoryActivityByMonth[$key] ?? 0;
+            }
 
             return view('super-admin.dashboard', [
                 'totalUsers' => (clone $users)->count(),
@@ -125,7 +157,31 @@ class DashboardController
                     'last_name',
                     'email',
                     'created_at',
+                    'role_id',
+                    'is_active',
+                    'email_verified_at',
                 ]),
+                'activeFactories' => $activeFactories,
+                'totalFactories' => $totalFactories,
+                'pendingStaffRequests' => $pendingStaffRequests,
+                'pendingStaffRequestList' => FactoryJoinRequest::query()
+                    ->where('status', FactoryJoinRequest::STATUS_PENDING)
+                    ->with(['user', 'factory', 'requestedRole'])
+                    ->latest()
+                    ->limit(3)
+                    ->get(),
+                'factoryStatusOverview' => Factory::query()
+                    ->latest()
+                    ->limit(4)
+                    ->get(['id', 'name', 'is_active', 'created_at']),
+                'recentActivityLogs' => ActivityLog::query()
+                    ->latest('created_at')
+                    ->latest('id')
+                    ->limit(4)
+                    ->get(['id', 'action', 'description', 'created_at']),
+                'chartLabels' => $chartLabels,
+                'registeredUsersData' => $registeredUsersData,
+                'factoryActivityData' => $factoryActivityData,
                 'rolesCount' => Role::query()->where('guard_name', 'web')->count(),
                 'permissionsCount' => Permission::query()->where('guard_name', 'web')->count(),
             ]);
