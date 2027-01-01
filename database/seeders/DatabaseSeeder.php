@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
         if (app()->environment(['local', 'testing'])) {
             $this->call([
                 LocalRbacSeeder::class,
+                CanexusRolePermissionSeeder::class,
                 MessageSeeder::class,
                 MasterDataCategorySeeder::class,
                 MasterDataItemSeeder::class,

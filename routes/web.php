@@ -117,7 +117,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
     ->name('role.')
     ->group(function () {
         Route::get('/dashboard', DashboardController::class)
-            ->middleware('verified')
+            ->middleware(['verified', 'role.dashboard.permission'])
             ->name('dashboard');
 
         Route::get('/notifications', [FactoryNotificationController::class, 'inbox'])
@@ -186,7 +186,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
         // Roles and Access
         Route::prefix('roles')
             ->name('roles.')
-            ->middleware('can:manage roles')
+            ->middleware('super.admin')
             ->group(function () {
                 Route::get('/', [RoleController::class, 'index'])
                     ->name('index');
@@ -227,7 +227,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
 
         Route::prefix('permissions')
             ->name('permissions.')
-            ->middleware('can:manage permissions')
+            ->middleware('super.admin')
             ->group(function () {
                 Route::get('/', [PermissionController::class, 'index'])->name('index');
                 Route::get('/create', [PermissionController::class, 'create'])->name('create');
@@ -283,6 +283,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
         // Factory Staff Applications and Membership
         Route::prefix('factory-join-requests')
             ->name('factory-join-requests.')
+            ->middleware('can:manage factory applications')
             ->group(function () {
                 // Monitor applications.
                 Route::get('/', [FactoryJoinRequestController::class, 'index'])
@@ -305,17 +306,22 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
             });
 
         Route::get('/factory-memberships', [FactoryMembershipController::class, 'index'])
+            ->middleware('can:manage factory memberships')
             ->name('factory-memberships.index');
         Route::get('/factory-memberships/{user}/profile-image', [FactoryMembershipController::class, 'profileImage'])
+            ->middleware('can:manage factory memberships')
             ->name('factory-memberships.profile-image');
         Route::get('/factory-memberships/{membership}', [FactoryMembershipController::class, 'membershipDetails'])
+            ->middleware('can:manage factory memberships')
             ->name('factory-memberships.show');
 
         Route::get('/my-vehicle/{id}', [VehicleController::class, 'show'])
+            ->middleware('can:manage vehicles')
             ->name('my-vehicle.show');
 
         Route::prefix('factory/supply-requests')
             ->name('factory.supply-requests.')
+            ->middleware('can:manage supply requests')
             ->group(function () {
                 Route::get('/', [FactorySupplyRequestController::class, 'index'])
                     ->name('index');
@@ -335,6 +341,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
 
         Route::prefix('trip-assignments')
             ->name('trip-assignments.')
+            ->middleware('can:manage trip assignments')
             ->group(function () {
                 Route::get('/', [TripAssignmentController::class, 'index'])->name('index');
                 Route::post('/assign', [TripAssignmentController::class, 'store'])->name('assign');
@@ -349,28 +356,38 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
             ->name('assigned-supply-requests.index');
 
         Route::get('/incoming-deliveries', [DeliveryRecordController::class, 'incoming'])
+            ->middleware('can:manage delivery records')
             ->name('incoming-deliveries.index');
         Route::post('/incoming-deliveries/{tripAssignmentId}/arrive', [DeliveryRecordController::class, 'markArrived'])
+            ->middleware('can:manage delivery records')
             ->whereNumber('tripAssignmentId')
             ->name('incoming-deliveries.arrive');
         Route::get('/weighing/pending', [DeliveryRecordController::class, 'pending'])
+            ->middleware('can:manage delivery records')
             ->name('weighing.pending');
         Route::post('/weighing/record', [DeliveryRecordController::class, 'record'])
+            ->middleware('can:manage delivery records')
             ->name('weighing.record');
         Route::post('/weighing/{tripAssignmentId}/cancel', [DeliveryRecordController::class, 'cancelWeighing'])
+            ->middleware('can:manage delivery records')
             ->whereNumber('tripAssignmentId')
             ->name('weighing.cancel');
         Route::get('/stock-in', [DeliveryRecordController::class, 'stockIn'])
+            ->middleware('can:manage delivery records')
             ->name('stock-in.index');
         Route::get('/delivery-records', [DeliveryRecordController::class, 'index'])
+            ->middleware('can:manage delivery records')
             ->name('delivery-records.index');
         Route::get('/factory/delivery-records', [DeliveryRecordController::class, 'factoryDeliveryRecords'])
+            ->middleware('can:manage delivery records')
             ->name('factory-delivery-records.index');
         Route::get('/factory/weighing-records', [DeliveryRecordController::class, 'factoryWeighingRecords'])
+            ->middleware('can:manage delivery records')
             ->name('factory-weighing-records.index');
 
         Route::prefix('transport-teams')
             ->name('transport-teams.')
+            ->middleware('can:manage transport teams')
             ->group(function () {
                 Route::get('/', [TransportTeamController::class, 'index'])->name('index');
                 Route::get('/create', [TransportTeamController::class, 'createPage'])->name('create');
@@ -383,6 +400,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
 
         Route::prefix('transport-team-areas')
             ->name('transport-team-areas.')
+            ->middleware('can:manage transport team areas')
             ->group(function () {
                 Route::get('/', [TransportTeamAreaController::class, 'index'])->name('index');
                 Route::get('/create', [TransportTeamAreaController::class, 'createPage'])->name('create');
@@ -395,6 +413,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
 
         Route::prefix('transport-team-members')
             ->name('transport-team-members.')
+            ->middleware('can:manage transport team members')
             ->group(function () {
                 Route::get('/', [TransportTeamMemberController::class, 'index'])->name('index');
                 Route::get('/create', [TransportTeamMemberController::class, 'createPage'])->name('create');
@@ -406,6 +425,7 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
 
         Route::prefix('vehicles')
             ->name('vehicles.')
+            ->middleware('can:manage vehicles')
             ->group(function () {
                 Route::get('/', [VehicleController::class, 'index'])->name('index');
                 Route::get('/create', [VehicleController::class, 'createPage'])->name('create');
@@ -418,69 +438,96 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
 
         // Procurement Management
         Route::get('/procurement', [ProcurementController::class, 'index'])
+            ->middleware('can:manage procurement')
             ->name('procurement.index');
         Route::get('/procurement/create', [ProcurementController::class, 'createPage'])
+            ->middleware('can:manage procurement')
             ->name('procurement.create');
         Route::post('/procurement', [ProcurementController::class, 'store'])
+            ->middleware('can:manage procurement')
             ->name('procurement.store');
         Route::get('/procurement/{id}/edit', [ProcurementController::class, 'editPage'])
+            ->middleware('can:manage procurement')
             ->name('procurement.edit');
         Route::put('/procurement/{id}', [ProcurementController::class, 'update'])
+            ->middleware('can:manage procurement')
             ->name('procurement.update');
         Route::delete('/procurement/{id}', [ProcurementController::class, 'destroy'])
+            ->middleware('can:manage procurement')
             ->name('procurement.destroy');
         Route::get('/procurement-cane-prices', function () {
             return redirect()->route('role.procurement.index', [
                 'roleSlug' => request()->route('roleSlug'),
                 'tab' => 'prices',
             ]);
-        })->name('procurement-cane-prices.index');
+        })->middleware('can:manage cane prices')
+            ->name('procurement-cane-prices.index');
 
         Route::get('/procurement-areas', [FactoryProcurementAreaController::class, 'index'])
+            ->middleware('can:manage procurement areas')
             ->name('procurement-areas.index');
         Route::get('/procurement-areas/create', [FactoryProcurementAreaController::class, 'createPage'])
+            ->middleware('can:manage procurement areas')
             ->name('procurement-areas.create');
         Route::post('/procurement-areas', [FactoryProcurementAreaController::class, 'store'])
+            ->middleware('can:manage procurement areas')
             ->name('procurement-areas.store');
         Route::get('/procurement-areas/{id}/edit', [FactoryProcurementAreaController::class, 'editPage'])
+            ->middleware('can:manage procurement areas')
             ->name('procurement-areas.edit');
         Route::put('/procurement-areas/{id}', [FactoryProcurementAreaController::class, 'update'])
+            ->middleware('can:manage procurement areas')
             ->name('procurement-areas.update');
         Route::delete('/procurement-areas/{id}', [FactoryProcurementAreaController::class, 'destroy'])
+            ->middleware('can:manage procurement areas')
             ->name('procurement-areas.destroy');
         Route::get('/procurement-cane-prices/create', [FactoryCanePriceController::class, 'createPage'])
+            ->middleware('can:manage cane prices')
             ->name('procurement-cane-prices.create');
         Route::post('/procurement-cane-prices', [FactoryCanePriceController::class, 'store'])
+            ->middleware('can:manage cane prices')
             ->name('procurement-cane-prices.store');
         Route::get('/procurement-cane-prices/{id}/edit', [FactoryCanePriceController::class, 'editPage'])
+            ->middleware('can:manage cane prices')
             ->name('procurement-cane-prices.edit');
         Route::put('/procurement-cane-prices/{id}', [FactoryCanePriceController::class, 'update'])
+            ->middleware('can:manage cane prices')
             ->name('procurement-cane-prices.update');
         Route::delete('/procurement-cane-prices/{id}', [FactoryCanePriceController::class, 'destroy'])
+            ->middleware('can:manage cane prices')
             ->name('procurement-cane-prices.destroy');
         Route::get('/cost-management', [FactoryCostSettingController::class, 'index'])
+            ->middleware('can:manage factory cost settings')
             ->name('cost-management.index');
         Route::get('/cost-management/create', [FactoryCostSettingController::class, 'createPage'])
+            ->middleware('can:manage factory cost settings')
             ->name('cost-management.create');
         Route::post('/cost-management', [FactoryCostSettingController::class, 'store'])
+            ->middleware('can:manage factory cost settings')
             ->name('cost-management.store');
         Route::get('/cost-management/{id}/edit', [FactoryCostSettingController::class, 'editPage'])
+            ->middleware('can:manage factory cost settings')
             ->whereNumber('id')
             ->name('cost-management.edit');
         Route::put('/cost-management/{id}', [FactoryCostSettingController::class, 'update'])
+            ->middleware('can:manage factory cost settings')
             ->whereNumber('id')
             ->name('cost-management.update');
         Route::delete('/cost-management/{id}', [FactoryCostSettingController::class, 'destroy'])
+            ->middleware('can:manage factory cost settings')
             ->whereNumber('id')
             ->name('cost-management.destroy');
 
         Route::get('/reports', [FactoryReportController::class, 'index'])
+            ->middleware('can:view factory reports')
             ->name('factory-reports.index');
         Route::get('/reports/export', [FactoryReportController::class, 'export'])
+            ->middleware('can:view factory reports')
             ->name('factory-reports.export');
 
         Route::prefix('payments')
             ->name('payments.')
+            ->middleware('can:manage payments')
             ->group(function () {
                 Route::get('/', [PaymentController::class, 'index'])->name('index');
                 Route::get('/create', [PaymentController::class, 'createPage'])->name('create');
@@ -501,7 +548,8 @@ Route::middleware(['auth', 'resolve.role.dashboard', 'share.active.role', Record
         Route::put(
             '/factories/{factory}/join-requests/{id}/review',
             [FactoryJoinRequestController::class, 'update']
-        )->name('factory-join-requests.review');
+        )->middleware('can:manage factory applications')
+            ->name('factory-join-requests.review');
     });
 
 // Dynamic Master Data CRUD.
@@ -566,7 +614,13 @@ foreach (
         return redirect()->to($query ? "{$target}?{$query}" : $target, 307);
     })
         ->where('path', '.*')
-        ->middleware(['auth', 'share.active.role', "can:{$permission}"])
+        ->middleware([
+            'auth',
+            'share.active.role',
+            ...($resource === 'roles' || $resource === 'permissions'
+                ? ['super.admin']
+                : ["can:{$permission}"]),
+        ])
         ->name("legacy.{$resource}");
 }
 
@@ -614,37 +668,44 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/factories/{factory}/supply-request', [
         SupplyRequestController::class,
         'createPage',
-    ])->name('supply-requests.create');
+    ])->middleware('can:manage own supply requests')
+        ->name('supply-requests.create');
 
     Route::post('/factories/{factory}/supply-request/estimate', [
         SupplyRequestController::class,
         'estimate',
-    ])->name('supply-requests.estimate');
+    ])->middleware('can:manage own supply requests')
+        ->name('supply-requests.estimate');
 
     Route::post('/factories/{factory}/supply-request', [
         SupplyRequestController::class,
         'submit',
-    ])->name('supply-requests.store');
+    ])->middleware('can:manage own supply requests')
+        ->name('supply-requests.store');
 
     Route::get('/my-deliveries', [
         SupplyRequestController::class,
         'myDeliveries',
-    ])->name('my-deliveries.index');
+    ])->middleware('can:view own deliveries')
+        ->name('my-deliveries.index');
 
     Route::get('/my-supply-requests', [
         SupplyRequestController::class,
         'index',
-    ])->name('supply-requests.index');
+    ])->middleware('can:manage own supply requests')
+        ->name('supply-requests.index');
 
     Route::get('/my-supply-requests/{supplyRequest}', [
         SupplyRequestController::class,
         'show',
-    ])->name('supply-requests.show');
+    ])->middleware('can:manage own supply requests')
+        ->name('supply-requests.show');
 
     Route::post('/my-supply-requests/{supplyRequest}/cancel', [
         SupplyRequestController::class,
         'cancelRequest',
-    ])->name('supply-requests.cancel');
+    ])->middleware('can:manage own supply requests')
+        ->name('supply-requests.cancel');
 
     Route::get('/my-notifications', [FarmerNotificationController::class, 'inbox'])
         ->name('farmer.notifications.index');
@@ -659,6 +720,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])
     ->prefix('farms')
     ->name('farms.')
+    ->middleware('can:manage farms')
     ->group(function () {
         Route::get('/', [FarmController::class, 'index'])->name('index');
         Route::get('/create', [FarmController::class, 'createPage'])->name('create');

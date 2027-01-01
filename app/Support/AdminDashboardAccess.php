@@ -42,10 +42,24 @@ final class AdminDashboardAccess
      */
     public static function isSuperAdmin(User $user): bool
     {
-        return $user->getAllPermissions()->contains(
-            fn ($permission): bool => $permission->guard_name === 'web'
-                && $permission->name === 'manage system permissions'
-        );
+        return $user->role?->guard_name === 'web'
+            && strtolower($user->role->name) === 'super-admin';
+    }
+
+    /**
+     * Get the permission required to open a role dashboard.
+     */
+    public static function dashboardPermissionForRole(?Role $role): string
+    {
+        return match (strtolower((string) $role?->name)) {
+            'super-admin' => 'view system dashboard',
+            'user' => 'access user dashboard',
+            'factory_account' => 'access factory account dashboard',
+            'factory_manager' => 'access factory manager dashboard',
+            'warehouse' => 'access warehouse dashboard',
+            'transport_leader' => 'access transport leader dashboard',
+            default => 'access-admin-dashboard',
+        };
     }
 
     /**

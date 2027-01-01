@@ -1106,7 +1106,7 @@
                     @endcan
 
                     {{-- Roles and Access --}}
-                    @can('viewAny', \App\Models\Role::class)
+                    @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                         <a href="{{ route('role.roles.index') }}" @click="sidebarOpen = false"
                             @class([
                                 'sidebar-link',
@@ -1115,10 +1115,10 @@
                             <x-icon name="shield" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Roles and Access</span>
                         </a>
-                    @endcan
+                    @endif
 
                     {{-- Permission Management --}}
-                    @can('viewAny', \App\Models\Permission::class)
+                    @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                         <a href="{{ route('role.permissions.index') }}" @click="sidebarOpen = false"
                             @class([
                                 'sidebar-link',
@@ -1127,7 +1127,7 @@
                             <x-icon name="key-round" class="h-[18px] w-[18px] shrink-0" />
                             <span :class="{ 'lg:hidden': sidebarCollapsed }">Permission Management</span>
                         </a>
-                    @endcan
+                    @endif
 
                 </nav>
 

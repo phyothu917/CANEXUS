@@ -166,7 +166,7 @@
                     @endcan
 
                     {{-- Roles and Access --}}
-                    @can('manage roles')
+                    @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                         <a href="{{ route('role.roles.index') }}"
                             class="flex items-center justify-between px-5 py-4 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800">
 
@@ -177,10 +177,10 @@
 
                             <x-icon name="arrow-right" class="h-4 w-4 text-slate-400" />
                         </a>
-                    @endcan
+                    @endif
 
                     {{-- Permission Management --}}
-                    @can('manage permissions')
+                    @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                         <a href="{{ route('role.permissions.index') }}"
                             class="flex items-center justify-between px-5 py-4 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800">
 
@@ -191,7 +191,7 @@
 
                             <x-icon name="arrow-right" class="h-4 w-4 text-slate-400" />
                         </a>
-                    @endcan
+                    @endif
 
                     {{-- Factory Management --}}
                     @can('manage factory directory')

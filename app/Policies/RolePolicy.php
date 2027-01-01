@@ -10,28 +10,28 @@ class RolePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('manage roles');
+        return AdminDashboardAccess::isSuperAdmin($user);
     }
 
     public function view(User $user, Role $role): bool
     {
         return $role->guard_name === 'web'
-            && $user->can('manage roles');
+            && AdminDashboardAccess::isSuperAdmin($user);
     }
 
     public function create(User $user): bool
     {
-        return $user->can('manage roles');
+        return AdminDashboardAccess::isSuperAdmin($user);
     }
 
     public function update(User $user, Role $role): bool
     {
-        if ($role->guard_name !== 'web' || ! $user->can('manage roles')) {
+        if ($role->guard_name !== 'web'
+            || ! AdminDashboardAccess::isSuperAdmin($user)) {
             return false;
         }
 
-        return AdminDashboardAccess::isSuperAdmin($user)
-            || array_diff($role->permissions->modelKeys(), $user->getAllPermissions()->modelKeys()) === [];
+        return true;
     }
 
     public function delete(User $user, Role $role): bool

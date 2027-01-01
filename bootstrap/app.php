@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureActiveAccount;
+use App\Http\Middleware\EnsureRoleDashboardPermission;
+use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\HydrateUserAcl;
 use App\Http\Middleware\loggingRequest;
 use App\Http\Middleware\ResolveRoleDashboard;
@@ -36,6 +38,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'resolve.role.dashboard' => ResolveRoleDashboard::class,
             'share.active.role' => ShareActiveRole::class,
+            'super.admin' => EnsureSuperAdmin::class,
+            'role.dashboard.permission' => EnsureRoleDashboardPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

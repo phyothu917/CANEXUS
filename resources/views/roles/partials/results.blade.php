@@ -66,19 +66,19 @@
 
                             <td class="px-5 py-4 sm:px-6">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    @can('update', $role)
+                                    @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                                         <a href="{{ route('role.roles.edit', ['id' => $role->id]) }}" class="icon-button"
                                             aria-label="Edit {{ $role->name }}">
                                             <x-icon name="pencil" class="h-4 w-4" />
                                         </a>
-                                    @endcan
+                                    @endif
 
-                                    @can('delete', $role)
+                                    @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                                         <x-crud.delete-button :action="route('role.roles.destroy', ['id' => $role->id])" title="Delete role?" :message="'Are you sure you want to delete the ' .
                                             \Illuminate\Support\Str::headline($role->name) .
                                             ' role? Users assigned to it will lose this role.'"
                                             :aria-label="'Delete ' . $role->name" />
-                                    @endcan
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -106,12 +106,6 @@
                 Create a role to define a reusable set of access permissions.
             </p>
 
-            @can('create', \App\Models\Role::class)
-                <a href="{{ route('role.roles.create') }}" class="btn-primary mt-5">
-                    <x-icon name="plus" class="h-4 w-4" />
-                    Create role
-                </a>
-            @endcan
         </div>
     @endif
 </div>

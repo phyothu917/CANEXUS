@@ -19,17 +19,17 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                @can('update', $permission)
+                                @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                                     <a href="{{ route('role.permissions.edit', ['permission' => $permission]) }}" class="icon-button" aria-label="Edit {{ $permission->name }}"><x-icon name="pencil" class="h-4 w-4" /></a>
-                                @endcan
-                                @can('delete', $permission)
+                                @endif
+                                @if (\App\Support\AdminDashboardAccess::isSuperAdmin(auth()->user()))
                                     <x-crud.delete-button
                                         :action="route('role.permissions.destroy', ['permission' => $permission])"
                                         title="Delete permission?"
                                         :message="'Are you sure you want to delete the ' . $permission->name . ' permission? Roles using it will lose this permission.'"
                                         :aria-label="'Delete ' . $permission->name"
                                     />
-                                @endcan
+                                @endif
                             </div>
                         </div>
                     @endforeach

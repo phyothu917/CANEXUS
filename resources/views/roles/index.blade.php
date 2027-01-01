@@ -15,12 +15,6 @@
                 </p>
             </div>
 
-            @can('create', \App\Models\Role::class)
-                <a href="{{ route('role.roles.create') }}" class="btn-primary">
-                    <x-icon name="plus" class="h-4 w-4" />
-                    Create role
-                </a>
-            @endcan
         </div>
 
         <div id="roles-results">

@@ -1,4 +1,16 @@
-@extends('layouts.public')
+@php
+    $workspaceUser = auth()->user();
+    $dashboardPermission = \App\Support\AdminDashboardAccess::dashboardPermissionForRole(
+        $workspaceUser?->role
+    );
+    $canOpenWorkspace = $workspaceUser
+        && $workspaceUser->can($dashboardPermission);
+    $errorLayout = auth()->check() && ($activeRole ?? null)
+        ? 'layouts.app'
+        : 'layouts.public';
+@endphp
+
+@extends($errorLayout)
 
 @section('title', 'Access denied')
 
@@ -15,11 +27,9 @@
         </p>
         <div class="mt-7 flex justify-center gap-3">
             <a href="{{ route('home') }}" class="btn-secondary">Back to home</a>
-            @auth
-                @can('access-admin-dashboard')
-                    <a href="{{ route('dashboard') }}" class="btn-primary">Open workspace</a>
-                @endcan
-            @endauth
+            @if ($canOpenWorkspace)
+                <a href="{{ route('dashboard') }}" class="btn-primary">Open workspace</a>
+            @endif
         </div>
     </div>
 </section>

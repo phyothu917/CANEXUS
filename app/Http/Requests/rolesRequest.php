@@ -11,7 +11,9 @@ class rolesRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('manage roles') ?? false;
+        return $this->user()
+            ? AdminDashboardAccess::isSuperAdmin($this->user())
+            : false;
     }
 
     public function rules(): array

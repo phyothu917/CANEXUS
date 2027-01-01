@@ -32,7 +32,7 @@ return [
     'enable_wildcard_permission' => false,
 
     'cache' => [
-        'expiration_time' => new DateInterval('PT24H'),
+        'expiration_time' => new DateInterval('PT2S'),
         'key' => 'spatie.permission.cache',
         'store' => 'default',
     ],

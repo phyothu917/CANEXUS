@@ -10,9 +10,6 @@
             <h2 id="permissions-heading" class="text-lg font-semibold tracking-tight text-slate-900">Permission catalog</h2>
             <p class="mt-1 text-sm text-slate-500">Review permissions and the roles that currently use them.</p>
         </div>
-        @can('create', \App\Models\Permission::class)
-            <a href="{{ route('role.permissions.create') }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Create permission</a>
-        @endcan
     </div>
 
     <form method="GET" action="{{ route('role.permissions.index') }}" data-live-search data-results="#permissions-results" data-default-sort="created_at" data-default-direction="desc" class="surface-card mb-4 flex flex-col gap-3 p-4 sm:flex-row">
